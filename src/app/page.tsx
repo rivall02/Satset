@@ -8,15 +8,19 @@ import { LandingFooter } from "@/components/landing/footer";
 
 export default function LandingPage() {
   return (
-    <main className="bg-grid min-h-[100dvh] overflow-x-clip bg-[var(--color-bg)]">
-      <LandingNav />
-      <LandingHero />
-      <Reveal>
-        <LandingFeatures />
-        <LandingAI />
-        <LandingCTA />
-      </Reveal>
-      <LandingFooter />
+    <main className="bg-grid min-h-dvh bg-bg">
+      <div className="mx-auto flex max-w-[1248px] flex-col gap-8 px-6 pb-10 pt-3 lg:gap-24 lg:pb-12 lg:pt-6">
+        <LandingNav />
+        <LandingHero />
+        <Reveal>
+          <div className="flex flex-col gap-8 lg:gap-24">
+            <LandingFeatures />
+            <LandingAI />
+            <LandingCTA />
+          </div>
+        </Reveal>
+        <LandingFooter />
+      </div>
     </main>
   );
 }

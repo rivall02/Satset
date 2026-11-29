@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { List, X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { SatsetLogo } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
+import { BottomSheet } from "@/components/ui/dialog";
+import { IconCaretRight, IconSquaresFour } from "@/components/ui/icons";
 
 const navLinks = [
   { label: "Fitur", href: "#features" },
@@ -17,92 +17,44 @@ export function LandingNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
-      className="fixed top-0 left-0 right-0 z-50"
-    >
-      <div className="mx-auto max-w-7xl px-6 pt-4">
-        <nav className="flex items-center justify-between rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] py-2 pl-5 pr-2 shadow-[var(--shadow-md)]">
-          {/* Logo */}
-          <Link href="/" aria-label="Satset" className="flex items-center">
-            <SatsetLogo size={32} className="text-[var(--color-text)]" />
-          </Link>
-
-          {/* Desktop Nav */}
-          <div className="hidden items-center gap-8 md:flex">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-[var(--color-text-secondary)] transition-colors duration-[var(--duration-micro)] hover:text-[var(--color-text)]"
-              >
-                {link.label}
-              </a>
-            ))}
+    <header>
+      <nav aria-label="Navigasi Satset" className="flex items-center justify-between">
+        <Link href="/" aria-label="Satset" className="inline-flex">
+          <SatsetLogo size={36} wordmarkClassName="text-2xl" />
+        </Link>
+        <div className="hidden items-center gap-8 md:flex">
+          {navLinks.map((link) => (
+            <a key={link.href} href={link.href} className="t-title hover:text-link">{link.label}</a>
+          ))}
+        </div>
+        <div className="hidden items-center gap-2 md:flex">
+          <ButtonLink href="/login" variant="ghost">Masuk</ButtonLink>
+          <ButtonLink href="/register">Mulai Gratis</ButtonLink>
+        </div>
+        <button
+          type="button"
+          className="grid size-11 place-items-center rounded-full hover:bg-surface md:hidden"
+          onClick={() => setMobileOpen(true)}
+          aria-label="Buka menu"
+          aria-haspopup="dialog"
+          aria-expanded={mobileOpen}
+        >
+          <IconSquaresFour size={24} aria-hidden="true" />
+        </button>
+      </nav>
+      <BottomSheet title="Menu" open={mobileOpen} onClose={() => setMobileOpen(false)}>
+        <div className="flex flex-col">
+          {navLinks.map((item) => (
+            <a key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className="t-title flex min-h-[52px] items-center justify-between border-b border-line">
+              {item.label}<IconCaretRight size={18} aria-hidden="true" />
+            </a>
+          ))}
+          <div className="mt-5 flex flex-col gap-2">
+            <ButtonLink href="/register">Mulai Gratis</ButtonLink>
+            <ButtonLink href="/login" variant="secondary">Masuk</ButtonLink>
           </div>
-
-          {/* Desktop CTA */}
-          <div className="hidden items-center gap-2 md:flex">
-            <ButtonLink href="/login" variant="ghost" size="sm">
-              Masuk
-            </ButtonLink>
-            <ButtonLink href="/register" size="sm">
-              Mulai Gratis
-            </ButtonLink>
-          </div>
-
-          {/* Mobile Hamburger */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-hover)] md:hidden"
-            aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X size={22} weight="bold" /> : <List size={22} weight="bold" />}
-          </button>
-        </nav>
-      </div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="mx-6 mt-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-lg)] md:hidden"
-          >
-            <div className="flex flex-col gap-2">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-full px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text)]"
-                >
-                  {link.label}
-                </a>
-              ))}
-              <hr className="my-2 border-[var(--color-border)]" />
-              <Link
-                href="/login"
-                className="rounded-full px-4 py-3 text-center text-sm font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)]"
-              >
-                Masuk
-              </Link>
-              <Link
-                href="/register"
-                className="rounded-full bg-[var(--color-primary)] px-4 py-3 text-center text-sm font-semibold text-[var(--color-on-primary)]"
-              >
-                Mulai Gratis
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+        </div>
+      </BottomSheet>
+    </header>
   );
 }

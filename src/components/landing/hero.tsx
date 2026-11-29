@@ -1,71 +1,46 @@
-"use client";
-
-import { motion } from "motion/react";
 import { ButtonLink } from "@/components/ui/button";
 import { Sticker } from "@/components/ui/decor";
-import { FolderCard } from "@/components/ui/folder-card";
-import { DisplayHeading, KeyWord } from "@/components/ui/heading";
-import { ProgressBar } from "@/components/ui/progress-bar";
+import { HighlightPill } from "@/components/ui/heading";
+import { IconGraduationCap, IconLock } from "@/components/ui/icons";
 import { ScheduleRow } from "@/components/ui/rows";
-
-/* Judul masuk per baris */
-const line = {
-  hidden: { opacity: 0, y: 24 },
-  show: (i: number) => ({ opacity: 1, y: 0, transition: { duration: 0.45, delay: i * 0.08 } }),
-};
 
 export function LandingHero() {
   return (
-    <section className="pb-16 pt-28 md:pb-24 md:pt-36">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="relative">
-          <span aria-hidden="true" className="absolute -top-8 right-4">
-            <Sticker shape="star" size={30} />
-          </span>
-          <DisplayHeading className="text-[var(--color-text)]">
-            <motion.span className="block" custom={0} variants={line} initial="hidden" animate="show">
-              Tugas dan jadwal,
-            </motion.span>
-            <motion.span className="mt-1 block" custom={1} variants={line} initial="hidden" animate="show">
-              <KeyWord>beres satset.</KeyWord>
-            </motion.span>
-          </DisplayHeading>
-          <motion.div custom={2} variants={line} initial="hidden" animate="show">
-            <p className="mt-6 max-w-[48ch] text-base leading-relaxed text-[var(--color-text-secondary)] md:text-lg">
-              Catatan, tugas, jadwal, dan mata kuliah dalam satu tempat, ditemani asisten belajar yang bisa kamu tanya
-              kapan saja.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ButtonLink href="/register">Mulai Gratis</ButtonLink>
-              <ButtonLink href="/login" variant="secondary">
-                Masuk
-              </ButtonLink>
-            </div>
-          </motion.div>
+    <section className="grid items-center gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] xl:gap-16">
+      <div className="relative flex min-w-0 flex-col gap-5 lg:gap-6">
+        <h1 className="type-display text-[clamp(32px,11.28vw,44px)] [text-wrap:wrap] lg:text-[clamp(48px,6.1vw,88px)]">
+          <span className="block">Tugas dan jadwal,</span>
+          <span className="mt-1 flex flex-wrap items-baseline gap-2.5">Beres <HighlightPill>Satset.</HighlightPill></span>
+        </h1>
+        <p className="t-body text-text-secondary">Catatan, tugas, jadwal, dan mata kuliah kamu terkumpul di satu tempat.</p>
+        <div className="grid grid-cols-2 gap-2 lg:flex lg:gap-3">
+          <ButtonLink href="/register">Mulai Gratis</ButtonLink>
+          <ButtonLink href="/login" variant="secondary">Masuk</ButtonLink>
         </div>
-
-        <motion.figure
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.25 }}
-          className="relative mx-auto w-full max-w-md"
-        >
-          <span aria-hidden="true" className="absolute -right-3 -top-4">
-            <Sticker shape="planet" color="blue" size={40} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden xl:block">
+          <Sticker shape="star" size={36} className="absolute -right-1 top-0" />
+          <Sticker shape="planet" size={64} className="absolute -right-2 top-[42%]" />
+          <span className="absolute bottom-5 right-[17%] grid size-14 place-items-center rounded-full border-2 border-navy bg-mint text-navy">
+            <IconGraduationCap size={32} />
           </span>
-          <FolderCard tone="green" tab="Lanjutkan tugas">
-            <p className="type-headline">Laporan basis data</p>
-            <p className="mt-2 text-sm font-medium">Kumpul besok pukul 10.00</p>
-            <ProgressBar value={60} fill="blue" label="Contoh kemajuan tugas" className="mt-4" />
-          </FolderCard>
-          <div className="mt-4 space-y-3">
-            <ScheduleRow time="08.00" title="Basis Data" detail="Ruang 3.2" />
-            <ScheduleRow time="10.00" tone="green" title="Kalkulus II" detail="Ruang 1.1" />
-            <ScheduleRow time="14.00" tone="mint" title="Pemrograman Web" detail="Lab 2" />
-          </div>
-          <figcaption className="mt-3 text-center text-xs text-[var(--color-text-secondary)]">Contoh tampilan</figcaption>
-        </motion.figure>
+        </div>
       </div>
+
+      <figure aria-label="Contoh tampilan Satset" className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-line bg-surface p-4">
+        <p className="t-label text-text-secondary">Catatan Terkini</p>
+        <div className="flex flex-col gap-1.5 rounded-[18px] border border-line p-3.5">
+          <p className="t-title">Normalisasi 1NF sampai 3NF</p>
+          <p className="t-body line-clamp-2 text-text-secondary">1NF: nilai atomik. 2NF: tanpa ketergantungan parsial. 3NF: tanpa ketergantungan transitif.</p>
+          <p className="t-label flex items-center gap-1.5 text-text-secondary"><IconLock size={14} aria-hidden="true" /> Privat · Kemarin</p>
+        </div>
+        <p className="t-label text-text-secondary">Jadwal Hari Ini</p>
+        <ScheduleRow time="10.00" tone="green" title="Statistika" detail="10.00 sampai 11.40 · Kampus" />
+        <p className="t-label text-text-secondary">Asisten AI</p>
+        <div className="rounded-[18px] rounded-bl-sm border border-line px-3.5 py-2.5">
+          <p className="t-label mb-1 text-text-secondary">Satset</p>
+          <p className="t-body">Hari ini ada 3 tugas. Tenggat terdekat besok.</p>
+        </div>
+      </figure>
     </section>
   );
 }
