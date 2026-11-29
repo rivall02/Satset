@@ -217,7 +217,8 @@ export default function SettingsClient({
           <p className="t-title">Satset v0.1.0</p>
           <p className="t-label text-text-secondary">Study Assistant: Tasks, Schedule, Exams, Targets</p>
           <div className="flex flex-wrap gap-2">
-            <a href="#" className={buttonClass("ghost")}>Ketentuan & Privasi</a>
+            <ButtonLink href="/privacy" variant="ghost">Kebijakan Privasi</ButtonLink>
+            <ButtonLink href="/terms" variant="ghost">Ketentuan Layanan</ButtonLink>
             <a href="#" className={buttonClass("ghost")}>Kirim Masukan</a>
             {initialProfile?.role === "ADMIN" && <ButtonLink href="/admin" variant="ghost">Admin</ButtonLink>}
           </div>
