@@ -7,7 +7,7 @@ import { LandingFooter } from "@/components/landing/footer";
 
 export default function LandingPage() {
   return (
-    <main className="min-h-[100dvh] bg-[var(--color-bg)]">
+    <main className="bg-grid min-h-[100dvh] overflow-x-clip bg-[var(--color-bg)]">
       <LandingNav />
       <LandingHero />
       <LandingFeatures />

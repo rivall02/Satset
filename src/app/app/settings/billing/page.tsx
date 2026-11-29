@@ -26,7 +26,7 @@ export default function BillingPage() {
   return (
     <div className="space-y-8 max-w-4xl">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)] md:text-3xl">
+        <h1 className="type-headline text-[var(--color-text)]">
           Paket Langganan & Akses
         </h1>
         <p className="mt-1 text-sm text-[var(--color-text-muted)]">
@@ -119,7 +119,7 @@ export default function BillingPage() {
           <div>
             <button
               onClick={handleUpgradeClick}
-              className="w-full py-2.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors flex items-center justify-center gap-2 shadow-sm"
+              className="w-full py-2.5 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors flex items-center justify-center gap-2 shadow-sm"
             >
               <CreditCard size={18} />
               <span>Upgrade ke Pro (Hubungi Admin)</span>

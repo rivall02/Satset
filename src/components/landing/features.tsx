@@ -1,111 +1,66 @@
-"use client";
+import { CalendarDots, CheckSquare, GraduationCap, Notebook, UsersThree, Brain } from "@phosphor-icons/react/dist/ssr";
+import { FolderCard, type FolderTone } from "@/components/ui/folder-card";
+import { DisplayHeading, KeyWord } from "@/components/ui/heading";
 
-import { useRef } from "react";
-import { motion, useInView } from "motion/react";
-import {
-  Notebook,
-  CheckSquare,
-  CalendarDots,
-  Brain,
-  MagnifyingGlass,
-  Gear,
-} from "@phosphor-icons/react";
-
-const features = [
+/* Tiga fitur utama sebagai kartu map, sisanya daftar. Hanya fitur yang sudah ada. */
+const main: Array<{ tone: FolderTone; tab: string; title: string; description: string }> = [
   {
-    icon: Notebook,
-    title: "Knowledge & Catatan",
-    description: "Tulis, organisasi, dan hubungkan catatan dengan mata kuliah. AI bantu merangkum dan menjelaskan materi.",
-    color: "var(--color-primary)",
-    bgColor: "var(--color-primary-light)",
+    tone: "green",
+    tab: "Tugas",
+    title: "Lacak tugas sampai selesai",
+    description: "Atur prioritas, mata kuliah, dan tenggat. Tugas dari Google Classroom bisa disinkronkan.",
   },
   {
-    icon: CheckSquare,
-    title: "Manajemen Tugas",
-    description: "Lacak semua tugas dari inbox hingga selesai. Atur prioritas, tenggat waktu, dan estimasi durasi.",
-    color: "var(--color-accent-lime)",
-    bgColor: "rgba(132, 204, 22, 0.1)",
+    tone: "blue",
+    tab: "Jadwal",
+    title: "Jadwal tanpa bentrok",
+    description: "Kalender bulanan yang memberi tahu saat waktunya bentrok. Jadwal juga bisa diimpor dari PDF atau foto.",
   },
   {
-    icon: CalendarDots,
-    title: "Jadwal Terpusat",
-    description: "Satukan kelas, tugas, ujian, dan sesi belajar. Bedakan jadwal tetap dan fleksibel.",
-    color: "var(--color-accent-pink)",
-    bgColor: "rgba(236, 72, 153, 0.1)",
-  },
-  {
-    icon: Brain,
-    title: "Kecerdasan AI",
-    description: "AI kontekstual yang memahami hubungan antara catatan, tugas, dan jadwal akademikmu.",
-    color: "var(--color-ai)",
-    bgColor: "var(--color-ai-light)",
-  },
-  {
-    icon: MagnifyingGlass,
-    title: "Pencarian Global",
-    description: "Temukan catatan, dokumen, tugas, atau jadwal dengan satu pencarian universal.",
-    color: "var(--color-accent-yellow)",
-    bgColor: "rgba(245, 158, 11, 0.1)",
-  },
-  {
-    icon: Gear,
-    title: "Personalisasi",
-    description: "Atur tema gelap/terang, bahasa, preferensi notifikasi, dan perilaku AI sesuai kebutuhanmu.",
-    color: "var(--color-text-secondary)",
-    bgColor: "var(--color-surface-hover)",
+    tone: "mint",
+    tab: "Catatan",
+    title: "Catatan yang tersimpan sendiri",
+    description: "Tulis, cari, dan minta ringkasannya. Kalau mau, bagikan ke komunitas.",
   },
 ];
 
+const more = [
+  { icon: GraduationCap, title: "Mata kuliah", description: "Kumpulkan materi per mata kuliah, termasuk dari Google Classroom." },
+  { icon: UsersThree, title: "Komunitas kampus", description: "Diskusikan tugas, cari teman belajar, dan berbagi info kampus." },
+  { icon: Brain, title: "Tanya Satset", description: "Asisten belajar untuk bertanya soal tugas, materi, dan ide." },
+  { icon: CheckSquare, title: "XP dan level", description: "Tugas selesai dan kuis harian menambah XP." },
+  { icon: CalendarDots, title: "Sesi per semester", description: "Pisahkan data tiap semester supaya tetap rapi." },
+  { icon: Notebook, title: "Dokumen kuliah", description: "Simpan berkas kuliah dan buat kuis dari teks materinya." },
+];
+
 export function LandingFeatures() {
-  const ref = useRef<HTMLElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
-
   return (
-    <section id="features" ref={ref} className="py-24 md:py-32">
+    <section id="features" className="scroll-mt-24 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="max-w-2xl"
-        >
-          <h2 className="text-3xl font-bold tracking-tight text-[var(--color-text)] md:text-4xl">
-            Semua yang kamu butuhkan, dalam satu tempat
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-[var(--color-text-secondary)] md:text-lg">
-            Berhenti berpindah antar aplikasi. Satset menyatukan seluruh alat
-            belajarmu ke dalam workspace yang saling terhubung.
-          </p>
-        </motion.div>
+        <DisplayHeading as="h2" size="headline" className="text-[var(--color-text)] md:text-5xl">
+          Semua urusan kuliah, <KeyWord>satu tempat</KeyWord>
+        </DisplayHeading>
 
-        <div className="mt-16 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature, index) => {
-            const Icon = feature.icon;
-            return (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 24 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.45, delay: index * 0.08 }}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="group rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-sm)] transition-shadow hover:shadow-[var(--shadow-md)]"
-              >
-                <div
-                  className="flex h-11 w-11 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: feature.bgColor }}
-                >
-                  <Icon size={22} weight="duotone" style={{ color: feature.color }} />
-                </div>
-                <h3 className="mt-4 text-base font-semibold text-[var(--color-text)]">
-                  {feature.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                  {feature.description}
-                </p>
-              </motion.div>
-            );
-          })}
+        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {main.map((f) => (
+            <FolderCard key={f.title} tone={f.tone} tab={f.tab} className="h-full">
+              <h3 className="type-headline">{f.title}</h3>
+              <p className="mt-3 text-sm font-medium leading-relaxed">{f.description}</p>
+            </FolderCard>
+          ))}
         </div>
+
+        <ul className="mt-12 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
+          {more.map(({ icon: Icon, title, description }) => (
+            <li key={title} className="flex items-start gap-4 border-t border-[var(--color-line)] py-5">
+              <Icon size={24} weight="bold" className="mt-0.5 shrink-0 text-[var(--color-primary-text)]" />
+              <div>
+                <h3 className="text-base font-bold text-[var(--color-text)]">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--color-text-secondary)]">{description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

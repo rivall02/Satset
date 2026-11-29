@@ -264,7 +264,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--color-border)] p-4">
           <div>
-            <h1 className="text-lg font-bold text-[var(--color-text)]">Catatan Kuliah</h1>
+            <h1 className="type-headline text-[var(--color-text)]">Catatan Kuliah</h1>
             <p className="text-xs text-[var(--color-text-muted)]">{notes.length} catatan tersimpan</p>
           </div>
           <motion.button
@@ -451,7 +451,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={() => performSave(selectedNote.id, editorTitle, editorContent)}
-                  className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors text-xs font-semibold"
+                  className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors text-xs font-semibold"
                 >
                   <FloppyDisk size={14} weight="bold" />
                   <span className="hidden sm:inline">Simpan</span>

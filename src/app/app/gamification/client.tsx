@@ -142,9 +142,8 @@ export default function GamificationClient({
         <motion.h1
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-3xl font-bold text-[var(--color-text)] tracking-tight flex items-center gap-3"
+          className="type-headline text-[var(--color-text)]"
         >
-          <GameController weight="fill" className="text-[var(--color-primary-text)]" />
           Gamifikasi & Leaderboard
         </motion.h1>
         <motion.p
@@ -188,28 +187,28 @@ export default function GamificationClient({
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.25 }}
-          className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-3xl p-6 shadow-md text-white flex flex-col justify-between md:col-span-2"
+          className="bg-[var(--color-folder-2)] rounded-[22px] p-6 text-[var(--color-on-folder-2)] flex flex-col justify-between md:col-span-2"
         >
           <div>
             <div className="flex justify-between items-start mb-3">
               <h2 className="text-xl font-bold flex items-center gap-2">
-                <Question weight="fill" className="text-yellow-300" />
+                <Question weight="fill" className="text-[var(--color-green)]" />
                 Kuis Harian
                 <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                   quizDifficulty === "ADVANCED"
-                    ? "bg-purple-500/30 text-purple-200 border border-purple-400/50"
-                    : "bg-amber-500/30 text-amber-200 border border-amber-400/50"
+                    ? "bg-[var(--color-cloud)] text-[var(--color-navy)]"
+                    : "bg-[var(--color-green)] text-[var(--color-navy)]"
                 }`}>
                   {quizDifficulty === "ADVANCED" ? "ADVANCED" : "HARD"}
                 </span>
               </h2>
               {!quizLoading && !quizAttempted && dailyQuiz && (
-                <div className="bg-white/20 px-3 py-1 rounded-xl font-mono text-sm font-bold backdrop-blur-sm">
+                <div className="bg-[var(--color-cloud)]/20 px-3 py-1 rounded-xl font-mono text-sm font-bold backdrop-blur-sm">
                   ⏱ {quizTimeTaken}s
                 </div>
               )}
               {quizAttempted && (
-                <div className={`px-3 py-1 rounded-xl text-xs font-bold backdrop-blur-sm ${quizResult?.isCorrect ? "bg-green-400/30 text-green-200" : "bg-white/20 text-white/80"}`}>
+                <div className={`px-3 py-1 rounded-xl text-xs font-bold backdrop-blur-sm ${quizResult?.isCorrect ? "bg-[var(--color-green)] text-[var(--color-navy)]" : "bg-[var(--color-cloud)]/20 text-[var(--color-cloud)]"}`}>
                   {quizResult?.isCorrect ? "Benar!" : "Salah"}
                 </div>
               )}
@@ -217,12 +216,12 @@ export default function GamificationClient({
 
             {quizLoading ? (
               <div className="py-4 text-center">
-                <div className="h-6 w-6 animate-spin rounded-full border-4 border-white border-t-transparent mx-auto" />
+                <div className="h-6 w-6 animate-spin rounded-full border-4 border-[var(--color-cloud)] border-t-transparent mx-auto" />
               </div>
             ) : dailyQuiz ? (
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs font-medium text-white/70 capitalize">{topicLabels[dailyQuiz.topic] || dailyQuiz.topic}</span>
+                  <span className="text-xs font-medium text-[var(--color-cloud)]/85 capitalize">{topicLabels[dailyQuiz.topic] || dailyQuiz.topic}</span>
                 </div>
                 <p className="text-base font-semibold mb-4">{dailyQuiz.question}</p>
 
@@ -240,10 +239,10 @@ export default function GamificationClient({
                           disabled={quizAttempted}
                           className={`text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                             quizAttempted && isCorrectOption
-                              ? "bg-green-400/30 border border-green-300/50 text-green-100"
+                              ? "bg-[var(--color-green)] border border-[var(--color-green)] text-[var(--color-navy)]"
                               : quizAttempted && isSelected && !isCorrectOption
-                              ? "bg-red-400/30 border border-red-300/50 text-red-100"
-                              : "bg-white/10 hover:bg-white/20 border border-white/10 text-white"
+                              ? "bg-[var(--color-error-light)] border border-[var(--color-cloud)]/50 text-[var(--color-white)]"
+                              : "bg-[var(--color-cloud)]/10 hover:bg-[var(--color-cloud)]/20 border border-[var(--color-cloud)]/30 text-[var(--color-cloud)]"
                           }`}
                         >
                           {opt}
@@ -254,7 +253,7 @@ export default function GamificationClient({
                 )}
 
                 {quizAttempted && quizResult && (
-                  <div className="mt-3 text-xs text-white/70">
+                  <div className="mt-3 text-xs text-[var(--color-cloud)]/85">
                     {quizResult.isCorrect
                       ? `Benar! +${quizResult.gainedXp} XP diperoleh.`
                       : `Jawaban yang benar: ${dailyQuiz.correctAnswer}. Coba lagi besok!`}
@@ -262,7 +261,7 @@ export default function GamificationClient({
                 )}
               </div>
             ) : (
-              <p className="text-sm text-white/70">Tidak ada kuis hari ini.</p>
+              <p className="text-sm text-[var(--color-cloud)]/85">Tidak ada kuis hari ini.</p>
             )}
           </div>
         </motion.div>
@@ -272,21 +271,21 @@ export default function GamificationClient({
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3 }}
-          className="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-6 shadow-md text-white flex flex-col justify-between md:col-span-2"
+          className="bg-[var(--color-folder-3)] rounded-[22px] p-6 text-[var(--color-on-folder-3)] flex flex-col justify-between md:col-span-2"
         >
           <div>
             <div className="flex justify-between items-start mb-3">
               <h2 className="text-xl font-bold flex items-center gap-2">
-                <Lightning weight="fill" className="text-yellow-300" />
+                <Lightning weight="fill" className="text-current" />
                 Latihan Refleks & Fokus Belajar
               </h2>
               {isPlaying && (
-                <div className="bg-white/20 px-3 py-1 rounded-xl font-mono text-sm font-bold backdrop-blur-sm">
+                <div className="border border-current px-3 py-1 rounded-full font-mono text-sm font-bold backdrop-blur-sm">
                   {timeLeft} detik
                 </div>
               )}
             </div>
-            <p className="text-white/80 text-xs mb-4 max-w-md leading-relaxed">
+            <p className="text-xs mb-4 max-w-md leading-relaxed">
               Istirahatkan pikiran sejenak dari materi berat! Klik tombol fokus dalam 15 detik untuk melatih ketangkasan dan memperoleh bonus XP fokus.
             </p>
           </div>
@@ -295,14 +294,14 @@ export default function GamificationClient({
             {!isPlaying && timeLeft === 15 ? (
               <button
                 onClick={startGame}
-                className="bg-white text-indigo-700 px-6 py-2.5 rounded-2xl font-bold text-sm hover:scale-105 transition-transform shadow-lg"
+                className="bg-[var(--color-green)] text-[var(--color-navy)] px-6 py-3 rounded-full font-bold text-sm active:scale-[0.98] transition-transform"
               >
                 Mulai Sesi Fokus
               </button>
             ) : isPlaying ? (
               <button
                 onClick={handleClick}
-                className="bg-yellow-400 text-yellow-950 w-28 h-28 rounded-3xl font-black text-3xl flex items-center justify-center hover:scale-95 active:scale-90 transition-all shadow-2xl"
+                className="bg-[var(--color-green)] text-[var(--color-navy)] w-28 h-28 rounded-[22px] font-black text-3xl flex items-center justify-center active:scale-90 transition-transform"
               >
                 {clickCount}
               </button>
@@ -311,7 +310,7 @@ export default function GamificationClient({
                 <p className="text-base font-bold mb-2">Skor Ketangkasan: {clickCount}</p>
                 <button
                   onClick={startGame}
-                  className="bg-white/20 text-white px-5 py-2 rounded-xl font-semibold text-xs hover:bg-white/30 transition-colors"
+                  className="bg-[var(--color-green)] text-[var(--color-navy)] px-5 py-2 rounded-full font-semibold text-xs transition-transform active:scale-[0.98]"
                 >
                   Coba Lagi
                 </button>

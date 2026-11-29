@@ -250,7 +250,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)] md:text-3xl">
+          <h1 className="type-headline text-[var(--color-text)]">
             Tugas Akademik
           </h1>
           <p className="text-sm text-[var(--color-text-muted)] mt-1">
@@ -263,7 +263,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
             whileTap={{ scale: 0.95 }}
             onClick={handleSyncClassroom}
             disabled={isSyncing}
-            className="flex items-center gap-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm hover:bg-[var(--color-surface-hover)] active:scale-95 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-2 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm hover:bg-[var(--color-surface-hover)] active:scale-95 disabled:opacity-50 transition-colors"
           >
             <ArrowClockwise size={16} weight="bold" className={isSyncing ? "animate-spin" : ""} />
             {isSyncing ? "Menyinkronkan..." : "Sync Classroom"}
@@ -284,7 +284,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={() => setShowCreate(!showCreate)}
-            className="flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-primary)] shadow-sm hover:bg-[var(--color-primary-hover)] active:scale-95 transition-colors"
+            className="flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-primary)] shadow-sm hover:bg-[var(--color-primary-hover)] active:scale-95 transition-colors"
           >
             <Plus size={16} weight="bold" />
             Tugas Baru
@@ -368,7 +368,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                 <button
                   type="button"
                   onClick={() => setShowCreate(false)}
-                  className="px-4 py-2 rounded-xl text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
+                  className="px-4 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
                 >
                   Batal
                 </button>
@@ -376,7 +376,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                   whileTap={{ scale: 0.95 }}
                   onClick={handleAddTask}
                   disabled={isSubmitting || !newTitle.trim()}
-                  className="rounded-xl bg-[var(--color-primary)] px-5 py-2 text-sm font-medium text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+                  className="rounded-full bg-[var(--color-primary)] px-5 py-2 text-sm font-medium text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
                 >
                   {isSubmitting ? "Menyimpan..." : "Simpan Tugas"}
                 </motion.button>
@@ -617,14 +617,14 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                     <div className="flex gap-2">
                       <button
                         onClick={() => setShowCourseSelect(false)}
-                        className="px-4 py-2 rounded-xl text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
+                        className="px-4 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
                       >
                         Batal
                       </button>
                       <button
                         onClick={executeClassroomSync}
                         disabled={selectedCourses.length === 0 || isSyncing}
-                        className="px-4 py-2 rounded-xl text-sm font-medium bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+                        className="px-4 py-2 rounded-full text-sm font-medium bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
                       >
                         {isSyncing ? "Menyinkronkan..." : "Sinkronkan"}
                       </button>

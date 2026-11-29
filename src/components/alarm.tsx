@@ -129,7 +129,7 @@ export function AlarmClock({ initialAlarms }: { initialAlarms: AlarmConfig[] }) 
               </button>
               <button
                 onClick={dismissAlarm}
-                className="flex-1 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
+                className="flex-1 rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
               >
                 Dismiss
               </button>
@@ -158,7 +158,7 @@ export function AlarmClock({ initialAlarms }: { initialAlarms: AlarmConfig[] }) 
                 ]
               )
             }
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors"
+            className="rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors"
           >
             Tambah Alarm
           </button>

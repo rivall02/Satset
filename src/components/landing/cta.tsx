@@ -1,46 +1,27 @@
-"use client";
-
-import { useRef } from "react";
-import { motion, useInView } from "motion/react";
-import Link from "next/link";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ButtonLink } from "@/components/ui/button";
+import { Sticker } from "@/components/ui/decor";
+import { FolderCard } from "@/components/ui/folder-card";
 
 export function LandingCTA() {
-  const ref = useRef<HTMLElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-60px" });
-
   return (
-    <section id="about" ref={ref} className="py-24 md:py-32">
+    <section id="about" className="scroll-mt-24 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="relative overflow-hidden rounded-3xl bg-[var(--color-navy)] p-12 text-[var(--color-cloud)] shadow-[var(--shadow-lg)] md:p-16"
-        >
-          {/* Decorative shapes */}
-          <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-20 h-48 w-48 rounded-full bg-white/5 blur-3xl" />
-
-          <div className="relative max-w-xl">
-            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-              Siap menata perjalanan belajarmu?
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-[var(--color-cloud)]/80 md:text-lg">
-              Bergabung dengan mahasiswa yang sudah menggunakan Satset untuk
-              menghubungkan semua aspek akademik mereka.
+        <FolderCard tone="green" tab="Mulai hari ini">
+          <div className="relative py-4 md:px-6 md:py-8">
+            <span aria-hidden="true" className="absolute right-2 top-0 text-[var(--color-navy)] md:right-10">
+              <Sticker shape="cap" size={44} className="!text-[var(--color-navy)]" />
+            </span>
+            <h2 className="type-headline max-w-[18ch] pr-14 md:text-5xl">Siap bikin urusan kuliah beres?</h2>
+            <p className="mt-4 max-w-[48ch] text-base font-medium leading-relaxed">
+              Mulai dari satu hal dulu: catatan, tugas, atau jadwal kuliah.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 rounded-2xl bg-white px-7 py-3.5 text-sm font-semibold text-[var(--color-primary-text)] shadow-[var(--shadow-md)] transition-all duration-[var(--duration-micro)] hover:bg-white/90 hover:shadow-[var(--shadow-lg)] active:scale-[0.97]"
-              >
+            <div className="mt-6">
+              <ButtonLink href="/register" variant="dark">
                 Mulai Gratis
-                <ArrowRight size={16} weight="bold" />
-              </Link>
+              </ButtonLink>
             </div>
           </div>
-        </motion.div>
+        </FolderCard>
       </div>
     </section>
   );

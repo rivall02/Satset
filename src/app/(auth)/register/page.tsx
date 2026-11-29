@@ -6,6 +6,8 @@ import { useActionState, useState } from "react";
 import { registerUser } from "@/lib/actions";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
+import { buttonClass } from "@/components/ui/button";
+import { controlClass } from "@/components/ui/form";
 
 export default function RegisterPage() {
   const [errorMessage, formAction, isPending] = useActionState(
@@ -33,7 +35,7 @@ export default function RegisterPage() {
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight mb-2 text-[var(--color-text)]">Buat Akun Baru</h1>
+        <h1 className="type-headline mb-3 text-[var(--color-text)]">Buat Akun Baru</h1>
         <p className="text-sm text-[var(--color-text-muted)]">
           Mulai atur kehidupan akademik dan semester perkuliahanmu sekarang.
         </p>
@@ -49,7 +51,7 @@ export default function RegisterPage() {
             id="name"
             name="name"
             placeholder="Ahmad Fauzi"
-            className="w-full px-4 py-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none text-sm transition-all placeholder:text-[var(--color-text-muted)] text-[var(--color-text)]"
+            className={controlClass}
             required
           />
         </div>
@@ -63,7 +65,7 @@ export default function RegisterPage() {
             id="email"
             name="email"
             placeholder="mahasiswa@universitas.ac.id"
-            className="w-full px-4 py-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none text-sm transition-all placeholder:text-[var(--color-text-muted)] text-[var(--color-text)]"
+            className={controlClass}
             required
           />
         </div>
@@ -78,13 +80,13 @@ export default function RegisterPage() {
             name="password"
             placeholder="Minimal 8 karakter kuat"
             minLength={8}
-            className="w-full px-4 py-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none text-sm transition-all placeholder:text-[var(--color-text-muted)] text-[var(--color-text)]"
+            className={controlClass}
             required
           />
         </div>
 
         {errorMessage && (
-          <p className="text-xs text-red-500 font-medium p-2.5 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900">
+          <p role="alert" className="rounded-[12px] border border-[var(--color-error)] p-3 text-xs font-semibold text-[var(--color-error)]">
             {errorMessage}
           </p>
         )}
@@ -92,7 +94,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full py-3.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-on-primary)] rounded-xl font-semibold text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50 shadow-sm"
+          className={buttonClass("primary", "md", "group w-full")}
         >
           {isPending ? "Mendaftarkan Akun..." : "Daftar Akun"}
           {!isPending && <ArrowRight weight="bold" className="group-hover:translate-x-1 transition-transform" />}
@@ -109,7 +111,7 @@ export default function RegisterPage() {
         type="button"
         onClick={handleGoogleSignUp}
         disabled={isGoogleLoading}
-        className="mt-6 w-full py-3 px-4 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl font-semibold text-xs text-[var(--color-text)] flex items-center justify-center gap-3 hover:bg-[var(--color-surface-hover)] transition-colors disabled:opacity-50 shadow-sm"
+        className={buttonClass("secondary", "md", "mt-6 w-full")}
       >
         <GoogleLogo weight="bold" className="text-lg text-[var(--color-primary-text)]" />
         {isGoogleLoading ? "Menghubungkan ke Google..." : "Daftar dengan Akun Google"}
@@ -117,7 +119,7 @@ export default function RegisterPage() {
 
       <p className="mt-8 text-center text-xs text-[var(--color-text-muted)]">
         Sudah memiliki akun?{" "}
-        <Link href="/login" className="font-semibold text-[var(--color-primary-text)] hover:underline">
+        <Link href="/login" className="font-semibold text-[var(--color-link)] hover:underline">
           Masuk di sini
         </Link>
       </p>

@@ -417,9 +417,8 @@ export default function CoursesClient({
           <motion.h1
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-3xl font-bold text-[var(--color-text)] tracking-tight flex items-center gap-3"
+            className="type-headline text-[var(--color-text)]"
           >
-            <GraduationCap weight="fill" className="text-[var(--color-primary-text)]" />
             Belajar
           </motion.h1>
           <motion.p
@@ -498,7 +497,7 @@ export default function CoursesClient({
                 <button
                   onClick={executeClassroomSync}
                   disabled={selectedClassroomCourses.length === 0 || isSyncing}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-lg hover:bg-[var(--color-primary-hover)] transition-colors disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors disabled:opacity-50"
                 >
                   {isSyncing ? (
                     <ArrowsClockwise size={12} className="animate-spin" />
@@ -575,7 +574,7 @@ export default function CoursesClient({
                 <button
                   onClick={handleCreate}
                   disabled={isCreating}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-xl hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs self-end disabled:opacity-50 shadow-sm"
+                  className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs self-end disabled:opacity-50 shadow-sm"
                 >
                   <Plus weight="bold" />
                   <span>{isCreating ? "Menyimpan..." : "Tambah Modul"}</span>
@@ -743,7 +742,7 @@ export default function CoursesClient({
 
             {/* Upload Button */}
             <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
-              <label className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] font-semibold text-xs cursor-pointer hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-colors">
+              <label className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)] font-semibold text-xs cursor-pointer hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-colors">
                 <CloudArrowUp size={16} />
                 <span>Tambah Materi Manual</span>
                 <input
@@ -988,7 +987,7 @@ export default function CoursesClient({
                       <motion.button
                         whileTap={{ scale: 0.95 }}
                         onClick={() => performSave(selectedNote.id, editorTitle, editorContent)}
-                        className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] text-xs font-semibold"
+                        className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-xs font-semibold"
                       >
                         <FloppyDisk size={14} weight="bold" />
                         <span className="hidden sm:inline">Simpan</span>

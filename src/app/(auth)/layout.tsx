@@ -17,12 +17,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </div>
 
       {/* Right Panel: Branding (Hidden on mobile) */}
-      <div className="hidden md:flex flex-1 bg-[var(--color-navy)] text-[var(--color-cloud)] bg-grid relative p-12 lg:p-20 flex-col justify-between">
+      <div className="hidden md:flex flex-1 bg-[var(--color-navy)] text-[var(--color-cloud)] [--color-grid-line:rgb(245_248_252/0.05)] bg-grid relative p-12 lg:p-20 flex-col justify-center">
         
         <div className="relative z-10">
-          <h2 className="text-4xl lg:text-5xl font-bold tracking-tight mb-6">
-            Tugas dan jadwal, <br />
-            <span className="text-[var(--color-green)]">beres satset.</span>
+          <h2 className="type-display mb-6 !text-5xl lg:!text-7xl">
+            Tugas dan jadwal, <span className="text-[var(--color-green)]">beres satset.</span>
           </h2>
           <p className="text-lg text-[var(--color-cloud)]/80 max-w-md">
             Catatan, tugas, jadwal, dan mata kuliah dalam satu tempat.

@@ -94,9 +94,8 @@ export default function CommunityClient({
         <motion.h1
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-3xl font-bold text-[var(--color-text)] tracking-tight flex items-center gap-3"
+          className="type-headline text-[var(--color-text)]"
         >
-          <UsersThree weight="fill" className="text-[var(--color-primary-text)]" />
           Komunitas {university ? `Kampus (${university})` : "Mahasiswa"}
         </motion.h1>
         <motion.p
@@ -123,7 +122,7 @@ export default function CommunityClient({
       <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
         <button
           onClick={() => setFilter("Semua")}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
+          className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
             filter === "Semua"
               ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
               : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
@@ -135,7 +134,7 @@ export default function CommunityClient({
           <button
             key={c}
             onClick={() => setFilter(c)}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
               filter === c
                 ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
                 : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
@@ -178,7 +177,7 @@ export default function CommunityClient({
           <button
             onClick={handleCreate}
             disabled={isCreating}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-xl hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs disabled:opacity-50 shadow-sm"
+            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs disabled:opacity-50 shadow-sm"
           >
             <Plus weight="bold" />
             <span>{isCreating ? "Menerbitkan..." : "Terbitkan Diskusi"}</span>

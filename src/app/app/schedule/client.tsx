@@ -378,9 +378,8 @@ export default function ScheduleClient({
           <motion.h1
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-3xl font-bold text-[var(--color-text)] tracking-tight flex items-center gap-3"
+            className="type-headline text-[var(--color-text)]"
           >
-            <CalendarBlank weight="fill" className="text-[var(--color-primary-text)]" />
             Jadwal & Kalender
           </motion.h1>
           <motion.p
@@ -410,7 +409,7 @@ export default function ScheduleClient({
             <motion.button
               whileTap={{ scale: 0.95 }}
               onClick={() => setShowUploadTypeMenu(!showUploadTypeMenu)}
-              className="flex items-center gap-2 px-3.5 py-2.5 bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] rounded-xl text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)]"
+              className="flex items-center gap-2 px-3.5 py-2.5 bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] rounded-full text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)]"
             >
               <FilePdf weight="duotone" className="text-red-500 text-base" />
               <span>Import PDF / Foto</span>
@@ -458,7 +457,7 @@ export default function ScheduleClient({
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={openAddModal}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] rounded-xl text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)]"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] rounded-full text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)]"
           >
             <Plus weight="bold" />
             <span>Tambah Jadwal</span>
@@ -753,7 +752,7 @@ export default function ScheduleClient({
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="px-4 py-2 rounded-xl text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
+                    className="px-4 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
                   >
                     Batal
                   </button>
@@ -765,7 +764,7 @@ export default function ScheduleClient({
                   <button
                     type="submit"
                     disabled={isSubmitting || !!conflictInfo || !!durationError}
-                    className="px-5 py-2 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-5 py-2 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? "Menyimpan..." : conflictInfo || durationError ? "Perbaiki Jadwal" : "Simpan Jadwal"}
                   </button>
@@ -1013,7 +1012,7 @@ export default function ScheduleClient({
                       setShowImportModal(false);
                       setExtractedEvents([]);
                     }}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors"
+                    className="w-full px-4 py-2.5 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors"
                   >
                     Tambahkan {extractedEvents.length} Jadwal ke Kalender
                   </button>

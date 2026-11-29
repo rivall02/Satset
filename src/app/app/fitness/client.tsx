@@ -55,9 +55,8 @@ export default function FitnessClient({
           <motion.h1
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-3xl font-bold text-[var(--color-text)] tracking-tight flex items-center gap-3"
+            className="type-headline text-[var(--color-text)]"
           >
-            <Sneaker weight="fill" className="text-[#FC4C02]" />
             Kebugaran & Olahraga
           </motion.h1>
           <motion.p
