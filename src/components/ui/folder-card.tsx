@@ -18,6 +18,7 @@ export function FolderCard({
   size = "lg",
   tab,
   href,
+  onClick,
   className,
   children,
 }: {
@@ -27,6 +28,7 @@ export function FolderCard({
   tab?: ReactNode;
   /** Bila diisi, seluruh kartu bisa diklik */
   href?: string;
+  onClick?: () => void;
   className?: string;
   children: ReactNode;
 }) {
@@ -65,6 +67,13 @@ export function FolderCard({
       >
         {inner}
       </Link>
+    );
+  }
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={cn(classes, "satset-lift cursor-pointer text-left active:scale-[0.98]")}>
+        {inner}
+      </button>
     );
   }
   return <div className={classes}>{inner}</div>;

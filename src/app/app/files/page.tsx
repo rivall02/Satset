@@ -4,7 +4,7 @@ import FilesClient from "./client";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Belajar - Satset",
+  title: "Dokumen - Satset",
 };
 
 function formatBytes(bytes?: number | null): string {
@@ -63,6 +63,7 @@ export default async function FilesPage() {
       year: "numeric",
     }),
     downloadUrl: d.fileUrl || `/api/documents/${d.id}/download`,
+    fromClassroom: Boolean(d.classroomId),
   }));
 
   const mappedNotes = notes.map((n) => ({

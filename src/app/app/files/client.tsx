@@ -1,9 +1,14 @@
 "use client";
 
-import { motion, AnimatePresence } from "motion/react";
-import { FolderOpen, SpinnerGap } from "@phosphor-icons/react";
-import { useState, useRef } from "react";
+import { SpinnerGap } from "@phosphor-icons/react";
+import { useState, useRef, type ReactNode } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/feedback";
+import { FolderCard } from "@/components/ui/folder-card";
+import { Input } from "@/components/ui/form";
+import { PageShell } from "@/components/ui/page-shell";
 import {
   uploadDocument,
   deleteDocument,
@@ -12,7 +17,7 @@ import {
   createCourse,
   syncClassroomMaterials,
 } from "@/lib/actions";
-import { IconBookOpen, IconCheckCircle, IconDownloadSimple, IconFilePdf, IconFileText, IconGameController, IconGraduationCap, IconLightning, IconListChecks, IconMagnifyingGlass, IconPlus, IconSparkle, IconTrash, IconUploadSimple, IconX } from "@/components/ui/icons";
+import { IconBrain, IconChalkboardTeacher, IconFilePdf, IconFileText, IconGameController, IconLightning, IconMagnifyingGlass, IconTrash, IconUploadSimple } from "@/components/ui/icons";
 
 type FileDoc = {
   id: string;
@@ -22,6 +27,7 @@ type FileDoc = {
   content: string;
   date: string;
   downloadUrl?: string;
+  fromClassroom?: boolean;
 };
 
 type Course = {
@@ -36,6 +42,16 @@ type QuizQuestion = {
   options: string[];
   correctAnswer: string;
 };
+
+function FolderTool({ icon, title, caption }: { icon: ReactNode; title: string; caption: string }) {
+  return (
+    <span className="flex min-w-0 flex-col gap-2">
+      <span aria-hidden="true" className="grid size-10 place-items-center rounded-[12px] border-2 border-navy bg-white text-navy">{icon}</span>
+      <span className="t-title break-words">{title}</span>
+      <span className="t-label">{caption}</span>
+    </span>
+  );
+}
 
 export default function FilesClient({
   initialFiles,
@@ -201,471 +217,224 @@ export default function FilesClient({
     }
   };
 
+  const quizQuestion = quizQuestions[currentQuizIndex];
+  const closeSummary = () => { setActiveFeature(null); setSummaryResult(""); };
+  const closeQuiz = () => { setActiveFeature(null); setQuizQuestions([]); };
+
   return (
-    <div className="max-w-none w-full ">
-      {/* Header */}
-      <header className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="type-headline text-[var(--color-text)]"
-          >
-            Dokumen
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-[var(--color-text-muted)] mt-1 text-sm"
-          >
-            Kelola dokumen, rangkum materi, dan belajar dengan kuis.
-          </motion.p>
-        </div>
-
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex items-center gap-2">
-          <input
-            type="file"
-            ref={fileInputRef}
-            className="hidden"
-            onChange={handleFileChange}
-            accept=".pdf,.txt,.md,.docx"
-          />
-          <button
-            onClick={handleUploadClick}
-            disabled={isUploading}
-            className="flex items-center gap-2 px-5 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-sm shadow-sm disabled:opacity-50"
-          >
-            {isUploading ? (
-              <SpinnerGap size={18} className="animate-spin" />
-            ) : (
-              <IconUploadSimple size={18} />
-            )}
-            <span>{isUploading ? "Mengunggah..." : "Unggah File"}</span>
-          </button>
-          
-          <button
-            onClick={async () => {
-              const loadingToast = toast.loading("Menyinkronkan materi Classroom...");
-              try {
-                const res = await syncClassroomMaterials();
-                toast.dismiss(loadingToast);
-                if (res.success) {
-                  toast.success(res.message);
-                  window.location.reload();
-                } else {
-                  toast.error(res.message);
+    <PageShell title="Dokumen" desc="Kelola dokumen, rangkum materi, dan belajar dengan kuis.">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid grid-cols-2 gap-2 md:flex">
+            <input type="file" ref={fileInputRef} hidden onChange={handleFileChange} accept=".pdf,.txt,.md,.docx" />
+            <Button onClick={handleUploadClick} loading={isUploading} className="px-2 md:px-[22px]">
+              {isUploading ? "Mengunggah..." : "Unggah File"}
+            </Button>
+            <Button
+              variant="secondary"
+              className="px-2 md:px-[22px]"
+              onClick={async () => {
+                const loadingToast = toast.loading("Menyinkronkan materi Classroom...");
+                try {
+                  const res = await syncClassroomMaterials();
+                  toast.dismiss(loadingToast);
+                  if (res.success) {
+                    toast.success(res.message);
+                    window.location.reload();
+                  } else {
+                    toast.error(res.message);
+                  }
+                } catch {
+                  toast.dismiss(loadingToast);
+                  toast.error("Gagal menyinkronkan materi.");
                 }
-              } catch (e: any) {
-                toast.dismiss(loadingToast);
-                toast.error("Gagal menyinkronkan materi.");
-              }
-            }}
-            className="flex items-center gap-2 rounded-full bg-transparent border border-[1.5px] border-[var(--color-text)] px-4 min-h-11 py-2 text-sm font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] active:scale-95 transition-colors"
-          >
-            <IconLightning size={16} className="text-[var(--color-primary-text)]" />
-            Sync Classroom
-          </button>
-        </motion.div>
-      </header>
-
-      {/* 3 AI Feature Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-[var(--color-folder-1)] text-[var(--color-on-folder-1)] rounded-[22px] p-5 cursor-pointer transition-transform active:scale-[0.98]"
-          onClick={() => files.length > 0 ? handleSummarize(files[0]) : toast.info("Upload file terlebih dahulu.")}
-        >
-          <div className="w-10 h-10 rounded-xl border-2 border-current flex items-center justify-center mb-3">
-            <IconBookOpen size={20} />
+              }}
+            >
+              Sync Classroom
+            </Button>
           </div>
-          <h3 className="text-sm font-bold mb-1">Rangkum Materi</h3>
-          <p className="text-xs leading-relaxed">
-            Upload file → AI buat ringkasan poin-poin kunci materi.
-          </p>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="bg-[var(--color-folder-2)] text-[var(--color-on-folder-2)] rounded-[22px] p-5 cursor-pointer transition-transform active:scale-[0.98]"
-          onClick={() => files.length > 0 ? handleGenerateQuiz(files[0]) : toast.info("Upload file terlebih dahulu.")}
-        >
-          <div className="w-10 h-10 rounded-xl border-2 border-current flex items-center justify-center mb-3">
-            <IconListChecks size={20} />
+          <div className="grid grid-cols-3 gap-3">
+            <FolderCard
+              size="sm"
+              tone="green"
+              onClick={() => files.length > 0 ? handleSummarize(files[0]) : toast.info("Unggah file terlebih dahulu.")}
+            >
+              <FolderTool icon={<IconFileText size={22} />} title="Rangkum Materi" caption="Pilih dokumen" />
+            </FolderCard>
+            <FolderCard
+              size="sm"
+              tone="blue"
+              onClick={() => files.length > 0 ? handleGenerateQuiz(files[0]) : toast.info("Unggah file terlebih dahulu.")}
+            >
+              <FolderTool icon={<IconBrain size={22} />} title="Persiapan Ujian" caption="Kuis dari materi" />
+            </FolderCard>
+            <FolderCard size="sm" tone="mint" onClick={() => setActiveFeature("game")}>
+              <FolderTool icon={<IconGameController size={22} />} title="Mini Games" caption="Ke Gamifikasi" />
+            </FolderCard>
           </div>
-          <h3 className="text-sm font-bold mb-1">Persiapan Ujian</h3>
-          <p className="text-xs leading-relaxed">
-            Generate kuis, flashcards, dan latihan soal dari materi.
-          </p>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="bg-[var(--color-folder-3)] text-[var(--color-on-folder-3)] rounded-[22px] p-5 cursor-pointer transition-transform active:scale-[0.98]"
-          onClick={() => setActiveFeature("game")}
-        >
-          <div className="w-10 h-10 rounded-xl border-2 border-current flex items-center justify-center mb-3">
-            <IconGameController size={20} />
-          </div>
-          <h3 className="text-sm font-bold mb-1">Mini Games</h3>
-          <p className="text-xs leading-relaxed">
-            Game edukatif harian untuk memperkuat memori materi.
-          </p>
-        </motion.div>
-      </div>
+          <label className="relative block">
+            <span className="sr-only">Cari dokumen</span>
+            <input
+              type="search"
+              placeholder="Cari dokumen..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-12 w-full rounded-[12px] border-[1.5px] border-text-secondary bg-surface px-4 pr-11 text-[15px] placeholder:text-text-secondary"
+            />
+            <IconMagnifyingGlass size={20} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
+          </label>
 
-      {/* Search Input */}
-      <div className="mb-6">
-        <div className="flex items-center gap-3 bg-[var(--color-surface)] border border-[var(--color-border)] p-3 rounded-[18px] w-full max-w-md">
-          <IconMagnifyingGlass size={18} className="text-[var(--color-text-muted)]" />
-          <input
-            type="text"
-            placeholder="Cari file dokumen..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="flex-1 bg-transparent outline-none text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]"
-          />
-        </div>
-      </div>
-
-      {/* Files Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {filteredFiles.map((file, i) => (
-          <motion.div
-            key={file.id}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: Math.min(i, 8) * 0.04 }}
-            className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[18px] p-5 transition-all group flex flex-col justify-between cursor-pointer"
-            onClick={() => window.open(file.downloadUrl, "_blank")}
-          >
-            <div>
-              <div className="flex justify-between items-start mb-4">
-                <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
-                  {file.type === "pdf" ? (
-                    <IconFilePdf size={26} />
-                  ) : (
-                    <IconFileText size={26} />
-                  )}
+          <h2 className="type-headline">File</h2>
+          {filteredFiles.map((file) => {
+            const FileIcon = file.type === "pdf" ? IconFilePdf : IconFileText;
+            return (
+              <article key={file.id} className="flex min-w-0 flex-col gap-3 rounded-[18px] border border-line bg-surface p-3.5">
+                <div className="flex items-center gap-3">
+                  <FileIcon size={24} className="shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    {file.downloadUrl ? (
+                      <a href={file.downloadUrl} target="_blank" rel="noopener noreferrer" className="t-title block truncate hover:underline" title={file.name}>{file.name}</a>
+                    ) : (
+                      <p className="t-title truncate" title={file.name}>{file.name}</p>
+                    )}
+                    <p className="t-label mt-1 text-text-secondary">{file.size} · {file.date}</p>
+                    {file.fromClassroom && (
+                      <span className="t-label mt-2 flex items-center gap-1 text-link">
+                        <IconChalkboardTeacher size={14} aria-hidden="true" /> Dari Classroom
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleSummarize(file); }}
-                    className="text-[var(--color-text-muted)] hover:text-[var(--color-ai)] p-1.5 rounded-lg hover:bg-[var(--color-ai-light)] transition-colors"
-                    title="Rangkum AI"
-                  >
-                    <IconSparkle size={14} />
-                  </button>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleGenerateQuiz(file); }}
-                    className="text-[var(--color-text-muted)] hover:text-[var(--color-link)] p-1.5 rounded-lg hover:bg-[var(--color-link)]/10 transition-colors"
-                    title="Generate Kuis"
-                  >
-                    <IconListChecks size={14} />
-                  </button>
-                  <button
-                    onClick={(e) => handleDelete(file.id, e)}
-                    className="text-[var(--color-text-muted)] hover:text-[var(--color-error)] p-1.5 rounded-lg hover:bg-[var(--color-error)]/10 opacity-0 group-hover:opacity-100 transition-opacity"
-                    title="Hapus file"
-                  >
-                    <IconTrash size={14} />
+                <div className="flex flex-wrap items-center justify-end gap-1 md:justify-start">
+                  <Button variant="ghost" onClick={() => handleSummarize(file)}>Rangkum</Button>
+                  <Button variant="ghost" onClick={() => handleGenerateQuiz(file)}>Kuis</Button>
+                  <button type="button" onClick={(event) => handleDelete(file.id, event)} aria-label={`Hapus ${file.name}`} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-bg">
+                    <IconTrash size={22} aria-hidden="true" />
                   </button>
                 </div>
-              </div>
-
-              <h3 className="font-bold text-sm text-[var(--color-text)] line-clamp-2 mb-1" title={file.name}>
-                {file.name}
-              </h3>
-            </div>
-
-            <div className="flex justify-between items-center mt-4 pt-3 border-t border-[var(--color-border)] text-xs text-[var(--color-text-muted)] font-medium">
-              <span>{file.size}</span>
-              <span>{file.date}</span>
-            </div>
-          </motion.div>
-        ))}
-
-        {filteredFiles.length === 0 && (
-          <div className="col-span-full py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-8">
-            <FolderOpen size={48} className="mb-3 opacity-30 text-[var(--color-primary-text)]" />
-            <p className="text-sm font-semibold text-[var(--color-text)]">
-              {search ? "Tidak ada dokumen yang cocok." : "Belum ada dokumen yang diunggah."}
-            </p>
-            <p className="text-xs text-[var(--color-text-muted)] mt-1">
-              Unggah file PDF atau modul kuliahmu untuk diakses kapan saja.
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* Courses / Mata Kuliah Section */}
-      <div className="mt-10 pt-8 border-t border-[var(--color-border)]">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-[var(--color-text)] flex items-center gap-2">
-            <IconGraduationCap size={22} className="text-[var(--color-primary-text)]" />
-            Mata Kuliah
-          </h2>
-          <button
-            onClick={() => setShowCourseModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-xs font-semibold hover:bg-[var(--color-primary-hover)] transition-colors"
-          >
-            <IconPlus size={16} />
-            Upload / Buat
-          </button>
-          
-          <button
-            onClick={async () => {
-              const loadingToast = toast.loading("Menyinkronkan materi Classroom...");
-              try {
-                const res = await syncClassroomMaterials();
-                toast.dismiss(loadingToast);
-                if (res.success) {
-                  toast.success(res.message);
-                  window.location.reload();
-                } else {
-                  toast.error(res.message);
-                }
-              } catch (e: any) {
-                toast.dismiss(loadingToast);
-                toast.error("Gagal menyinkronkan materi.");
-              }
-            }}
-            className="flex items-center gap-2 rounded-full bg-transparent border border-[1.5px] border-[var(--color-text)] px-4 min-h-11 py-2 text-sm font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] active:scale-95 transition-colors"
-          >
-            <IconLightning size={16} className="text-[var(--color-primary-text)]" />
-            Sync Classroom
-          </button>
+              </article>
+            );
+          })}
+          {filteredFiles.length === 0 && (
+            <EmptyState
+              icon={<IconUploadSimple size={24} />}
+              title={search ? "Tidak ada dokumen yang cocok" : "Belum ada dokumen"}
+              description={search ? "Coba kata lain untuk mencari dokumen." : "Unggah PDF materi kuliah untuk dirangkum atau dijadikan kuis."}
+            />
+          )}
         </div>
 
-        {courses.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {courses.map((course) => (
-              <div
-                key={course.id}
-                className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[18px] p-5 transition-shadow"
-              >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
-                    <IconGraduationCap size={20} />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-[var(--color-text)]">{course.title}</h3>
-                    <p className="text-xs text-[var(--color-text-muted)]">{course.flashcardCount} flashcards</p>
-                  </div>
-                </div>
-                {course.description && (
-                  <p className="text-xs text-[var(--color-text-muted)] line-clamp-2">{course.description}</p>
-                )}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="py-8 text-center bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[18px]">
-            <IconGraduationCap size={36} className="mx-auto mb-2 opacity-30 text-[var(--color-primary-text)]" />
-            <p className="text-sm font-medium text-[var(--color-text-muted)]">Belum ada mata kuliah.</p>
-          </div>
-        )}
+        <section aria-labelledby="document-courses-heading" className="flex flex-col gap-4 xl:rounded-[22px] xl:border xl:border-line xl:bg-surface xl:p-5">
+          <h2 id="document-courses-heading" className="type-headline">Mata Kuliah</h2>
+          {courses.length ? (
+            <ul className="flex flex-wrap gap-2">
+              {courses.map((course) => (
+                <li key={course.id} className="t-label flex min-h-10 items-center rounded-full border-[1.5px] border-text-secondary px-4">
+                  {course.title}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="t-body text-text-secondary">Belum ada mata kuliah</p>
+          )}
+          <Button variant="secondary" onClick={() => setShowCourseModal(true)}>Tambah Mata Kuliah</Button>
+        </section>
       </div>
 
-      {/* AI Summary Modal */}
-      <AnimatePresence>
-        {activeFeature === "summary" && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 shadow-2xl"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-[var(--color-text)] flex items-center gap-2">
-                  <IconSparkle size={20} className="text-[var(--color-ai)]" />
-                  Rangkuman AI
-                </h3>
-                <button onClick={() => { setActiveFeature(null); setSummaryResult(""); }} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
-                  <IconX size={20} />
-                </button>
-              </div>
-              {selectedFileForAI && (
-                <p className="text-xs text-[var(--color-text-muted)] mb-3">{selectedFileForAI.name}</p>
-              )}
-              {isProcessing ? (
-                <div className="py-8 text-center">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--color-ai)] border-t-transparent mx-auto mb-3" />
-                  <p className="text-sm text-[var(--color-text-muted)]">AI sedang meringkas materi...</p>
-                </div>
-              ) : (
-                <div className="max-h-96 overflow-y-auto text-sm leading-relaxed text-[var(--color-text)] whitespace-pre-wrap bg-[var(--color-bg)] rounded-xl p-4 border border-[var(--color-border)]">
-                  {summaryResult}
-                </div>
-              )}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <Modal title="Rangkuman" open={activeFeature === "summary"} onClose={closeSummary} className="w-[calc(100%-3rem)]">
+        <div className="flex flex-col gap-4">
+          {selectedFileForAI && <p className="t-label text-text-secondary">{selectedFileForAI.name}</p>}
+          {isProcessing ? (
+            <p role="status" className="t-title flex items-center gap-2"><SpinnerGap size={20} className="animate-spin" aria-hidden="true" />Satset lagi merangkum materinya...</p>
+          ) : (
+            <p className="t-body whitespace-pre-wrap rounded-[12px] bg-bg p-3.5">{summaryResult}</p>
+          )}
+          <Button variant="secondary" className="self-end" onClick={closeSummary}>Tutup</Button>
+        </div>
+      </Modal>
 
-      {/* Quiz Modal */}
-      <AnimatePresence>
-        {activeFeature === "quiz" && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 shadow-2xl"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-[var(--color-text)] flex items-center gap-2">
-                  <IconListChecks size={20} className="text-[var(--color-link)]" />
-                  Kuis Cepat
-                </h3>
-                <button onClick={() => { setActiveFeature(null); setQuizQuestions([]); }} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
-                  <IconX size={20} />
-                </button>
-              </div>
-
-              {isProcessing ? (
-                <div className="py-8 text-center">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--color-link)] border-t-transparent mx-auto mb-3" />
-                  <p className="text-sm text-[var(--color-text-muted)]">AI sedang membuat soal kuis...</p>
-                </div>
-              ) : quizQuestions.length > 0 ? (
-                <div>
-                  <div className="flex items-center justify-between mb-4 text-xs text-[var(--color-text-muted)]">
-                    <span>Soal {currentQuizIndex + 1} dari {quizQuestions.length}</span>
-                    <span className="font-bold text-[var(--color-primary-text)]">Skor: {quizScore}</span>
-                  </div>
-                  <div className="bg-[var(--color-bg)] rounded-xl p-4 mb-4 border border-[var(--color-border)]">
-                    <p className="text-sm font-semibold text-[var(--color-text)]">
-                      {quizQuestions[currentQuizIndex].question}
-                    </p>
-                  </div>
-                  <div className="space-y-2 mb-4">
-                    {quizQuestions[currentQuizIndex].options.map((opt, idx) => {
-                      const isCorrect = opt.startsWith(quizQuestions[currentQuizIndex].correctAnswer + ".");
-                      const isSelected = selectedAnswer === opt.charAt(0);
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => !showQuizResult && handleAnswerQuiz(opt.charAt(0))}
-                          disabled={showQuizResult}
-                          className={`w-full text-left p-3 rounded-xl text-sm border transition-all ${
-                            showQuizResult && isCorrect
-                              ? "bg-[var(--color-primary-text)]/10 border-[var(--color-primary-text)]/30 text-[var(--color-primary-text)] "
-                              : showQuizResult && isSelected && !isCorrect
-                              ? "bg-[var(--color-error)]/10 border-[var(--color-error)]/30 text-[var(--color-error)] "
-                              : "bg-[var(--color-surface)] border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)]"
-                          }`}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {showQuizResult && (
+      <Modal title="Kuis Cepat" open={activeFeature === "quiz"} onClose={closeQuiz} className="w-[calc(100%-3rem)]">
+        <div className="flex flex-col gap-4">
+          {isProcessing ? (
+            <p role="status" className="t-title flex items-center gap-2"><SpinnerGap size={20} className="animate-spin" aria-hidden="true" />Satset lagi menyusun soal...</p>
+          ) : quizQuestion ? (
+            <>
+              <p className="t-label text-text-secondary">Soal {currentQuizIndex + 1} dari {quizQuestions.length}</p>
+              <p className="t-title">{quizQuestion.question}</p>
+              <div className="flex flex-col gap-3">
+                {quizQuestion.options.map((option, index) => {
+                  const letter = option.charAt(0);
+                  const label = option.replace(/^[A-Z]\.\s*/, "");
+                  const correct = showQuizResult && option.startsWith(quizQuestion.correctAnswer + ".");
+                  const wrong = showQuizResult && letter === selectedAnswer && !correct;
+                  return (
                     <button
-                      onClick={currentQuizIndex < quizQuestions.length - 1 ? nextQuizQuestion : () => {
-                        toast.success(`Kuis selesai! Skor: ${quizScore}/${quizQuestions.length}`);
-                        setActiveFeature(null);
-                        setQuizQuestions([]);
-                      }}
-                      className="w-full py-2.5 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors"
+                      key={index}
+                      type="button"
+                      disabled={showQuizResult}
+                      onClick={() => handleAnswerQuiz(letter)}
+                      className={`t-body flex min-h-[52px] items-center gap-3 rounded-[14px] border-[1.5px] px-3.5 text-left ${correct ? "border-accent bg-accent text-on-accent" : wrong ? "border-error text-text" : "border-text-secondary enabled:hover:border-text"}`}
                     >
-                      {currentQuizIndex < quizQuestions.length - 1 ? "Soal Berikutnya" : "Selesai"}
+                      <span className={`t-title ${wrong ? "text-error" : correct ? "text-on-accent" : "text-text-secondary"}`}>{letter}</span>
+                      <span>{label}{correct ? " · Benar" : wrong ? " · Salah" : ""}</span>
                     </button>
-                  )}
-                </div>
-              ) : (
-                <p className="text-sm text-[var(--color-text-muted)] text-center py-8">Tidak ada soal yang dihasilkan.</p>
-              )}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Mini Game Modal */}
-      <AnimatePresence>
-        {activeFeature === "game" && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 text-[var(--color-text)]"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold flex items-center gap-2">
-                  <IconGameController size={20} />
-                  Mini Game Edukatif
-                </h3>
-                <button onClick={() => setActiveFeature(null)} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
-                  <IconX size={20} />
-                </button>
+                  );
+                })}
               </div>
-              <div className="bg-[var(--color-bg)] rounded-[18px] p-6 text-center">
-                <IconLightning size={40} className="mx-auto mb-3 text-[var(--color-primary-text)]" />
-                <h4 className="text-xl font-bold mb-2">Brain Teaser Harian</h4>
-                <p className="text-sm text-[var(--color-text-muted)] mb-4">
-                  Jawab pertanyaan acak untuk mendapatkan 10 XP! Tersedia 1x per hari.
+              {showQuizResult && selectedAnswer !== quizQuestion.correctAnswer && (
+                <p role="status" className="t-body text-error">
+                  Belum tepat. Jawaban yang benar: {quizQuestion.options.find((option) => option.startsWith(quizQuestion.correctAnswer + ".")) ?? quizQuestion.correctAnswer}
                 </p>
-                <button
-                  onClick={() => {
-                    toast.info("Mini game harian tersedia di halaman Gamifikasi!");
-                    setActiveFeature(null);
-                  }}
-                  className="bg-[var(--color-primary)] text-[var(--color-on-primary)] px-6 py-3 rounded-full font-bold text-sm transition-transform active:scale-[0.98]"
-                >
-                  Main di Halaman Gamifikasi
-                </button>
-              </div>
-            </motion.div>
+              )}
+            </>
+          ) : (
+            <p className="t-body text-text-secondary">Tidak ada soal yang dihasilkan</p>
+          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="secondary" onClick={closeQuiz}>Tutup</Button>
+            {!isProcessing && quizQuestion && (
+              <Button disabled={!showQuizResult} onClick={currentQuizIndex < quizQuestions.length - 1 ? nextQuizQuestion : () => {
+                toast.success(`Kuis selesai. Skor: ${quizScore}/${quizQuestions.length}`);
+                closeQuiz();
+              }}>
+                {currentQuizIndex < quizQuestions.length - 1 ? "Soal Berikutnya" : "Selesai"}
+              </Button>
+            )}
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      </Modal>
 
-      {/* Add Course Modal */}
-      <AnimatePresence>
-        {showCourseModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 shadow-2xl"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-[var(--color-text)]">Tambah Mata Kuliah</h3>
-                <button onClick={() => setShowCourseModal(false)} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
-                  <IconX size={20} />
-                </button>
-              </div>
-              <input
-                type="text"
-                value={newCourseName}
-                onChange={(e) => setNewCourseName(e.target.value)}
-                placeholder="Nama mata kuliah..."
-                className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-4 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)] mb-4"
-                autoFocus
-                onKeyDown={(e) => e.key === "Enter" && handleCreateCourse()}
-              />
-              <div className="flex justify-end gap-3">
-                <button onClick={() => setShowCourseModal(false)} className="px-4 min-h-11 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]">
-                  Batal
-                </button>
-                <button onClick={handleCreateCourse} className="px-5 min-h-11 py-2 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)]">
-                  Simpan
-                </button>
-              </div>
-            </motion.div>
+      <Modal title="Mini Game Edukatif" open={activeFeature === "game"} onClose={() => setActiveFeature(null)}>
+        <div className="flex flex-col items-center gap-3 rounded-[18px] bg-bg p-5 text-center">
+          <IconLightning size={28} aria-hidden="true" />
+          <h3 className="t-title">Brain Teaser Harian</h3>
+          <p className="t-body text-text-secondary">Jawab pertanyaan harian di halaman Gamifikasi</p>
+          <Button onClick={() => {
+            toast.info("Mini game harian tersedia di halaman Gamifikasi.");
+            setActiveFeature(null);
+          }}>
+            Tutup
+          </Button>
+        </div>
+      </Modal>
+
+      <Modal title="Tambah Mata Kuliah" open={showCourseModal} onClose={() => setShowCourseModal(false)}>
+        <div className="flex flex-col gap-4">
+          <Input
+            label="Nama mata kuliah"
+            value={newCourseName}
+            onChange={(event) => setNewCourseName(event.target.value)}
+            placeholder="Contoh: Kalkulus 2"
+            onKeyDown={(event) => event.key === "Enter" && handleCreateCourse()}
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setShowCourseModal(false)}>Batal</Button>
+            <Button onClick={handleCreateCourse}>Simpan</Button>
           </div>
-        )}
-      </AnimatePresence>
-    </div>
+        </div>
+      </Modal>
+    </PageShell>
   );
 }
