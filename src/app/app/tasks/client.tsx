@@ -12,6 +12,7 @@ import {
 } from "@/lib/actions";
 import { CanonicalTaskPriority, CanonicalTaskStatus } from "@/lib/validations";
 import { IconCalendarBlank, IconChalkboardTeacher, IconCheckCircle, IconCheckSquare, IconCircle, IconClock, IconEye, IconEyeSlash, IconFlag, IconInfo, IconPlus, IconSpinner, IconTrash } from "@/components/ui/icons";
+import { IconCheck } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Modal } from "@/components/ui/dialog";
@@ -395,87 +396,46 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
       </Modal>
 
       {/* Course Selection Modal for Classroom Sync */}
-      <AnimatePresence>
-        {showCourseSelect && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
-            onClick={() => setShowCourseSelect(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[var(--color-surface)] rounded-[18px] border border-[var(--color-border)] p-6 w-full max-w-md max-h-[80vh] overflow-hidden flex flex-col"
-              onClick={(e) => e.stopPropagation()}
+      <Modal open={showCourseSelect} onClose={() => setShowCourseSelect(false)} title="Pilih Kelas" className="w-[calc(100%-3rem)]">
+        <div className="flex flex-col gap-3">
+          <p className="t-body text-text-secondary">Pilih kelas Classroom yang tugasnya mau disinkronkan.</p>
+          {loadingCourses ? (
+            <p role="status" className="t-body flex items-center justify-center gap-2 py-6">
+              <IconSpinner size={20} className="animate-spin" aria-hidden="true" /> Memuat kelas...
+            </p>
+          ) : (
+            <>
+              {availableCourses.map((course) => (
+                <label key={course.id} className="flex min-h-[52px] cursor-pointer items-center gap-3 rounded-[14px] border border-line bg-bg p-3">
+                  <span className="relative size-6 shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={selectedCourses.includes(course.id)}
+                      onChange={() => toggleCourseSelection(course.id)}
+                      className="peer size-full cursor-pointer appearance-none rounded-[8px] border-2 border-text-secondary checked:border-accent checked:bg-accent"
+                    />
+                    <IconCheck size={16} aria-hidden="true" className="pointer-events-none absolute inset-1 hidden text-on-accent peer-checked:block" />
+                  </span>
+                  <span className="t-title min-w-0 break-words">
+                    {course.name}{course.section ? ` ${course.section}` : ""}
+                  </span>
+                </label>
+              ))}
+              <p className="t-label text-text-secondary" aria-live="polite">{selectedCourses.length} kelas dipilih</p>
+            </>
+          )}
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <Button variant="secondary" onClick={() => setShowCourseSelect(false)}>Batal</Button>
+            <Button
+              loading={isSyncing}
+              disabled={loadingCourses || selectedCourses.length === 0}
+              onClick={executeClassroomSync}
             >
-              <h3 className="text-lg font-bold text-[var(--color-text)] mb-2">
-                Pilih Kelas untuk Sinkronisasi
-              </h3>
-              <p className="text-sm text-[var(--color-text-muted)] mb-4">
-                Pilih kelas yang ingin disinkronkan. Hanya tugas dari kelas yang dipilih yang akan masuk.
-              </p>
-
-              {loadingCourses ? (
-                <div className="flex items-center justify-center py-8">
-                  <div className="w-8 h-8 border-4 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin" />
-                </div>
-              ) : (
-                <>
-                  <div className="flex-1 overflow-y-auto space-y-2 mb-4">
-                    {availableCourses.map((course) => (
-                      <label
-                        key={course.id}
-                        className="flex items-center gap-3 p-3 rounded-xl border border-[var(--color-border)] hover:bg-[var(--color-surface-hover)] cursor-pointer transition-colors"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedCourses.includes(course.id)}
-                          onChange={() => toggleCourseSelection(course.id)}
-                          className="w-5 h-5 rounded border-[var(--color-border)] text-[var(--color-primary-text)]"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-[var(--color-text)] truncate">
-                            {course.name}
-                          </p>
-                          {course.section && (
-                            <p className="text-xs text-[var(--color-text-muted)]">
-                              {course.section}
-                            </p>
-                          )}
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm text-[var(--color-text-muted)]">
-                      {selectedCourses.length} kelas dipilih
-                    </p>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => setShowCourseSelect(false)}
-                        className="px-4 min-h-11 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
-                      >
-                        Batal
-                      </button>
-                      <button
-                        onClick={executeClassroomSync}
-                        disabled={selectedCourses.length === 0 || isSyncing}
-                        className="px-4 min-h-11 py-2 rounded-full text-sm font-medium bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
-                      >
-                        {isSyncing ? "Menyinkronkan..." : "Sinkronkan"}
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              {isSyncing ? "Menyinkronkan..." : "Sinkronkan"}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
