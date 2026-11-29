@@ -237,7 +237,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:pr-28">
+      <header className="flex flex-col gap-5 md:pr-28">
         <div>
           <h1 className="type-headline text-[var(--color-text)]">Tugas</h1>
           <p className="mt-2 text-[15px] font-medium leading-[1.55] text-[var(--color-text-secondary)]">
@@ -268,7 +268,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
       )}
 
       {/* Tabs */}
-      <div role="group" aria-label="Status tugas" className="flex gap-1 rounded-full bg-[var(--color-surface)] p-1 lg:max-w-3xl">
+      <div role="group" aria-label="Status tugas" className="flex gap-1 rounded-full bg-[var(--color-surface)] p-1 lg:max-w-3xl xl:max-w-[calc(100%-412px)]">
         {tabs.map((tab) => {
           const active = activeTab === tab.key;
           const count = tasks.filter((t) => t.status === tab.key).length;
@@ -299,7 +299,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
       </div>
 
       {/* Tasks List */}
-      <div className="flex flex-col gap-3 lg:max-w-3xl">
+      <div className="flex flex-col gap-3 lg:max-w-3xl xl:max-w-[calc(100%-412px)]">
         <AnimatePresence mode="popLayout" initial={false}>
           {filtered.map((task) => (
             <motion.div
@@ -369,7 +369,12 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
       </div>
 
       {/* Tugas Baru */}
-      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Tugas Baru">
+      <Modal
+        open={showCreate}
+        onClose={() => setShowCreate(false)}
+        title="Tugas Baru"
+        className="w-[calc(100%-3rem)] xl:ml-auto xl:mr-[max(48px,calc((100vw-var(--sidebar-width)-1180px)/2+48px))] xl:mt-[115px] xl:max-w-[380px] xl:backdrop:bg-transparent"
+      >
         <div className="space-y-3">
           <Input
             label="Judul tugas"
@@ -388,9 +393,9 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
           <Input label="Tenggat" type="datetime-local" value={newDueDate} onChange={(e) => setNewDueDate(e.target.value)} />
         </div>
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setShowCreate(false)}>Batal</Button>
-          <Button onClick={handleAddTask} disabled={isSubmitting || !newTitle.trim()}>
-            {isSubmitting ? "Menyimpan..." : "Simpan"}
+          <Button className="xl:hidden" variant="secondary" onClick={() => setShowCreate(false)}>Batal</Button>
+          <Button className="xl:w-full" onClick={handleAddTask} disabled={isSubmitting || !newTitle.trim()}>
+            {isSubmitting ? "Menyimpan..." : <>Simpan<span className="hidden xl:inline">&nbsp;Tugas</span></>}
           </Button>
         </div>
       </Modal>
