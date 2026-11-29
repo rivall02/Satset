@@ -1,181 +1,123 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { PlusCircle } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { IconCalendarBlank, IconCheckSquare, IconCommand, IconFileText, IconMagnifyingGlass, IconSparkle, IconX } from "@/components/ui/icons";
+import { IconCalendarBlank, IconChatCircleText, IconCheckSquare, IconHouse, IconMagnifyingGlass, IconNotePencil } from "@/components/ui/icons";
+import { cn } from "@/components/ui/cn";
+
+const navigation = [
+  { name: "Beranda", searchName: "Beranda Dashboard", href: "/app", icon: IconHouse },
+  { name: "Catatan", searchName: "Catatan Kuliah", href: "/app/notes", icon: IconNotePencil },
+  { name: "Tugas", searchName: "Daftar Tugas", href: "/app/tasks", icon: IconCheckSquare },
+  { name: "Jadwal", searchName: "Jadwal & Kalender", href: "/app/schedule", icon: IconCalendarBlank },
+  { name: "Tanya Satset", searchName: "Tanya Satset", href: "/app/ai", icon: IconChatCircleText },
+];
+
+const actions = [
+  { name: "Buat Catatan", searchName: "Buat Catatan Baru", href: "/app/notes", icon: IconNotePencil },
+  { name: "Tambah Tugas", searchName: "Tambah Tugas Baru", href: "/app/tasks", icon: IconCheckSquare },
+  { name: "Tambah Jadwal", searchName: "Tambah Jadwal Baru", href: "/app/schedule", icon: IconCalendarBlank },
+];
 
 export function CommandCenter() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  // Handle Ctrl+K / Cmd+K and Escape
   useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
+    const down = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
         setIsOpen((open) => !open);
       }
-
-      if (e.key === "Escape") {
-        setIsOpen(false);
-      }
     };
-
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
   }, []);
 
-  // Focus input when opened
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 100);
-    } else {
-      setQuery("");
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+      inputRef.current?.focus();
+    } else if (!isOpen && dialog.open) {
+      dialog.close();
     }
   }, [isOpen]);
 
-  const navigation = [
-    { name: "Beranda Dashboard", href: "/app", icon: <IconCommand size="1em" /> },
-    { name: "Catatan Kuliah", href: "/app/notes", icon: <IconFileText size="1em" /> },
-    { name: "Daftar Tugas", href: "/app/tasks", icon: <IconCheckSquare size="1em" /> },
-    { name: "Jadwal & Kalender", href: "/app/schedule", icon: <IconCalendarBlank size="1em" /> },
-    { name: "Tanya Satset", href: "/app/ai", icon: <IconSparkle size="1em" /> },
-  ];
-
-  const actions = [
-    { name: "Buat Catatan Baru", href: "/app/notes", icon: <PlusCircle size={18} /> },
-    { name: "Tambah Tugas Baru", href: "/app/tasks", icon: <PlusCircle size={18} /> },
-    { name: "Tambah Jadwal Baru", href: "/app/schedule", icon: <PlusCircle size={18} /> },
-  ];
-
-  const filteredNavigation = navigation.filter((item) =>
-    item.name.toLowerCase().includes(query.toLowerCase())
-  );
-
-  const filteredActions = actions.filter((item) =>
-    item.name.toLowerCase().includes(query.toLowerCase())
-  );
-
-  const handleNavigate = (href: string) => {
-    router.push(href);
+  function close() {
     setIsOpen(false);
-  };
+    setQuery("");
+  }
+
+  function handleNavigate(href: string) {
+    router.push(href);
+    close();
+  }
+
+  const keyword = query.trim().toLowerCase();
+  const groups = [
+    { label: "Aksi Cepat", results: actions.filter((item) => item.searchName.toLowerCase().includes(keyword)) },
+    { label: "Navigasi", results: navigation.filter((item) => item.searchName.toLowerCase().includes(keyword)) },
+  ];
 
   return (
-    <>
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100]"
-            />
-
-            {/* Modal */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: -20 }}
-              transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              className="fixed top-[12%] left-1/2 -translate-x-1/2 w-full max-w-lg bg-[var(--color-surface)] rounded-3xl shadow-2xl border border-[var(--color-border)] overflow-hidden z-[101]"
-            >
-              <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--color-border)]">
-                <IconMagnifyingGlass size="1em" className="text-[var(--color-text-muted)] text-xl" />
-                <input
-                  ref={inputRef}
-                  type="text"
-                  placeholder="Cari menu, perintah, atau aksi cepat..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  className="flex-1 bg-transparent border-none outline-none text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]"
-                />
+    <dialog
+      ref={dialogRef}
+      aria-label="Command Center"
+      onClose={close}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          close();
+        }
+      }}
+      onClick={(event) => event.target === event.currentTarget && close()}
+      className="satset-pop mx-auto mb-auto mt-[min(120px,14vh)] max-h-[78dvh] w-[calc(100%-3rem)] max-w-[640px] overflow-hidden rounded-[22px] border border-line bg-surface p-0 text-text backdrop:bg-scrim"
+    >
+      <div className="flex max-h-[78dvh] flex-col gap-2 p-3">
+        <label className="relative block">
+          <span className="sr-only">Cari menu atau aksi cepat</span>
+          <input
+            ref={inputRef}
+            type="search"
+            placeholder="Cari menu atau aksi cepat..."
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="h-12 w-full rounded-[12px] border-[1.5px] border-text-secondary bg-surface px-4 pr-11 text-[15px] placeholder:text-text-secondary"
+          />
+          <IconMagnifyingGlass size={24} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+        </label>
+        <button type="button" onClick={close} className="sr-only focus:not-sr-only">Tutup pencarian</button>
+        <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">
+          {groups.map(({ label, results }, groupIndex) => results.length > 0 && (
+            <div key={label} role="group" aria-label={label} className="flex flex-col gap-2">
+              <p className="t-label text-text-secondary">{label}</p>
+              {results.map(({ name, href, icon: Icon }, index) => (
                 <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-1 rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
-                  aria-label="Tutup"
+                  key={name}
+                  type="button"
+                  onClick={() => handleNavigate(href)}
+                  className={cn("t-title flex min-h-11 items-center gap-3 rounded-[12px] px-3 text-left hover:bg-bg focus-visible:bg-bg", !keyword && groupIndex === 0 && index === 0 && "bg-bg")}
                 >
-                  <IconX size={16} />
+                  <Icon size={24} aria-hidden="true" />
+                  {name}
                 </button>
-              </div>
-
-              <div className="max-h-[55vh] overflow-y-auto p-3 space-y-3">
-                {/* Actions */}
-                {filteredActions.length > 0 && (
-                  <div>
-                    <div className="px-3 mb-1 text-[11px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">
-                      Aksi Cepat
-                    </div>
-                    {filteredActions.map((item) => (
-                      <button
-                        key={item.name}
-                        onClick={() => handleNavigate(item.href)}
-                        className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[var(--color-surface-hover)] transition-colors text-left text-sm text-[var(--color-text)] font-medium"
-                      >
-                        <span className="text-[var(--color-primary-text)]">{item.icon}</span>
-                        <span>{item.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {/* Navigation */}
-                {filteredNavigation.length > 0 && (
-                  <div>
-                    <div className="px-3 mb-1 text-[11px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">
-                      Navigasi Halaman
-                    </div>
-                    {filteredNavigation.map((item) => (
-                      <button
-                        key={item.name}
-                        onClick={() => handleNavigate(item.href)}
-                        className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[var(--color-surface-hover)] transition-colors text-left text-sm text-[var(--color-text)] font-medium"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center shrink-0 text-xs">
-                          {item.icon}
-                        </div>
-                        <span>{item.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {filteredNavigation.length === 0 && filteredActions.length === 0 && (
-                  <div className="py-12 text-center text-xs text-[var(--color-text-muted)]">
-                    Tidak ditemukan hasil untuk "{query}"
-                  </div>
-                )}
-              </div>
-
-              <div className="px-4 py-2.5 bg-[var(--color-bg)] text-[11px] text-[var(--color-text-muted)] flex items-center justify-between border-t border-[var(--color-border)]">
-                <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1">
-                    <kbd className="px-1.5 py-0.5 rounded bg-[var(--color-surface)] border border-[var(--color-border)] text-[10px] font-sans">
-                      Esc
-                    </kbd>
-                    tutup
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <kbd className="px-1.5 py-0.5 rounded bg-[var(--color-surface)] border border-[var(--color-border)] text-[10px] font-sans">
-                      ↵
-                    </kbd>
-                    buka
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </>
+              ))}
+            </div>
+          ))}
+          {groups.every((group) => group.results.length === 0) && (
+            <p role="status" className="t-body p-6 text-center text-text-secondary">Tidak ada hasil untuk “{query}”</p>
+          )}
+        </div>
+        <div className="t-label flex flex-wrap justify-end gap-4 px-3 pb-1 pt-2 text-text-secondary">
+          <span>Esc untuk tutup</span>
+          <span>Enter untuk pilih</span>
+        </div>
+      </div>
+    </dialog>
   );
 }
