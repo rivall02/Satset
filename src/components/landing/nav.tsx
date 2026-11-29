@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { List, X } from "@phosphor-icons/react";
 import Link from "next/link";
+import { SatsetLogo } from "@/components/brand/logo";
 
 const navLinks = [
   { label: "Fitur", href: "#features" },
@@ -24,15 +25,8 @@ export function LandingNav() {
       <div className="mx-auto max-w-7xl px-6 pt-4">
         <nav className="flex items-center justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]/80 px-6 py-3 shadow-[var(--shadow-md)] backdrop-blur-xl">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5">
-            <img
-              src="/assets/images/secondry-logo.png"
-              alt="Logo Satset"
-              className="h-8 w-auto drop-shadow-sm transition-transform hover:scale-105"
-            />
-            <span className="text-lg font-bold tracking-tight text-[var(--color-text)]">
-              Satset
-            </span>
+          <Link href="/" aria-label="Satset" className="flex items-center">
+            <SatsetLogo size={32} className="text-[var(--color-text)]" />
           </Link>
 
           {/* Desktop Nav */}

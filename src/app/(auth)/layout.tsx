@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import Link from "next/link";
-import { Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { SatsetLogo } from "@/components/brand/logo";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
@@ -8,11 +8,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       {/* Left Panel: Form */}
       <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:px-20 xl:px-24">
         <div className="mx-auto w-full max-w-sm">
-          <Link href="/" className="flex items-center gap-2 mb-12">
-            <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] text-[var(--color-on-primary)] flex items-center justify-center">
-              <Sparkle weight="fill" className="text-xl" />
-            </div>
-            <span className="font-bold text-xl tracking-tight">Satset</span>
+          <Link href="/" aria-label="Satset" className="mb-12 inline-flex">
+            <SatsetLogo size={40} className="text-[var(--color-text)]" wordmarkClassName="text-2xl" />
           </Link>
           
           {children}

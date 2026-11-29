@@ -29,8 +29,11 @@ export const metadata: Metadata = {
     title: "Satset",
   },
   icons: {
-    apple: "/assets/images/secondry-logo.png",
-    icon: "/assets/images/secondry-logo.png",
+    icon: [
+      { url: "/assets/satset/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/assets/satset/favicon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: { url: "/assets/satset/apple-touch-icon.png", sizes: "180x180" },
   },
   other: {
     "mobile-web-app-capable": "yes",

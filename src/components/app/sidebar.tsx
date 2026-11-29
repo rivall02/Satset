@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
+import { SatsetLogo, SatsetMark } from "@/components/brand/logo";
 import { usePathname } from "next/navigation";
 import {
   House,
@@ -50,12 +51,7 @@ export function Sidebar() {
       {/* Mobile Top Header - Clean, Integrated Bell, No Overlap */}
       <header className="fixed top-0 left-0 right-0 z-30 flex h-[var(--topbar-height)] items-center justify-between bg-[var(--color-surface)]/90 px-4 backdrop-blur-md md:hidden border-b border-[var(--color-border)] shadow-[var(--shadow-sm)]">
         <Link href="/app" className="flex items-center gap-2.5">
-          <img
-            src="/assets/images/primary-logo.png"
-            alt="Logo Satset"
-            className="h-8 w-auto drop-shadow-sm transition-transform hover:scale-105"
-          />
-          <span className="text-base font-bold tracking-tight text-[var(--color-text)]">Satset</span>
+          <SatsetLogo size={32} className="text-[var(--color-text)]" />
         </Link>
         <div className="flex items-center gap-2">
           <NotificationBell isMobileInline={true} />
@@ -199,21 +195,17 @@ export function Sidebar() {
         className="fixed left-0 top-0 bottom-0 z-30 hidden flex-col border-r border-[var(--color-border)] bg-[var(--color-surface)] md:flex"
       >
         <div className="flex h-[var(--topbar-height)] items-center justify-between px-4">
-          <Link href="/app" className="flex items-center gap-2.5 overflow-hidden">
-            <img
-              src="/assets/images/primary-logo.png"
-              alt="Logo Satset"
-              className="h-8 w-auto shrink-0 drop-shadow-sm transition-transform hover:scale-105"
-            />
+          <Link href="/app" className="flex items-center gap-2.5 overflow-hidden" aria-label="Satset, ke Beranda">
+            <SatsetMark size={32} />
             <AnimatePresence initial={false}>
               {!collapsed && (
                 <motion.span
                   initial={{ opacity: 0, width: 0 }}
                   animate={{ opacity: 1, width: "auto" }}
                   exit={{ opacity: 0, width: 0 }}
-                  className="text-lg font-bold tracking-tight text-[var(--color-text)] whitespace-nowrap overflow-hidden"
+                  className="overflow-hidden whitespace-nowrap text-xl font-medium lowercase text-[var(--color-text)]"
                 >
-                  Satset
+                  satset
                 </motion.span>
               )}
             </AnimatePresence>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SatsetLogo } from "@/components/brand/logo";
 
 const footerLinks = {
   Produk: [
@@ -24,13 +25,8 @@ export function LandingFooter() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold text-xs">
-                N
-              </div>
-              <span className="text-base font-bold tracking-tight text-[var(--color-text)]">
-                Satset
-              </span>
+            <Link href="/" aria-label="Satset" className="inline-flex">
+              <SatsetLogo size={32} className="text-[var(--color-text)]" />
             </Link>
             <p className="mt-3 max-w-[28ch] text-sm leading-relaxed text-[var(--color-text-muted)]">
               Tugas dan jadwal, beres satset.
