@@ -2,21 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Plus,
-  CheckSquare,
-  Clock,
-  Flag,
-  Trash,
-  Circle,
-  CheckCircle,
-  Archive,
-  ArrowClockwise,
-  CalendarBlank,
-  Tag,
-  Eye,
-  EyeSlash,
-} from "@phosphor-icons/react";
+import { Archive, ArrowClockwise, Tag } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import {
   createTask,
@@ -25,6 +11,13 @@ import {
   syncGoogleClassroom,
 } from "@/lib/actions";
 import { CanonicalTaskPriority, CanonicalTaskStatus } from "@/lib/validations";
+import { IconCalendarBlank, IconChalkboardTeacher, IconCheckCircle, IconCheckSquare, IconCircle, IconClock, IconEye, IconEyeSlash, IconFlag, IconInfo, IconPlus, IconSpinner, IconTrash } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { Modal } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/feedback";
+import { Input, Select } from "@/components/ui/form";
+import { PriorityBadge, TaskRow } from "@/components/ui/rows";
 
 interface Task {
   id: string;
@@ -38,9 +31,9 @@ interface Task {
 }
 
 const tabs: { key: CanonicalTaskStatus; label: string; icon: any }[] = [
-  { key: "TODO", label: "Inbox / Belum", icon: CheckSquare },
-  { key: "IN_PROGRESS", label: "Dikerjakan", icon: Clock },
-  { key: "DONE", label: "Selesai", icon: CheckCircle },
+  { key: "TODO", label: "Inbox", icon: IconCheckSquare },
+  { key: "IN_PROGRESS", label: "Dikerjakan", icon: IconClock },
+  { key: "DONE", label: "Selesai", icon: IconCheckCircle },
 ];
 
 const priorityConfig: Record<CanonicalTaskPriority, { label: string; color: string; bg: string }> = {
@@ -243,175 +236,61 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-      >
+      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:pr-28">
         <div>
-          <h1 className="type-headline text-[var(--color-text)]">
-            Tugas Akademik
-          </h1>
-          <p className="text-sm text-[var(--color-text-muted)] mt-1">
-            Kelola tugas kuliah, PR, dan proyek kelompok dengan teratur.
+          <h1 className="type-headline text-[var(--color-text)]">Tugas</h1>
+          <p className="mt-2 text-[15px] font-medium leading-[1.55] text-[var(--color-text-secondary)]">
+            Kelola tugas kuliah, PR, dan proyek kelompok.
           </p>
         </div>
-
-        <div className="flex items-center gap-3">
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={handleSyncClassroom}
-            disabled={isSyncing}
-            className="flex items-center gap-2 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm hover:bg-[var(--color-surface-hover)] active:scale-95 disabled:opacity-50 transition-colors"
-          >
-            <ArrowClockwise size={16} weight="bold" className={isSyncing ? "animate-spin" : ""} />
+        <div className="grid grid-cols-2 gap-2 md:flex">
+          <Button variant="secondary" onClick={handleSyncClassroom} disabled={isSyncing}>
+            {isSyncing && <IconSpinner size={20} className="animate-spin" />}
             {isSyncing ? "Menyinkronkan..." : "Sync Classroom"}
-            {syncStatus && syncStatus.connected && (
-              <span className="flex items-center gap-1 text-xs">
-                <span className="w-2 h-2 rounded-full bg-[var(--color-green)]" />
-                {syncStatus.count > 0 ? `${syncStatus.count} baru` : "Terhubung"}
-              </span>
-            )}
-            {syncStatus && !syncStatus.connected && (
-              <span className="flex items-center gap-1 text-xs text-[var(--color-text-muted)]">
-                <span className="w-2 h-2 rounded-full bg-[var(--color-link)]" />
-                Belum terhubung
-              </span>
-            )}
-          </motion.button>
-
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setShowCreate(!showCreate)}
-            className="flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-primary)] shadow-sm hover:bg-[var(--color-primary-hover)] active:scale-95 transition-colors"
-          >
-            <Plus size={16} weight="bold" />
-            Tugas Baru
-          </motion.button>
+          </Button>
+          <Button onClick={() => setShowCreate(true)}>Tugas Baru</Button>
         </div>
-      </motion.div>
+      </header>
 
-      {/* Create Task Panel */}
-      <AnimatePresence>
-        {showCreate && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="rounded-2xl border border-[var(--color-primary)] bg-[var(--color-surface)] p-5 shadow-md space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-base text-[var(--color-text)]">Tambah Tugas Baru</h3>
-                <button
-                  onClick={() => setShowCreate(false)}
-                  className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                >
-                  Tutup
-                </button>
-              </div>
-
-              <input
-                type="text"
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleAddTask()}
-                placeholder="Judul tugas (contoh: Laporan Praktikum Struktur Data)..."
-                className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] outline-none focus:border-[var(--color-primary)]"
-                autoFocus
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-[var(--color-text-muted)] mb-1 block">
-                    Prioritas
-                  </label>
-                  <select
-                    value={newPriority}
-                    onChange={(e) => setNewPriority(e.target.value as CanonicalTaskPriority)}
-                    className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] outline-none"
-                  >
-                    <option value="LOW">Rendah</option>
-                    <option value="MEDIUM">Sedang</option>
-                    <option value="HIGH">Tinggi (Mendesak)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-[var(--color-text-muted)] mb-1 block">
-                    Mata Kuliah / Subjek
-                  </label>
-                  <input
-                    type="text"
-                    value={newSubject}
-                    onChange={(e) => setNewSubject(e.target.value)}
-                    placeholder="Misal: Kalkulus 2"
-                    className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-[var(--color-text-muted)] mb-1 block">
-                    Tenggat Waktu
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={newDueDate}
-                    onChange={(e) => setNewDueDate(e.target.value)}
-                    className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowCreate(false)}
-                  className="px-4 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
-                >
-                  Batal
-                </button>
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  onClick={handleAddTask}
-                  disabled={isSubmitting || !newTitle.trim()}
-                  className="rounded-full bg-[var(--color-primary)] px-5 py-2 text-sm font-medium text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
-                >
-                  {isSubmitting ? "Menyimpan..." : "Simpan Tugas"}
-                </motion.button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {syncStatus && (
+        <p
+          className={cn(
+            "flex items-center gap-1.5 text-xs font-semibold",
+            syncStatus.connected ? "text-[var(--color-success-text)]" : "text-[var(--color-text-secondary)]"
+          )}
+        >
+          {syncStatus.connected ? <IconCheckCircle size={16} /> : <IconInfo size={16} />}
+          {syncStatus.connected
+            ? "Classroom terhubung" + (syncStatus.count > 0 ? " · " + syncStatus.count + " baru" : "")
+            : "Classroom belum terhubung"}
+        </p>
+      )}
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-sm">
+      <div role="group" aria-label="Status tugas" className="flex gap-1 rounded-full bg-[var(--color-surface)] p-1 lg:max-w-3xl">
         {tabs.map((tab) => {
-          const Icon = tab.icon;
           const active = activeTab === tab.key;
           const count = tasks.filter((t) => t.status === tab.key).length;
           return (
             <button
               key={tab.key}
+              type="button"
+              aria-pressed={active}
               onClick={() => setActiveTab(tab.key)}
-              className={`relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all ${
-                active
-                  ? "bg-[var(--color-bg)] text-[var(--color-text)] shadow-sm"
-                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-              }`}
+              className={cn(
+                "relative h-10 flex-1 rounded-full text-xs font-semibold transition-colors",
+                active ? "text-[var(--color-navy)]" : "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+              )}
             >
-              <Icon size={16} weight={active ? "fill" : "regular"} />
-              <span className="hidden sm:inline">{tab.label}</span>
-              <span
-                className={`min-w-[20px] rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  active
-                    ? "bg-[var(--color-primary-light)] text-[var(--color-primary-text)]"
-                    : "bg-[var(--color-surface-hover)] text-[var(--color-text-muted)]"
-                }`}
-              >
-                {count}
+              {active && (
+                <motion.span
+                  layoutId="task-tab"
+                  className="absolute inset-0 rounded-full bg-[var(--color-green)]"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                />
+              )}
+              <span className="relative">
+                {tab.label} <span className="tabular-nums">{count}</span>
               </span>
             </button>
           );
@@ -419,140 +298,101 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
       </div>
 
       {/* Tasks List */}
-      <div className="space-y-3">
-        <AnimatePresence mode="popLayout">
-          {filtered.map((task, i) => {
-            const priorityInfo = priorityConfig[task.priority] || priorityConfig.MEDIUM;
-
-            return (
-              <motion.div
-                key={task.id}
-                layout
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.25, delay: i * 0.02 }}
-                className="group flex items-center gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 shadow-sm transition-all hover:shadow-md"
-              >
-                {/* Complete Checkbox */}
-                <button
-                  onClick={() => toggleComplete(task.id)}
-                  className="shrink-0 transition-transform active:scale-90"
-                  aria-label={task.status === "DONE" ? "Tandai belum selesai" : "Tandai selesai"}
-                >
-                  {task.status === "DONE" ? (
-                    <CheckCircle size={24} weight="fill" className="text-[var(--color-primary-text)]" />
-                  ) : (
-                    <Circle size={24} className="text-[var(--color-border)] group-hover:text-[var(--color-primary-text)]" />
-                  )}
-                </button>
-
-                {/* Content */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p
-                      className={`text-sm font-semibold truncate ${
-                        task.status === "DONE"
-                          ? "text-[var(--color-text-muted)] line-through"
-                          : "text-[var(--color-text)]"
-                      }`}
-                    >
-                      {task.title}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                    {task.subject && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-[var(--color-primary-light)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary-text)]">
-                        <Tag size={11} />
-                        {task.subject}
-                      </span>
+      <div className="flex flex-col gap-3 lg:max-w-3xl">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {filtered.map((task) => (
+            <motion.div
+              key={task.id}
+              layout
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, x: 40 }}
+              transition={{ duration: 0.28 }}
+            >
+              <TaskRow
+                title={task.title}
+                done={task.status === "DONE"}
+                meta={[
+                  task.subject,
+                  task.due
+                    ? new Date(task.due).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+                    : "Fleksibel",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                badges={
+                  <>
+                    <PriorityBadge priority={task.priority} />
+                    {task.sourceUrl && (
+                      <a href={task.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-link)]">
+                        <IconChalkboardTeacher size={14} />
+                        Dari Classroom
+                      </a>
                     )}
-
-                    <span
-                      className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold"
-                      style={{ backgroundColor: priorityInfo.bg, color: priorityInfo.color }}
-                    >
-                      <Flag size={11} weight="fill" />
-                      {priorityInfo.label}
-                    </span>
-
-                    {task.due && (
-                      <span className="flex items-center gap-1 text-xs text-[var(--color-text-muted)]">
-                        <CalendarBlank size={12} />
-                        {new Date(task.due).toLocaleDateString("id-ID", {
-                          day: "numeric",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-2">
-                  {task.sourceUrl && (
-                    <a
-                      href={task.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[var(--color-primary-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
-                      title="Buka di Google Classroom"
-                      aria-label="Buka di Google Classroom"
-                    >
-                      <ArrowClockwise size={16} />
-                    </a>
-                  )}
-                  {task.status === "TODO" && (
-                    <button
-                      onClick={() => moveToInProgress(task.id)}
-                      className="hidden sm:inline-flex text-xs font-medium px-2.5 py-1 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] transition-colors"
-                    >
+                  </>
+                }
+                onToggle={() => toggleComplete(task.id)}
+                action={
+                  task.status === "TODO" ? (
+                    <Button variant="secondary" onClick={() => moveToInProgress(task.id)}>
                       Kerjakan
-                    </button>
-                  )}
-
-                  <button
-                    onClick={() => deleteTask(task.id)}
-                    className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-error)]/10 hover:text-[var(--color-error)] transition-colors"
-                    aria-label="Hapus tugas"
-                  >
-                    <Trash size={16} />
-                  </button>
-                </div>
-              </motion.div>
-            );
-          })}
+                    </Button>
+                  ) : null
+                }
+                onDelete={() => deleteTask(task.id)}
+              />
+            </motion.div>
+          ))}
         </AnimatePresence>
 
         {filtered.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center py-16 text-center bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-8"
-          >
-            {activeTab === "DONE" ? (
-              <Archive size={48} weight="thin" className="text-[var(--color-text-muted)] mb-3" />
-            ) : (
-              <CheckSquare size={48} weight="thin" className="text-[var(--color-text-muted)] mb-3" />
-            )}
-            <p className="text-base font-semibold text-[var(--color-text)]">
-              {activeTab === "DONE"
-                ? "Belum ada tugas yang diselesaikan"
+          <EmptyState
+            icon={<IconCheckSquare />}
+            title={activeTab === "DONE" ? "Belum ada tugas selesai." : activeTab === "IN_PROGRESS" ? "Belum ada yang dikerjakan." : "Inbox kosong."}
+            description={
+              activeTab === "DONE"
+                ? "Tugas yang dicentang pindah ke sini. +15 XP tiap tugas."
                 : activeTab === "IN_PROGRESS"
-                ? "Tidak ada tugas yang sedang dikerjakan"
-                : "Tidak ada tugas baru di inbox"}
-            </p>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)] max-w-sm">
-              {activeTab === "TODO"
-                ? "Klik tombol 'Tugas Baru' di atas untuk mencatat tugas atau pekerjaan rumahmu."
-                : "Pindahkan tugas dari tab Inbox untuk mulai mengerjakan."}
-            </p>
-          </motion.div>
+                ? "Pilih tugas di Inbox lalu tekan Kerjakan."
+                : "Tugas baru dan tugas dari Classroom masuk ke sini."
+            }
+            action={
+              activeTab === "TODO" ? (
+                <Button variant="secondary" onClick={() => setShowCreate(true)}>Tugas Baru</Button>
+              ) : (
+                <Button variant="secondary" onClick={() => setActiveTab("TODO")}>Buka Inbox</Button>
+              )
+            }
+          />
         )}
       </div>
+
+      {/* Tugas Baru */}
+      <Modal open={showCreate} onClose={() => setShowCreate(false)} title="Tugas Baru">
+        <div className="space-y-3">
+          <Input
+            label="Judul tugas"
+            placeholder="Contoh: Rangkuman Bab 4"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleAddTask()}
+            autoFocus
+          />
+          <Select label="Prioritas" value={newPriority} onChange={(e) => setNewPriority(e.target.value as CanonicalTaskPriority)}>
+            <option value="LOW">Rendah</option>
+            <option value="MEDIUM">Sedang</option>
+            <option value="HIGH">Tinggi</option>
+          </Select>
+          <Input label="Mata kuliah" placeholder="Contoh: Kalkulus 2" value={newSubject} onChange={(e) => setNewSubject(e.target.value)} />
+          <Input label="Tenggat" type="datetime-local" value={newDueDate} onChange={(e) => setNewDueDate(e.target.value)} />
+        </div>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => setShowCreate(false)}>Batal</Button>
+          <Button onClick={handleAddTask} disabled={isSubmitting || !newTitle.trim()}>
+            {isSubmitting ? "Menyimpan..." : "Simpan"}
+          </Button>
+        </div>
+      </Modal>
 
       {/* Course Selection Modal for Classroom Sync */}
       <AnimatePresence>
@@ -568,7 +408,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] p-6 w-full max-w-md max-h-[80vh] overflow-hidden flex flex-col"
+              className="bg-[var(--color-surface)] rounded-[18px] border border-[var(--color-border)] p-6 w-full max-w-md max-h-[80vh] overflow-hidden flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               <h3 className="text-lg font-bold text-[var(--color-text)] mb-2">
@@ -617,14 +457,14 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                     <div className="flex gap-2">
                       <button
                         onClick={() => setShowCourseSelect(false)}
-                        className="px-4 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
+                        className="px-4 min-h-11 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
                       >
                         Batal
                       </button>
                       <button
                         onClick={executeClassroomSync}
                         disabled={selectedCourses.length === 0 || isSyncing}
-                        className="px-4 py-2 rounded-full text-sm font-medium bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+                        className="px-4 min-h-11 py-2 rounded-full text-sm font-medium bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
                       >
                         {isSyncing ? "Menyinkronkan..." : "Sinkronkan"}
                       </button>

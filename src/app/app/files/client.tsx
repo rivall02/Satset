@@ -1,25 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import {
-  FolderOpen,
-  UploadSimple,
-  FilePdf,
-  FileText,
-  MagnifyingGlass,
-  Trash,
-  SpinnerGap,
-  DownloadSimple,
-  Sparkle,
-  GameController,
-  BookOpen,
-  GraduationCap,
-  ListChecks,
-  X,
-  CheckCircle,
-  Lightning,
-  Plus,
-} from "@phosphor-icons/react";
+import { FolderOpen, SpinnerGap } from "@phosphor-icons/react";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
 import {
@@ -30,6 +12,7 @@ import {
   createCourse,
   syncClassroomMaterials,
 } from "@/lib/actions";
+import { IconBookOpen, IconCheckCircle, IconDownloadSimple, IconFilePdf, IconFileText, IconGameController, IconGraduationCap, IconLightning, IconListChecks, IconMagnifyingGlass, IconPlus, IconSparkle, IconTrash, IconUploadSimple, IconX } from "@/components/ui/icons";
 
 type FileDoc = {
   id: string;
@@ -219,7 +202,7 @@ export default function FilesClient({
   };
 
   return (
-    <div className="flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 pt-6 min-h-screen">
+    <div className="max-w-none w-full ">
       {/* Header */}
       <header className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -228,7 +211,7 @@ export default function FilesClient({
             animate={{ opacity: 1, y: 0 }}
             className="type-headline text-[var(--color-text)]"
           >
-            Belajar
+            Dokumen
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: -10 }}
@@ -236,7 +219,7 @@ export default function FilesClient({
             transition={{ delay: 0.1 }}
             className="text-[var(--color-text-muted)] mt-1 text-sm"
           >
-            Kelola dokumen, rangkum materi, persiapan ujian, dan belajar dengan interaktif.
+            Kelola dokumen, rangkum materi, dan belajar dengan kuis.
           </motion.p>
         </div>
 
@@ -251,12 +234,12 @@ export default function FilesClient({
           <button
             onClick={handleUploadClick}
             disabled={isUploading}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-sm shadow-sm disabled:opacity-50"
+            className="flex items-center gap-2 px-5 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-sm shadow-sm disabled:opacity-50"
           >
             {isUploading ? (
               <SpinnerGap size={18} className="animate-spin" />
             ) : (
-              <UploadSimple weight="bold" size={18} />
+              <IconUploadSimple size={18} />
             )}
             <span>{isUploading ? "Mengunggah..." : "Unggah File"}</span>
           </button>
@@ -278,9 +261,9 @@ export default function FilesClient({
                 toast.error("Gagal menyinkronkan materi.");
               }
             }}
-            className="flex items-center gap-2 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm hover:bg-[var(--color-surface-hover)] active:scale-95 transition-colors"
+            className="flex items-center gap-2 rounded-full bg-transparent border border-[1.5px] border-[var(--color-text)] px-4 min-h-11 py-2 text-sm font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] active:scale-95 transition-colors"
           >
-            <Lightning size={16} weight="duotone" className="text-[var(--color-primary-text)]" />
+            <IconLightning size={16} className="text-[var(--color-primary-text)]" />
             Sync Classroom
           </button>
         </motion.div>
@@ -296,7 +279,7 @@ export default function FilesClient({
           onClick={() => files.length > 0 ? handleSummarize(files[0]) : toast.info("Upload file terlebih dahulu.")}
         >
           <div className="w-10 h-10 rounded-xl border-2 border-current flex items-center justify-center mb-3">
-            <BookOpen size={20} weight="fill" />
+            <IconBookOpen size={20} />
           </div>
           <h3 className="text-sm font-bold mb-1">Rangkum Materi</h3>
           <p className="text-xs leading-relaxed">
@@ -312,7 +295,7 @@ export default function FilesClient({
           onClick={() => files.length > 0 ? handleGenerateQuiz(files[0]) : toast.info("Upload file terlebih dahulu.")}
         >
           <div className="w-10 h-10 rounded-xl border-2 border-current flex items-center justify-center mb-3">
-            <ListChecks size={20} weight="fill" />
+            <IconListChecks size={20} />
           </div>
           <h3 className="text-sm font-bold mb-1">Persiapan Ujian</h3>
           <p className="text-xs leading-relaxed">
@@ -328,7 +311,7 @@ export default function FilesClient({
           onClick={() => setActiveFeature("game")}
         >
           <div className="w-10 h-10 rounded-xl border-2 border-current flex items-center justify-center mb-3">
-            <GameController size={20} weight="fill" />
+            <IconGameController size={20} />
           </div>
           <h3 className="text-sm font-bold mb-1">Mini Games</h3>
           <p className="text-xs leading-relaxed">
@@ -339,8 +322,8 @@ export default function FilesClient({
 
       {/* Search Input */}
       <div className="mb-6">
-        <div className="flex items-center gap-3 bg-[var(--color-surface)] border border-[var(--color-border)] p-3 rounded-2xl w-full max-w-md shadow-sm">
-          <MagnifyingGlass size={18} className="text-[var(--color-text-muted)]" />
+        <div className="flex items-center gap-3 bg-[var(--color-surface)] border border-[var(--color-border)] p-3 rounded-[18px] w-full max-w-md">
+          <IconMagnifyingGlass size={18} className="text-[var(--color-text-muted)]" />
           <input
             type="text"
             placeholder="Cari file dokumen..."
@@ -359,16 +342,16 @@ export default function FilesClient({
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: Math.min(i, 8) * 0.04 }}
-            className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 hover:shadow-md transition-all group flex flex-col justify-between cursor-pointer"
+            className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[18px] p-5 transition-all group flex flex-col justify-between cursor-pointer"
             onClick={() => window.open(file.downloadUrl, "_blank")}
           >
             <div>
               <div className="flex justify-between items-start mb-4">
                 <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
                   {file.type === "pdf" ? (
-                    <FilePdf size={26} weight="fill" />
+                    <IconFilePdf size={26} />
                   ) : (
-                    <FileText size={26} weight="fill" />
+                    <IconFileText size={26} />
                   )}
                 </div>
                 <div className="flex items-center gap-1">
@@ -377,21 +360,21 @@ export default function FilesClient({
                     className="text-[var(--color-text-muted)] hover:text-[var(--color-ai)] p-1.5 rounded-lg hover:bg-[var(--color-ai-light)] transition-colors"
                     title="Rangkum AI"
                   >
-                    <Sparkle size={14} weight="fill" />
+                    <IconSparkle size={14} />
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); handleGenerateQuiz(file); }}
                     className="text-[var(--color-text-muted)] hover:text-[var(--color-link)] p-1.5 rounded-lg hover:bg-[var(--color-link)]/10 transition-colors"
                     title="Generate Kuis"
                   >
-                    <ListChecks size={14} />
+                    <IconListChecks size={14} />
                   </button>
                   <button
                     onClick={(e) => handleDelete(file.id, e)}
                     className="text-[var(--color-text-muted)] hover:text-[var(--color-error)] p-1.5 rounded-lg hover:bg-[var(--color-error)]/10 opacity-0 group-hover:opacity-100 transition-opacity"
                     title="Hapus file"
                   >
-                    <Trash size={14} />
+                    <IconTrash size={14} />
                   </button>
                 </div>
               </div>
@@ -409,7 +392,7 @@ export default function FilesClient({
         ))}
 
         {filteredFiles.length === 0 && (
-          <div className="col-span-full py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-8">
+          <div className="col-span-full py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-8">
             <FolderOpen size={48} className="mb-3 opacity-30 text-[var(--color-primary-text)]" />
             <p className="text-sm font-semibold text-[var(--color-text)]">
               {search ? "Tidak ada dokumen yang cocok." : "Belum ada dokumen yang diunggah."}
@@ -425,14 +408,14 @@ export default function FilesClient({
       <div className="mt-10 pt-8 border-t border-[var(--color-border)]">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-[var(--color-text)] flex items-center gap-2">
-            <GraduationCap size={22} className="text-[var(--color-primary-text)]" weight="fill" />
+            <IconGraduationCap size={22} className="text-[var(--color-primary-text)]" />
             Mata Kuliah
           </h2>
           <button
             onClick={() => setShowCourseModal(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] text-xs font-semibold hover:bg-[var(--color-primary-hover)] transition-colors"
           >
-            <Plus size={16} weight="bold" />
+            <IconPlus size={16} />
             Upload / Buat
           </button>
           
@@ -453,9 +436,9 @@ export default function FilesClient({
                 toast.error("Gagal menyinkronkan materi.");
               }
             }}
-            className="flex items-center gap-2 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm hover:bg-[var(--color-surface-hover)] active:scale-95 transition-colors"
+            className="flex items-center gap-2 rounded-full bg-transparent border border-[1.5px] border-[var(--color-text)] px-4 min-h-11 py-2 text-sm font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] active:scale-95 transition-colors"
           >
-            <Lightning size={16} weight="duotone" className="text-[var(--color-primary-text)]" />
+            <IconLightning size={16} className="text-[var(--color-primary-text)]" />
             Sync Classroom
           </button>
         </div>
@@ -465,11 +448,11 @@ export default function FilesClient({
             {courses.map((course) => (
               <div
                 key={course.id}
-                className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow"
+                className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[18px] p-5 transition-shadow"
               >
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
-                    <GraduationCap size={20} weight="fill" />
+                    <IconGraduationCap size={20} />
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-[var(--color-text)]">{course.title}</h3>
@@ -483,8 +466,8 @@ export default function FilesClient({
             ))}
           </div>
         ) : (
-          <div className="py-8 text-center bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl">
-            <GraduationCap size={36} className="mx-auto mb-2 opacity-30 text-[var(--color-primary-text)]" />
+          <div className="py-8 text-center bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[18px]">
+            <IconGraduationCap size={36} className="mx-auto mb-2 opacity-30 text-[var(--color-primary-text)]" />
             <p className="text-sm font-medium text-[var(--color-text-muted)]">Belum ada mata kuliah.</p>
           </div>
         )}
@@ -498,15 +481,15 @@ export default function FilesClient({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-6 shadow-2xl"
+              className="w-full max-w-lg bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-[var(--color-text)] flex items-center gap-2">
-                  <Sparkle size={20} className="text-[var(--color-ai)]" weight="fill" />
+                  <IconSparkle size={20} className="text-[var(--color-ai)]" />
                   Rangkuman AI
                 </h3>
                 <button onClick={() => { setActiveFeature(null); setSummaryResult(""); }} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
-                  <X size={20} />
+                  <IconX size={20} />
                 </button>
               </div>
               {selectedFileForAI && (
@@ -535,15 +518,15 @@ export default function FilesClient({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-6 shadow-2xl"
+              className="w-full max-w-lg bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-[var(--color-text)] flex items-center gap-2">
-                  <ListChecks size={20} className="text-[var(--color-link)]" weight="fill" />
+                  <IconListChecks size={20} className="text-[var(--color-link)]" />
                   Kuis Cepat
                 </h3>
                 <button onClick={() => { setActiveFeature(null); setQuizQuestions([]); }} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
-                  <X size={20} />
+                  <IconX size={20} />
                 </button>
               </div>
 
@@ -618,15 +601,15 @@ export default function FilesClient({
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold flex items-center gap-2">
-                  <GameController size={20} weight="fill" />
+                  <IconGameController size={20} />
                   Mini Game Edukatif
                 </h3>
                 <button onClick={() => setActiveFeature(null)} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
-                  <X size={20} />
+                  <IconX size={20} />
                 </button>
               </div>
               <div className="bg-[var(--color-bg)] rounded-[18px] p-6 text-center">
-                <Lightning size={40} className="mx-auto mb-3 text-[var(--color-primary-text)]" weight="fill" />
+                <IconLightning size={40} className="mx-auto mb-3 text-[var(--color-primary-text)]" />
                 <h4 className="text-xl font-bold mb-2">Brain Teaser Harian</h4>
                 <p className="text-sm text-[var(--color-text-muted)] mb-4">
                   Jawab pertanyaan acak untuk mendapatkan 10 XP! Tersedia 1x per hari.
@@ -654,12 +637,12 @@ export default function FilesClient({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-6 shadow-2xl"
+              className="w-full max-w-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-[var(--color-text)]">Tambah Mata Kuliah</h3>
                 <button onClick={() => setShowCourseModal(false)} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
-                  <X size={20} />
+                  <IconX size={20} />
                 </button>
               </div>
               <input
@@ -667,15 +650,15 @@ export default function FilesClient({
                 value={newCourseName}
                 onChange={(e) => setNewCourseName(e.target.value)}
                 placeholder="Nama mata kuliah..."
-                className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)] mb-4"
+                className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-4 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)] mb-4"
                 autoFocus
                 onKeyDown={(e) => e.key === "Enter" && handleCreateCourse()}
               />
               <div className="flex justify-end gap-3">
-                <button onClick={() => setShowCourseModal(false)} className="px-4 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]">
+                <button onClick={() => setShowCourseModal(false)} className="px-4 min-h-11 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]">
                   Batal
                 </button>
-                <button onClick={handleCreateCourse} className="px-5 py-2 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)]">
+                <button onClick={handleCreateCourse} className="px-5 min-h-11 py-2 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)]">
                   Simpan
                 </button>
               </div>

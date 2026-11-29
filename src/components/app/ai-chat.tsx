@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Sparkle, X, PaperPlaneRight, SpinnerGap } from "@phosphor-icons/react";
+import { SpinnerGap } from "@phosphor-icons/react";
 import { askAI } from "@/lib/actions";
 import { toast } from "sonner";
+import { IconPaperPlaneRight, IconSparkle, IconX } from "@/components/ui/icons";
 
 interface Message {
   role: "assistant" | "user";
@@ -64,7 +65,7 @@ export function AIChat() {
               className="w-14 h-14 bg-[var(--color-ai)] text-[var(--color-on-ai)] rounded-full flex items-center justify-center shadow-lg hover:shadow-xl hover: transition-all group"
               aria-label="Buka Chat AI"
             >
-              <Sparkle weight="fill" className="text-2xl group-hover:rotate-12 transition-transform" />
+              <IconSparkle size="1em" className="text-2xl group-hover:rotate-12 transition-transform" />
             </motion.button>
           )}
         </AnimatePresence>
@@ -82,7 +83,7 @@ export function AIChat() {
               <div className="px-5 py-4 border-b border-[var(--color-border)] flex justify-between items-center bg-[var(--color-ai)]/5">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-[var(--color-ai)] text-[var(--color-on-ai)] flex items-center justify-center">
-                    <Sparkle weight="fill" size={16} />
+                    <IconSparkle size={16} />
                   </div>
                   <div>
                     <h3 className="font-bold text-sm text-[var(--color-text)]">Tanya Satset</h3>
@@ -97,7 +98,7 @@ export function AIChat() {
                   className="p-1.5 rounded-full hover:bg-[var(--color-surface-hover)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
                   aria-label="Tutup Chat"
                 >
-                  <X weight="bold" size={18} />
+                  <IconX size={18} />
                 </button>
               </div>
 
@@ -149,7 +150,7 @@ export function AIChat() {
                     className="w-10 h-10 rounded-xl bg-[var(--color-ai)] text-[var(--color-on-ai)] flex items-center justify-center shrink-0 disabled:opacity-50 hover:opacity-90 transition-colors"
                     aria-label="Kirim Pesan"
                   >
-                    <PaperPlaneRight weight="fill" size={16} />
+                    <IconPaperPlaneRight size={16} />
                   </button>
                 </form>
               </div>

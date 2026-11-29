@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CreditCard, CheckCircle, ShieldCheck, Sparkle } from "@phosphor-icons/react";
+import { CreditCard } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { getUserProfile } from "@/lib/actions";
 import { toast } from "sonner";
+import { IconCheckCircle, IconShieldCheck, IconSparkle } from "@/components/ui/icons";
 
 export default function BillingPage() {
   const [profile, setProfile] = useState<{ subscriptionPlan: string } | null>(null);
@@ -27,16 +28,16 @@ export default function BillingPage() {
     <div className="space-y-8 max-w-4xl">
       <div>
         <h1 className="type-headline text-[var(--color-text)]">
-          Paket Langganan & Akses
+          Paket
         </h1>
         <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-          Kelola paket langganan Satset kamu.
+          Pilih paket yang pas untuk semestermu.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Free Tier */}
-        <div className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm flex flex-col justify-between">
+        <div className="rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
               <h2 className="text-xl font-bold text-[var(--color-text)]">Paket Dasar (Free)</h2>
@@ -53,15 +54,15 @@ export default function BillingPage() {
 
             <ul className="space-y-3 mb-6">
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
+                <IconCheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" />
                 Manajemen Catatan & Tugas Lengkap
               </li>
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
+                <IconCheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" />
                 Kalender Akademik & Jadwal Kuliah
               </li>
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
+                <IconCheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" />
                 Integrasi Strava & Gamifikasi XP
               </li>
             </ul>
@@ -76,7 +77,7 @@ export default function BillingPage() {
         </div>
 
         {/* Pro Tier */}
-        <div className="rounded-3xl border-2 border-[var(--color-primary)] bg-[var(--color-surface)] p-6 shadow-md relative overflow-hidden flex flex-col justify-between">
+        <div className="rounded-[22px] border-2 border-[var(--color-primary)] bg-[var(--color-surface)] p-6 relative overflow-hidden flex flex-col justify-between">
           <div className="absolute top-0 right-0 bg-[var(--color-primary)] text-[var(--color-on-primary)] text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
             Akademik Pro
           </div>
@@ -98,19 +99,19 @@ export default function BillingPage() {
 
             <ul className="space-y-3 mb-6">
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
+                <IconCheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" />
                 Semua Fitur Paket Dasar
               </li>
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
+                <IconCheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" />
                 AI Assistant & RAG Insight Tanpa Batas
               </li>
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
+                <IconCheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" />
                 Smart Auto-Scheduling Cerdas
               </li>
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
+                <IconCheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" />
                 Penyimpanan Dokumen Hingga 500MB
               </li>
             </ul>

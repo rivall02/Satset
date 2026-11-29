@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Sneaker, ArrowClockwise, Heartbeat, Flame, Timer } from "@phosphor-icons/react";
+import { Sneaker, ArrowClockwise, Flame } from "@phosphor-icons/react";
 import { useState } from "react";
 import { syncStrava } from "@/lib/actions";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
+import { IconHeartbeat, IconTimer } from "@/components/ui/icons";
 
 type Activity = {
   id: string;
@@ -49,7 +50,7 @@ export default function FitnessClient({
   };
 
   return (
-    <div className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-8 pt-6 min-h-screen">
+    <div className="max-w-none w-full ">
       <header className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <motion.h1
@@ -65,7 +66,7 @@ export default function FitnessClient({
             transition={{ delay: 0.1 }}
             className="text-[var(--color-text-muted)] mt-1 text-sm"
           >
-            Seimbangkan waktu belajar dan kesehatan fisikmu melalui integrasi Strava.
+            Aktivitas dari Strava dan rekap kalori.
           </motion.p>
         </div>
 
@@ -84,8 +85,8 @@ export default function FitnessClient({
 
       {/* Stats Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-3xl flex items-center gap-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-[var(--color-link)]/10 text-[var(--color-link)] flex items-center justify-center">
+        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-[22px] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-[18px] bg-[var(--color-link)]/10 text-[var(--color-link)] flex items-center justify-center">
             <Flame size={24} weight="fill" />
           </div>
           <div>
@@ -96,9 +97,9 @@ export default function FitnessClient({
           </div>
         </div>
 
-        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-3xl flex items-center gap-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-[var(--color-link)]/10 text-[var(--color-link)] flex items-center justify-center">
-            <Timer size={24} weight="fill" />
+        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-[22px] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-[18px] bg-[var(--color-link)]/10 text-[var(--color-link)] flex items-center justify-center">
+            <IconTimer size={24} />
           </div>
           <div>
             <p className="text-xs text-[var(--color-text-muted)] font-medium">Total Durasi</p>
@@ -108,9 +109,9 @@ export default function FitnessClient({
           </div>
         </div>
 
-        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-3xl flex items-center gap-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-[var(--color-error)]/10 text-[var(--color-error)] flex items-center justify-center">
-            <Heartbeat size={24} weight="fill" />
+        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-[22px] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-[18px] bg-[var(--color-error)]/10 text-[var(--color-error)] flex items-center justify-center">
+            <IconHeartbeat size={24} />
           </div>
           <div>
             <p className="text-xs text-[var(--color-text-muted)] font-medium">Total Aktivitas</p>
@@ -129,7 +130,7 @@ export default function FitnessClient({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: Math.min(i, 8) * 0.04 }}
-            className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-4 flex items-center justify-between shadow-sm"
+            className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[18px] p-4 flex items-center justify-between"
           >
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-[var(--color-link)]/10 text-[var(--color-strava)] flex items-center justify-center">
@@ -160,7 +161,7 @@ export default function FitnessClient({
         ))}
 
         {activities.length === 0 && (
-          <div className="py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-8">
+          <div className="py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-8">
             <Sneaker size={48} className="mb-3 opacity-30 text-[var(--color-strava)]" />
             <p className="text-sm font-semibold text-[var(--color-text)]">Belum ada data aktivitas olahraga.</p>
             <p className="text-xs text-[var(--color-text-muted)] mt-1">

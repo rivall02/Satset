@@ -175,3 +175,27 @@ dialog[open].satset-sheet {
 :where(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):not(:focus, [aria-invalid="true"]) {
   border-color: var(--color-control-border);
 }
+
+/* ============================================
+   Gerak kecil: hanya transform dan opacity.
+   Mati otomatis lewat aturan prefers-reduced-motion di atas.
+   ============================================ */
+@keyframes satset-float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -6px; rotate: 6deg; }
+}
+.satset-float { animation: satset-float 5s ease-in-out infinite; }
+.satset-float-late { animation: satset-float 6.5s ease-in-out -2s infinite; }
+
+@keyframes satset-fill { from { scale: 0 1; } to { scale: 1 1; } }
+.satset-fill { transform-origin: left; animation: satset-fill 0.9s var(--ease-smooth) both; }
+
+@media (hover: hover) {
+  .satset-lift { transition: translate var(--duration-standard) var(--ease-smooth), scale var(--duration-micro); }
+  .satset-lift:hover { translate: 0 -4px; }
+}
+
+/* Desktop: sisakan tempat untuk lonceng dan avatar di pojok kanan atas */
+@media (min-width: 768px) {
+  .satset-app header { padding-inline-end: 7rem; }
+}

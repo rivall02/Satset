@@ -2,17 +2,9 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  MagnifyingGlass,
-  FileText,
-  CalendarBlank,
-  CheckSquare,
-  Sparkle,
-  Command,
-  X,
-  PlusCircle,
-} from "@phosphor-icons/react";
+import { PlusCircle } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
+import { IconCalendarBlank, IconCheckSquare, IconCommand, IconFileText, IconMagnifyingGlass, IconSparkle, IconX } from "@/components/ui/icons";
 
 export function CommandCenter() {
   const [isOpen, setIsOpen] = useState(false);
@@ -49,11 +41,11 @@ export function CommandCenter() {
   }, [isOpen]);
 
   const navigation = [
-    { name: "Beranda Dashboard", href: "/app", icon: <Command weight="bold" /> },
-    { name: "Catatan Kuliah", href: "/app/notes", icon: <FileText weight="bold" /> },
-    { name: "Daftar Tugas", href: "/app/tasks", icon: <CheckSquare weight="bold" /> },
-    { name: "Jadwal & Kalender", href: "/app/schedule", icon: <CalendarBlank weight="bold" /> },
-    { name: "Tanya Satset", href: "/app/ai", icon: <Sparkle weight="bold" /> },
+    { name: "Beranda Dashboard", href: "/app", icon: <IconCommand size="1em" /> },
+    { name: "Catatan Kuliah", href: "/app/notes", icon: <IconFileText size="1em" /> },
+    { name: "Daftar Tugas", href: "/app/tasks", icon: <IconCheckSquare size="1em" /> },
+    { name: "Jadwal & Kalender", href: "/app/schedule", icon: <IconCalendarBlank size="1em" /> },
+    { name: "Tanya Satset", href: "/app/ai", icon: <IconSparkle size="1em" /> },
   ];
 
   const actions = [
@@ -98,7 +90,7 @@ export function CommandCenter() {
               className="fixed top-[12%] left-1/2 -translate-x-1/2 w-full max-w-lg bg-[var(--color-surface)] rounded-3xl shadow-2xl border border-[var(--color-border)] overflow-hidden z-[101]"
             >
               <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--color-border)]">
-                <MagnifyingGlass className="text-[var(--color-text-muted)] text-xl" />
+                <IconMagnifyingGlass size="1em" className="text-[var(--color-text-muted)] text-xl" />
                 <input
                   ref={inputRef}
                   type="text"
@@ -112,7 +104,7 @@ export function CommandCenter() {
                   className="p-1 rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
                   aria-label="Tutup"
                 >
-                  <X weight="bold" size={16} />
+                  <IconX size={16} />
                 </button>
               </div>
 

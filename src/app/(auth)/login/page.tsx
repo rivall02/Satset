@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, GoogleLogo } from "@phosphor-icons/react";
 import { useActionState, useState } from "react";
 import { authenticate } from "@/lib/actions";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { buttonClass } from "@/components/ui/button";
 import { controlClass } from "@/components/ui/form";
+import { IconArrowRight, IconGoogleLogo } from "@/components/ui/icons";
 
 export default function LoginPage() {
   const [errorMessage, formAction, isPending] = useActionState(
@@ -89,7 +89,7 @@ export default function LoginPage() {
           className={buttonClass("primary", "md", "group w-full")}
         >
           {isPending ? "Memproses..." : "Masuk ke Akun"}
-          {!isPending && <ArrowRight weight="bold" className="group-hover:translate-x-1 transition-transform" />}
+          {!isPending && <IconArrowRight size="1em" className="group-hover:translate-x-1 transition-transform" />}
         </button>
       </form>
 
@@ -105,7 +105,7 @@ export default function LoginPage() {
         disabled={isGoogleLoading}
         className={buttonClass("secondary", "md", "mt-6 w-full")}
       >
-        <GoogleLogo weight="bold" className="text-lg text-[var(--color-primary-text)]" />
+        <IconGoogleLogo size="1em" className="text-lg text-[var(--color-primary-text)]" />
         {isGoogleLoading ? "Menghubungkan ke Google..." : "Lanjutkan dengan Google"}
       </button>
 

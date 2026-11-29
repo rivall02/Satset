@@ -1,10 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Trophy, GameController, Medal, Lightning, Question, CheckCircle, XCircle, Clock, Timer } from "@phosphor-icons/react";
+import { Question, XCircle } from "@phosphor-icons/react";
 import { useState, useEffect } from "react";
 import { recordFocusSessionXP, getDailyQuiz, answerDailyQuiz } from "@/lib/actions";
 import { toast } from "sonner";
+import { IconCheckCircle, IconClock, IconGameController, IconLightning, IconMedal, IconTimer, IconTrophy } from "@/components/ui/icons";
 
 export default function GamificationClient({
   initialUsers,
@@ -137,14 +138,14 @@ export default function GamificationClient({
   };
 
   return (
-    <div className="flex-1 max-w-5xl w-full mx-auto p-4 md:p-8 pt-6 min-h-screen">
+    <div className="max-w-none w-full ">
       <header className="mb-8">
         <motion.h1
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="type-headline text-[var(--color-text)]"
         >
-          Gamifikasi & Leaderboard
+          Gamifikasi & Peringkat
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: -10 }}
@@ -152,7 +153,7 @@ export default function GamificationClient({
           transition={{ delay: 0.1 }}
           className="text-[var(--color-text-muted)] mt-1 text-sm"
         >
-          Kumpulkan XP dari penyelesaian tugas, kuis harian, dan latihan fokus untuk menaikkan level akademikmu!
+          Kumpulkan XP dari tugas, kuis, dan latihan fokus.
         </motion.p>
       </header>
 
@@ -162,11 +163,11 @@ export default function GamificationClient({
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2 }}
-          className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-6 shadow-sm flex flex-col items-center text-center relative overflow-hidden"
+          className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 flex flex-col items-center text-center relative overflow-hidden"
         >
           <div className="absolute top-0 w-full h-2 bg-[var(--color-primary)]" />
-          <div className="w-20 h-20 rounded-2xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)] mb-3 mt-2">
-            <Trophy size={40} weight="duotone" />
+          <div className="w-20 h-20 rounded-[18px] bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)] mb-3 mt-2">
+            <IconTrophy size={40} />
           </div>
           <h2 className="text-xl font-bold text-[var(--color-text)] mb-0.5">Level {level}</h2>
           <p className="text-xs text-[var(--color-text-muted)] mb-4">{xp} Total XP Diperoleh</p>
@@ -204,7 +205,7 @@ export default function GamificationClient({
               </h2>
               {!quizLoading && !quizAttempted && dailyQuiz && (
                 <div className="bg-[var(--color-cloud)]/10 px-3 py-1 rounded-xl font-mono text-sm font-bold backdrop-blur-sm">
-                  <Timer size={14} weight="bold" className="mr-1 inline align-[-2px]" />
+                  <IconTimer size={14} className="mr-1 inline align-[-2px]" />
                   {quizTimeTaken}s
                 </div>
               )}
@@ -277,7 +278,7 @@ export default function GamificationClient({
           <div>
             <div className="flex justify-between items-start mb-3">
               <h2 className="text-xl font-bold flex items-center gap-2">
-                <Lightning weight="fill" className="text-current" />
+                <IconLightning size="1em" className="text-current" />
                 Latihan Refleks & Fokus Belajar
               </h2>
               {isPlaying && (
@@ -311,7 +312,7 @@ export default function GamificationClient({
                 <p className="text-base font-bold mb-2">Skor Ketangkasan: {clickCount}</p>
                 <button
                   onClick={startGame}
-                  className="bg-[var(--color-green)] text-[var(--color-navy)] px-5 py-2 rounded-full font-semibold text-xs transition-transform active:scale-[0.98]"
+                  className="bg-[var(--color-green)] text-[var(--color-navy)] px-5 min-h-11 py-2 rounded-full font-semibold text-xs transition-transform active:scale-[0.98]"
                 >
                   Coba Lagi
                 </button>
@@ -325,11 +326,11 @@ export default function GamificationClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="md:col-span-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl overflow-hidden shadow-sm mt-2"
+          className="md:col-span-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] overflow-hidden shadow-sm mt-2"
         >
           <div className="p-5 px-6 border-b border-[var(--color-border)] flex items-center justify-between bg-[var(--color-bg)]/50">
             <h2 className="text-base font-bold flex items-center gap-2 text-[var(--color-text)]">
-              <Medal weight="fill" className="text-[var(--color-primary-text)]" />
+              <IconMedal size="1em" className="text-[var(--color-primary-text)]" />
               Peringkat Mahasiswa Teraktif
             </h2>
             <span className="text-xs text-[var(--color-text-muted)]">Top 10 Pengguna</span>

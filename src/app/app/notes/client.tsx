@@ -2,20 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Plus,
-  MagnifyingGlass,
-  Notebook,
-  Clock,
-  Trash,
-  Sparkle,
-  FloppyDisk,
-  CheckCircle,
-  WarningCircle,
-  Eye,
-  EyeSlash,
-  ArrowLeft,
-} from "@phosphor-icons/react";
+import { FloppyDisk } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import {
   createNote,
@@ -24,6 +11,7 @@ import {
   summarizeContent,
   toggleNoteVisibility,
 } from "@/lib/actions";
+import { IconArrowLeft, IconCheckCircle, IconClock, IconEye, IconEyeSlash, IconMagnifyingGlass, IconNotebook, IconPlus, IconSparkle, IconTrash, IconWarningCircle } from "@/components/ui/icons";
 
 interface Note {
   id: string;
@@ -240,14 +228,18 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
   }
 
   return (
-    <div className="flex h-screen md:h-[calc(100vh-64px)] overflow-hidden bg-[var(--color-bg)]">
+    <div
+      className={`flex overflow-hidden md:mt-14 md:h-[calc(100dvh-136px)] md:rounded-[22px] md:border md:border-[var(--color-line)] md:bg-[var(--color-surface)] ${
+        selectedNote ? "fixed inset-0 z-[45] bg-[var(--color-bg)] md:static md:z-auto" : "min-h-[60dvh]"
+      }`}
+    >
       {/* Mobile Top Bar */}
-      <div className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 h-12 bg-[var(--color-surface)] border-b border-[var(--color-border)] md:hidden">
+      <div className={`fixed top-0 left-0 right-0 z-30 items-center justify-between px-4 h-12 bg-[var(--color-surface)] border-b border-[var(--color-border)] md:hidden ${selectedNote ? "flex" : "hidden"}`}>
         <button
           onClick={() => setSelectedNote(null)}
           className="flex items-center gap-1 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
         >
-          <ArrowLeft size={18} />
+          <IconArrowLeft size={18} />
           <span>Daftar</span>
         </button>
         <span className="text-xs font-medium text-[var(--color-text-muted)]">
@@ -257,7 +249,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
 
       {/* Sidebar: Notes List */}
       <div
-        className={`flex w-full flex-col border-r border-[var(--color-border)] pt-12 md:pt-0 md:w-[300px] lg:w-[340px] ${
+        className={`flex w-full flex-col md:border-r md:border-[var(--color-border)] md:w-[300px] lg:w-[340px] ${
           selectedNote ? "hidden md:flex" : "flex"
         }`}
       >
@@ -273,14 +265,14 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
             className="flex items-center justify-center rounded-xl bg-[var(--color-primary)] p-2 text-[var(--color-on-primary)] shadow-sm hover:bg-[var(--color-primary-hover)] transition-colors"
             aria-label="Catatan baru"
           >
-            <Plus size={18} weight="bold" />
+            <IconPlus size={18} />
           </motion.button>
         </div>
 
         {/* Search & Visibility Filters */}
         <div className="p-3 space-y-2">
           <div className="flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2">
-            <MagnifyingGlass size={16} className="text-[var(--color-text-muted)]" />
+            <IconMagnifyingGlass size={16} className="text-[var(--color-text-muted)]" />
             <input
               type="text"
               value={search}
@@ -354,7 +346,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                       title={note.visibility === "public" ? "Publik" : "Privat"}
                       aria-label="Toggle visibilitas"
                     >
-                      {note.visibility === "public" ? <Eye size={12} /> : <EyeSlash size={12} />}
+                      {note.visibility === "public" ? <IconEye size={12} /> : <IconEyeSlash size={12} />}
                     </button>
                     <button
                       onClick={(e) => {
@@ -364,7 +356,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                       className="hidden h-5 w-5 shrink-0 items-center justify-center rounded-md text-[var(--color-text-muted)] hover:bg-[var(--color-error)]/10 hover:text-[var(--color-error)] group-hover:flex transition-colors"
                       aria-label="Hapus catatan"
                     >
-                      <Trash size={13} />
+                      <IconTrash size={13} />
                     </button>
                   </div>
                 </div>
@@ -383,7 +375,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
 
           {filtered.length === 0 && (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <Notebook size={40} className="text-[var(--color-text-muted)] mb-2 opacity-50" />
+              <IconNotebook size={40} className="text-[var(--color-text-muted)] mb-2 opacity-50" />
               <p className="text-sm font-medium text-[var(--color-text-muted)]">Tidak ada catatan ditemukan</p>
             </div>
           )}
@@ -402,7 +394,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] md:hidden"
                   aria-label="Kembali ke daftar"
                 >
-                  <ArrowLeft size={18} />
+                  <IconArrowLeft size={18} />
                 </button>
                 <input
                   type="text"
@@ -421,17 +413,17 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                 <div className="hidden sm:flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
                   {saveStatus === "saving" && (
                     <span className="inline-flex items-center gap-1 text-[var(--color-link)] font-medium">
-                      <Clock size={13} className="animate-spin" /> Menyimpan...
+                      <IconClock size={13} className="animate-spin" /> Menyimpan...
                     </span>
                   )}
                   {saveStatus === "saved" && (
                     <span className="inline-flex items-center gap-1 text-[var(--color-primary-text)] font-medium">
-                      <CheckCircle size={13} weight="fill" /> Tersimpan
+                      <IconCheckCircle size={13} /> Tersimpan
                     </span>
                   )}
                   {saveStatus === "error" && (
                     <span className="inline-flex items-center gap-1 text-[var(--color-error)] font-medium">
-                      <WarningCircle size={13} weight="fill" /> Gagal simpan
+                      <IconWarningCircle size={13} /> Gagal simpan
                     </span>
                   )}
                   {saveStatus === "idle" && <span className="text-[11px] text-[var(--color-text-secondary)]">Autosave</span>}
@@ -444,7 +436,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                   className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-ai)]/10 text-[var(--color-ai)] hover:bg-[var(--color-ai)]/20 transition-colors text-xs font-semibold disabled:opacity-50"
                   aria-label="AI Summary"
                 >
-                  <Sparkle weight="fill" size={14} className={isSummarizing ? "animate-spin" : ""} />
+                  <IconSparkle size={14} className={isSummarizing ? "animate-spin" : ""} />
                   <span className="hidden sm:inline">{isSummarizing ? "Meringkas..." : "AI Summary"}</span>
                 </motion.button>
 
@@ -474,7 +466,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
           </>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center text-center p-8">
-            <Notebook size={56} weight="thin" className="text-[var(--color-text-muted)] mb-3 opacity-40" />
+            <IconNotebook size={56} className="text-[var(--color-text-muted)] mb-3 opacity-40" />
             <p className="text-base font-semibold text-[var(--color-text)]">
               Pilih catatan untuk mulai membaca atau mengedit
             </p>

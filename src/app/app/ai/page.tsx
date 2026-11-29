@@ -1,10 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Sparkle, FileText, CheckSquare, CalendarDots, User, Lightning, Brain } from "@phosphor-icons/react";
+import { CalendarDots } from "@phosphor-icons/react";
 import { useState, useEffect } from "react";
 import { askAI, getAIModelsList } from "@/lib/actions";
 import type { AIModelId, AIModelOption } from "@/lib/ai";
+import { IconBrain, IconCheckSquare, IconFileText, IconLightning, IconSparkle, IconUser } from "@/components/ui/icons";
 
 type Message = { role: "user" | "ai"; content: string; modelName?: string };
 
@@ -28,8 +29,8 @@ export default function AIPage() {
   }, []);
 
   const suggestions = [
-    { text: "Rangkum materi Struktur Data & Algoritma", icon: <FileText size={18} /> },
-    { text: "Bantu breakdown tugas proyek pemrograman ke to-do list", icon: <CheckSquare size={18} /> },
+    { text: "Rangkum materi Struktur Data & Algoritma", icon: <IconFileText size={18} /> },
+    { text: "Bantu breakdown tugas proyek pemrograman ke to-do list", icon: <IconCheckSquare size={18} /> },
     { text: "Carikan jadwal belajar 2 jam fokus hari ini", icon: <CalendarDots size={18} /> },
   ];
 
@@ -38,24 +39,24 @@ export default function AIPage() {
       id: "groq-gpt-oss-20b" as AIModelId,
       name: "GPT-OSS 20B",
       badge: "Super Cepat",
-      icon: Lightning,
+      icon: IconLightning,
     },
     {
       id: "gemini-2.5-flash" as AIModelId,
       name: "Gemini 2.5 Flash",
       badge: "Multimodal",
-      icon: FileText,
+      icon: IconFileText,
     },
     {
       id: "mimo-v2.5" as AIModelId,
       name: "Mimo v2.5",
       badge: "Deep Reasoning",
-      icon: Brain,
+      icon: IconBrain,
     },
   ];
 
   return (
-    <div className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 min-h-[calc(100vh-80px)] flex flex-col justify-between">
+    <div className="max-w-none w-full  flex flex-col justify-between">
       {/* Top Header */}
       <div>
         <header className="mb-6 text-center flex flex-col items-center">
@@ -63,9 +64,9 @@ export default function AIPage() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="w-14 h-14 rounded-2xl bg-[var(--color-primary)] text-[var(--color-on-primary)] flex items-center justify-center mb-3 shadow-[var(--shadow-md)]"
+            className="w-14 h-14 rounded-[18px] bg-[var(--color-primary)] text-[var(--color-on-primary)] flex items-center justify-center mb-3 shadow-[var(--shadow-md)]"
           >
-            <Sparkle weight="fill" className="text-2xl" />
+            <IconSparkle size="1em" className="text-2xl" />
           </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: -10 }}
@@ -80,7 +81,7 @@ export default function AIPage() {
             transition={{ delay: 0.1 }}
             className="text-[var(--color-text-muted)] mt-1 max-w-md text-xs sm:text-sm"
           >
-            Asisten cerdas akademik multi-engine. Pilih model AI yang paling cocok dengan kebutuhan belajarmu.
+            Tanya soal tugas dan catatanmu.
           </motion.p>
 
           {/* Model Selector Bar */}
@@ -98,7 +99,7 @@ export default function AIPage() {
                       : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                   }`}
                 >
-                  <Icon size={14} weight={isSelected ? "fill" : "regular"} />
+                  <Icon size={14} />
                   <span>{m.name}</span>
                   <span
                     className={`text-[9px] px-1.5 py-0.5 rounded-md ${
@@ -130,10 +131,10 @@ export default function AIPage() {
                       : "bg-[var(--color-ai)]/20 text-[var(--color-ai)]"
                   }`}
                 >
-                  {msg.role === "user" ? <User weight="fill" /> : <Sparkle weight="fill" />}
+                  {msg.role === "user" ? <IconUser size="1em" /> : <IconSparkle size="1em" />}
                 </div>
                 <div
-                  className={`p-4 rounded-2xl max-w-[85%] text-xs sm:text-sm leading-relaxed shadow-xs ${
+                  className={`p-4 rounded-[18px] max-w-[85%] text-xs sm:text-sm leading-relaxed shadow-xs ${
                     msg.role === "user"
                       ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-tr-none"
                       : "bg-[var(--color-surface)] border border-[var(--color-border)] rounded-tl-none text-[var(--color-text)]"
@@ -149,9 +150,9 @@ export default function AIPage() {
             {isTyping && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3">
                 <div className="w-8 h-8 rounded-full bg-[var(--color-ai)]/20 text-[var(--color-ai)] flex items-center justify-center shrink-0">
-                  <Sparkle weight="fill" />
+                  <IconSparkle size="1em" />
                 </div>
-                <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] rounded-tl-none">
+                <div className="p-4 rounded-[18px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-tl-none">
                   <div className="flex gap-1.5 items-center">
                     <span className="w-2 h-2 rounded-full bg-[var(--color-ai)] animate-bounce" />
                     <span
@@ -181,7 +182,7 @@ export default function AIPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15 + idx * 0.08 }}
                 onClick={() => handleSend(item.text)}
-                className="p-3.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-surface-hover)] transition-all text-left group shadow-xs"
+                className="p-3.5 rounded-[18px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-surface-hover)] transition-all text-left group"
               >
                 <div className="text-[var(--color-primary-text)] mb-1.5">{item.icon}</div>
                 <span className="text-xs font-semibold text-[var(--color-text)] leading-snug">{item.text}</span>
@@ -191,9 +192,9 @@ export default function AIPage() {
         )}
 
         <div className="relative">
-          <div className="relative bg-[var(--color-surface)] rounded-2xl p-1.5 border border-[var(--color-border)] shadow-[var(--shadow-md)] flex items-center pr-2">
+          <div className="relative bg-[var(--color-surface)] rounded-[18px] p-1.5 border border-[var(--color-border)] shadow-[var(--shadow-md)] flex items-center pr-2">
             <div className="pl-3 pr-2 text-[var(--color-primary-text)]">
-              <Sparkle weight="fill" size={18} />
+              <IconSparkle size={18} />
             </div>
             <input
               type="text"

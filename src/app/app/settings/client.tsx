@@ -1,28 +1,12 @@
 "use client";
 
 import { motion } from "motion/react";
-import {
-  User,
-  Bell,
-  Palette,
-  Globe,
-  ShieldCheck,
-  SignOut,
-  Student,
-  Clock,
-  House,
-  ArrowClockwise,
-  Sneaker,
-  Info,
-  Lightning,
-  Translate,
-  Plugs,
-  PlugsConnected,
-} from "@phosphor-icons/react";
+import { Palette, Student, ArrowClockwise, Sneaker, Plugs, PlugsConnected } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { logout, updateUserProfile, updateUserSettings } from "@/lib/actions";
 import { toast } from "sonner";
+import { IconBell, IconClock, IconGlobe, IconHouse, IconInfo, IconLightning, IconShieldCheck, IconSignOut, IconTranslate, IconUser } from "@/components/ui/icons";
 
 interface SettingsProfile {
   id: string;
@@ -111,7 +95,7 @@ export default function SettingsClient({
   };
 
   return (
-    <div className="flex-1 max-w-3xl w-full mx-auto p-4 md:p-6 min-h-screen">
+    <div className="max-w-none w-full ">
       <header className="mb-8">
         <motion.h1
           initial={{ opacity: 0, y: -10 }}
@@ -126,7 +110,7 @@ export default function SettingsClient({
           transition={{ delay: 0.1 }}
           className="text-[var(--color-text-muted)] mt-1"
         >
-          Kelola profil, integrasi, dan preferensi akunmu.
+          Profil, integrasi, tampilan, dan akun.
         </motion.p>
       </header>
 
@@ -136,11 +120,11 @@ export default function SettingsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
+          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
         >
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
-              <User size={20} weight="duotone" />
+              <IconUser size={20} />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Profil & Akademik</h2>
           </div>
@@ -156,7 +140,7 @@ export default function SettingsClient({
               </div>
               <button
                 onClick={() => setIsEditingProfile(!isEditingProfile)}
-                className="ml-auto px-4 py-2 bg-[var(--color-bg)] rounded-full text-sm font-medium hover:bg-[var(--color-surface-hover)] transition-colors border border-[var(--color-border)]"
+                className="ml-auto px-4 min-h-11 py-2 bg-transparent rounded-full text-sm font-medium hover:bg-[var(--color-surface-hover)] transition-colors border border-[1.5px] border-[var(--color-text)]"
               >
                 {isEditingProfile ? "Batal" : "Edit"}
               </button>
@@ -170,7 +154,7 @@ export default function SettingsClient({
                     type="text"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full text-sm bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 outline-none focus:border-[var(--color-primary)]"
+                    className="w-full text-sm bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 outline-none focus:border-[var(--color-primary)]"
                     placeholder="Namamu"
                   />
                 </div>
@@ -180,7 +164,7 @@ export default function SettingsClient({
                     type="text"
                     value={university}
                     onChange={(e) => setUniversity(e.target.value)}
-                    className="w-full text-sm bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 outline-none focus:border-[var(--color-primary)]"
+                    className="w-full text-sm bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 outline-none focus:border-[var(--color-primary)]"
                     placeholder="Misal: Universitas Indonesia"
                   />
                 </div>
@@ -190,14 +174,14 @@ export default function SettingsClient({
                     type="text"
                     value={major}
                     onChange={(e) => setMajor(e.target.value)}
-                    className="w-full text-sm bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 outline-none focus:border-[var(--color-primary)]"
+                    className="w-full text-sm bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 outline-none focus:border-[var(--color-primary)]"
                     placeholder="Misal: Ilmu Komputer"
                   />
                 </div>
                 <div className="flex justify-end pt-2">
                   <button
                     onClick={handleSaveProfile}
-                    className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
+                    className="px-4 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
                   >
                     Simpan Profil
                   </button>
@@ -212,7 +196,7 @@ export default function SettingsClient({
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Globe size={16} className="text-[var(--color-text-muted)]" />
+                  <IconGlobe size={16} className="text-[var(--color-text-muted)]" />
                   <span className="text-sm text-[var(--color-text)]">
                     Jurusan: <span className="font-medium">{major || "Belum diatur"}</span>
                   </span>
@@ -227,7 +211,7 @@ export default function SettingsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
+          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
         >
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
@@ -239,7 +223,7 @@ export default function SettingsClient({
           <div className="space-y-3">
             {[
               { name: "Google Classroom", key: "googleClassroom" as const, icon: <Student size={18} />, desc: "Sinkronkan tugas dari Google Classroom" },
-              { name: "Google Drive", key: "googleDrive" as const, icon: <House size={18} />, desc: "Simpan file langsung ke Google Drive kamu" },
+              { name: "Google Drive", key: "googleDrive" as const, icon: <IconHouse size={18} />, desc: "Simpan file langsung ke Google Drive kamu" },
               { name: "Strava", key: "strava" as const, icon: <Sneaker size={18} />, desc: "Sinkronkan aktivitas olahraga dan kesehatan" },
             ].map((integration) => (
               <div
@@ -283,7 +267,7 @@ export default function SettingsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
+          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
         >
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-ai-light)] flex items-center justify-center text-[var(--color-ai)]">
@@ -324,11 +308,11 @@ export default function SettingsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
+          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
         >
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
-              <Translate size={20} weight="duotone" />
+              <IconTranslate size={20} />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Bahasa & Waktu</h2>
           </div>
@@ -342,7 +326,7 @@ export default function SettingsClient({
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] outline-none"
+                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
               >
                 <option value="id">🇮🇩 Indonesia</option>
                 <option value="en">🇺🇸 English</option>
@@ -357,7 +341,7 @@ export default function SettingsClient({
               <select
                 value={timeFormat}
                 onChange={(e) => setTimeFormat(e.target.value)}
-                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] outline-none"
+                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
               >
                 <option value="24h">24 Jam (14:30)</option>
                 <option value="12h">12 Jam (2:30 PM)</option>
@@ -372,7 +356,7 @@ export default function SettingsClient({
               <select
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] outline-none"
+                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
               >
                 <option value="Asia/Jakarta">WIB (Jakarta)</option>
                 <option value="Asia/Makassar">WITA (Makassar)</option>
@@ -383,7 +367,7 @@ export default function SettingsClient({
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => handleSaveSettings("Bahasa & Waktu")}
-                className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
+                className="px-4 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
               >
                 Simpan
               </button>
@@ -396,11 +380,11 @@ export default function SettingsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
+          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
         >
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-link)]/10 flex items-center justify-center text-[var(--color-link)]">
-              <Bell size={20} weight="duotone" />
+              <IconBell size={20} />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Notifikasi</h2>
           </div>
@@ -433,7 +417,7 @@ export default function SettingsClient({
               <select
                 value={emailDigest}
                 onChange={(e) => setEmailDigest(e.target.value)}
-                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] outline-none"
+                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
               >
                 <option value="off">Mati</option>
                 <option value="daily">Harian</option>
@@ -444,7 +428,7 @@ export default function SettingsClient({
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => handleSaveSettings("Notifikasi")}
-                className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
+                className="px-4 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
               >
                 Simpan
               </button>
@@ -457,11 +441,11 @@ export default function SettingsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35 }}
-          className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
+          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
         >
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-error)]/10 flex items-center justify-center text-[var(--color-error)]">
-              <ShieldCheck size={20} weight="duotone" />
+              <IconShieldCheck size={20} />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Privasi</h2>
           </div>
@@ -475,7 +459,7 @@ export default function SettingsClient({
               <select
                 value={privacyProfile}
                 onChange={(e) => setPrivacyProfile(e.target.value)}
-                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm text-[var(--color-text)] outline-none"
+                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
               >
                 <option value="private">Privat</option>
                 <option value="public">Publik</option>
@@ -485,7 +469,7 @@ export default function SettingsClient({
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => handleSaveSettings("Privasi")}
-                className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
+                className="px-4 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
               >
                 Simpan
               </button>
@@ -498,11 +482,11 @@ export default function SettingsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
+          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
         >
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-bg)] flex items-center justify-center text-[var(--color-text)]">
-              <User size={20} weight="duotone" />
+              <IconUser size={20} />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Akun</h2>
           </div>
@@ -523,7 +507,7 @@ export default function SettingsClient({
                   type="submit"
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-error)]/5 text-[var(--color-error)] hover:bg-[var(--color-error)]/20 font-medium text-sm transition-colors"
                 >
-                  <SignOut weight="bold" />
+                  <IconSignOut size="1em" />
                   Keluar dari Semua Perangkat
                 </button>
               </form>
@@ -536,11 +520,11 @@ export default function SettingsClient({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45 }}
-          className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
+          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
         >
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
-              <Info size={20} weight="duotone" />
+              <IconInfo size={20} />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Tentang Satset</h2>
           </div>

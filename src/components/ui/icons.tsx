@@ -1,7 +1,7 @@
 /* Ikon dari file desain FigCraft (halaman "02 Logo & Aset"). Dibangkitkan otomatis, jangan disunting tangan. */
 import type { SVGProps } from "react";
 
-export type IconProps = { size?: number } & Omit<SVGProps<SVGSVGElement>, "width" | "height">;
+export type IconProps = { size?: number | string } & Omit<SVGProps<SVGSVGElement>, "width" | "height">;
 
 function Svg({ size = 24, children, ...props }: IconProps) {
   return (

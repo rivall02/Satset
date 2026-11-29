@@ -1,29 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import {
-  GraduationCap,
-  Plus,
-  Trash,
-  BookOpen,
-  Notebook,
-  MagnifyingGlass,
-  Eye,
-  EyeSlash,
-  FloppyDisk,
-  Sparkle,
-  Clock,
-  CheckCircle,
-  WarningCircle,
-  ArrowLeft,
-  ArrowsClockwise,
-  GoogleLogo,
-  X,
-  FileText,
-  FolderOpen,
-  Link as LinkIcon,
-  CloudArrowUp,
-} from "@phosphor-icons/react";
+import { FloppyDisk, FolderOpen, Link as LinkIcon, CloudArrowUp } from "@phosphor-icons/react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   createCourse,
@@ -35,6 +13,7 @@ import {
   summarizeContent,
 } from "@/lib/actions";
 import { toast } from "sonner";
+import { IconArrowLeft, IconArrowsClockwise, IconBookOpen, IconCheckCircle, IconClock, IconEye, IconEyeSlash, IconFileText, IconGoogleLogo, IconGraduationCap, IconMagnifyingGlass, IconNotebook, IconPlus, IconSparkle, IconTrash, IconWarningCircle, IconX } from "@/components/ui/icons";
 
 type CourseDocument = {
   id: string;
@@ -411,7 +390,7 @@ export default function CoursesClient({
   }
 
   return (
-    <div className="flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 pt-6 min-h-screen">
+    <div className="max-w-none w-full ">
       <header className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <motion.h1
@@ -427,7 +406,7 @@ export default function CoursesClient({
             transition={{ delay: 0.1 }}
             className="text-[var(--color-text-muted)] mt-1 text-sm"
           >
-            Kelola mata kuliah, topik belajar, dan catatan dalam satu tempat.
+            Modul mata kuliah, materi dari Classroom, dan catatanmu.
           </motion.p>
         </div>
 
@@ -438,9 +417,9 @@ export default function CoursesClient({
             className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary-text)] transition-colors disabled:opacity-50"
           >
             {isSyncing ? (
-              <ArrowsClockwise size={14} className="animate-spin" />
+              <IconArrowsClockwise size={14} className="animate-spin" />
             ) : (
-              <GoogleLogo size={14} weight="fill" />
+              <IconGoogleLogo size={14} />
             )}
             {isLoadingCourses ? "Memuat..." : "Sync Classroom"}
           </button>
@@ -455,7 +434,7 @@ export default function CoursesClient({
               }`}
             >
               <span className="flex items-center gap-1.5">
-                <BookOpen size={14} />
+                <IconBookOpen size={14} />
                 Modul
               </span>
             </button>
@@ -468,7 +447,7 @@ export default function CoursesClient({
               }`}
             >
               <span className="flex items-center gap-1.5">
-                <Notebook size={14} />
+                <IconNotebook size={14} />
                 Catatan
               </span>
             </button>
@@ -483,11 +462,11 @@ export default function CoursesClient({
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="mb-6 bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-3xl shadow-sm"
+            className="mb-6 bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-[22px]"
           >
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-[var(--color-text)] flex items-center gap-2">
-                <GoogleLogo size={16} weight="fill" className="text-[var(--color-link)]" />
+                <IconGoogleLogo size={16} className="text-[var(--color-link)]" />
                 Pilih Kelas Google Classroom
               </h3>
               <div className="flex items-center gap-2">
@@ -500,9 +479,9 @@ export default function CoursesClient({
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors disabled:opacity-50"
                 >
                   {isSyncing ? (
-                    <ArrowsClockwise size={12} className="animate-spin" />
+                    <IconArrowsClockwise size={12} className="animate-spin" />
                   ) : (
-                    <ArrowsClockwise size={12} />
+                    <IconArrowsClockwise size={12} />
                   )}
                   Sinkronkan
                 </button>
@@ -513,7 +492,7 @@ export default function CoursesClient({
                   }}
                   className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                 >
-                  <X size={16} />
+                  <IconX size={16} />
                 </button>
               </div>
             </div>
@@ -552,7 +531,7 @@ export default function CoursesClient({
             transition={{ duration: 0.2 }}
           >
             {/* Create New Course Form */}
-            <div className="mb-8 bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-3xl w-full max-w-xl shadow-sm space-y-3">
+            <div className="mb-8 bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-[22px] w-full max-w-xl space-y-3">
               <h3 className="text-sm font-bold text-[var(--color-text)]">Tambah Modul / Topik Baru</h3>
               <div className="flex flex-col gap-3">
                 <input
@@ -561,7 +540,7 @@ export default function CoursesClient({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   suppressHydrationWarning
-                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
+                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-4 py-2.5 text-xs sm:text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
                 />
                 <input
                   type="text"
@@ -569,14 +548,14 @@ export default function CoursesClient({
                   value={desc}
                   onChange={(e) => setDesc(e.target.value)}
                   suppressHydrationWarning
-                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
+                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-4 py-2.5 text-xs sm:text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
                 />
                 <button
                   onClick={handleCreate}
                   disabled={isCreating}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs self-end disabled:opacity-50 shadow-sm"
+                  className="flex items-center justify-center gap-2 px-5 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs self-end disabled:opacity-50 shadow-sm"
                 >
-                  <Plus weight="bold" />
+                  <IconPlus size="1em" />
                   <span>{isCreating ? "Menyimpan..." : "Tambah Modul"}</span>
                 </button>
               </div>
@@ -590,16 +569,16 @@ export default function CoursesClient({
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(i, 8) * 0.04 }}
-                  className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-5 hover:shadow-md transition-shadow group flex flex-col justify-between cursor-pointer"
+                  className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-5 transition-shadow group flex flex-col justify-between cursor-pointer"
                   onClick={() => setSelectedCourse(course)}
                 >
                   <div>
                     <div className="flex justify-between items-start mb-4">
-                      <div className="w-12 h-12 rounded-2xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-[18px] bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
                         {course.courseId ? (
-                          <GoogleLogo size={24} weight="fill" />
+                          <IconGoogleLogo size={24} />
                         ) : (
-                          <BookOpen size={24} weight="fill" />
+                          <IconBookOpen size={24} />
                         )}
                       </div>
                       <button
@@ -607,7 +586,7 @@ export default function CoursesClient({
                         className="text-[var(--color-text-muted)] hover:text-[var(--color-error)] p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
                         aria-label="Hapus modul"
                       >
-                        <Trash size={18} />
+                        <IconTrash size={18} />
                       </button>
                     </div>
                     <h3 className="font-bold text-base text-[var(--color-text)] mb-1">{course.title}</h3>
@@ -631,8 +610,8 @@ export default function CoursesClient({
               ))}
 
               {courses.length === 0 && (
-                <div className="col-span-full py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-8 text-center">
-                  <GraduationCap size={48} className="mb-3 opacity-30 text-[var(--color-primary-text)]" />
+                <div className="col-span-full py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-8 text-center">
+                  <IconGraduationCap size={48} className="mb-3 opacity-30 text-[var(--color-primary-text)]" />
                   <p className="text-sm font-semibold text-[var(--color-text)]">Belum ada modul belajar.</p>
                   <p className="text-xs text-[var(--color-text-muted)] mt-1">
                     Tambahkan mata kuliah atau materi yang ingin kamu kuasai semester ini.
@@ -651,16 +630,16 @@ export default function CoursesClient({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-6 shadow-md"
+            className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6"
           >
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
                   {selectedCourse.courseId ? (
-                    <GoogleLogo size={20} weight="fill" />
+                    <IconGoogleLogo size={20} />
                   ) : (
-                    <BookOpen size={20} weight="fill" />
+                    <IconBookOpen size={20} />
                   )}
                 </div>
                 <div>
@@ -675,7 +654,7 @@ export default function CoursesClient({
                 onClick={() => setSelectedCourse(null)}
                 className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
               >
-                <ArrowLeft size={14} />
+                <IconArrowLeft size={14} />
                 Kembali
               </button>
             </div>
@@ -689,16 +668,16 @@ export default function CoursesClient({
                     className="flex items-center gap-3 p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] transition-colors group"
                   >
                     <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center shrink-0">
-                      <FileText size={18} weight="fill" />
+                      <IconFileText size={18} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-[var(--color-text)] truncate">{doc.title}</p>
                       <div className="flex items-center gap-2 text-[10px] text-[var(--color-text-muted)]">
-                        <Clock size={10} />
+                        <IconClock size={10} />
                         <span>{doc.createdAtFormatted}</span>
                         {doc.classroomId && (
                           <span className="flex items-center gap-0.5 text-[var(--color-link)]">
-                            <GoogleLogo size={10} weight="fill" />
+                            <IconGoogleLogo size={10} />
                             Google Classroom
                           </span>
                         )}
@@ -742,7 +721,7 @@ export default function CoursesClient({
 
             {/* Upload Button */}
             <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
-              <label className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)] font-semibold text-xs cursor-pointer hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-colors">
+              <label className="flex items-center justify-center gap-2 w-full px-4 min-h-11 py-2 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)] font-semibold text-xs cursor-pointer hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-colors">
                 <CloudArrowUp size={16} />
                 <span>Tambah Materi Manual</span>
                 <input
@@ -782,7 +761,7 @@ export default function CoursesClient({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="flex h-[calc(100vh-220px)] min-h-[400px] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm"
+            className="flex h-[calc(100vh-220px)] min-h-[400px] overflow-hidden rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm"
           >
             {/* Notes Sidebar */}
             <div
@@ -802,14 +781,14 @@ export default function CoursesClient({
                   className="flex items-center justify-center rounded-xl bg-[var(--color-primary)] p-2 text-[var(--color-on-primary)] shadow-sm hover:bg-[var(--color-primary-hover)] transition-colors"
                   aria-label="Catatan baru"
                 >
-                  <Plus size={18} weight="bold" />
+                  <IconPlus size={18} />
                 </motion.button>
               </div>
 
               {/* Search & Filters */}
               <div className="p-3 space-y-2">
                 <div className="flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2">
-                  <MagnifyingGlass size={16} className="text-[var(--color-text-muted)]" />
+                  <IconMagnifyingGlass size={16} className="text-[var(--color-text-muted)]" />
                   <input
                     type="text"
                     value={noteSearch}
@@ -823,7 +802,7 @@ export default function CoursesClient({
                 <select
                   value={noteCourseFilter}
                   onChange={(e) => setNoteCourseFilter(e.target.value)}
-                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-xs text-[var(--color-text)] outline-none"
+                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-xs text-[var(--color-text)] outline-none"
                 >
                   <option value="all">Semua Modul</option>
                   {courses.map((c) => (
@@ -891,7 +870,7 @@ export default function CoursesClient({
                             }`}
                             title={note.visibility === "public" ? "Publik" : "Privat"}
                           >
-                            {note.visibility === "public" ? <Eye size={12} /> : <EyeSlash size={12} />}
+                            {note.visibility === "public" ? <IconEye size={12} /> : <IconEyeSlash size={12} />}
                           </button>
                           <button
                             onClick={(e) => {
@@ -900,7 +879,7 @@ export default function CoursesClient({
                             }}
                             className="hidden h-5 w-5 items-center justify-center rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-error)] group-hover:flex transition-colors"
                           >
-                            <Trash size={13} />
+                            <IconTrash size={13} />
                           </button>
                         </div>
                       </div>
@@ -919,7 +898,7 @@ export default function CoursesClient({
 
                 {filteredNotes.length === 0 && (
                   <div className="flex flex-col items-center justify-center py-12 text-center">
-                    <Notebook size={40} className="text-[var(--color-text-muted)] mb-2 opacity-50" />
+                    <IconNotebook size={40} className="text-[var(--color-text-muted)] mb-2 opacity-50" />
                     <p className="text-sm font-medium text-[var(--color-text-muted)]">
                       {notes.length === 0 ? "Belum ada catatan" : "Tidak ada catatan ditemukan"}
                     </p>
@@ -939,7 +918,7 @@ export default function CoursesClient({
                         onClick={() => setSelectedNote(null)}
                         className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] md:hidden"
                       >
-                        <ArrowLeft size={18} />
+                        <IconArrowLeft size={18} />
                       </button>
                       <input
                         type="text"
@@ -958,17 +937,17 @@ export default function CoursesClient({
                       <div className="hidden sm:flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
                         {saveStatus === "saving" && (
                           <span className="inline-flex items-center gap-1 text-[var(--color-link)]">
-                            <Clock size={13} className="animate-spin" /> Menyimpan...
+                            <IconClock size={13} className="animate-spin" /> Menyimpan...
                           </span>
                         )}
                         {saveStatus === "saved" && (
                           <span className="inline-flex items-center gap-1 text-[var(--color-primary-text)]">
-                            <CheckCircle size={13} weight="fill" /> Tersimpan
+                            <IconCheckCircle size={13} /> Tersimpan
                           </span>
                         )}
                         {saveStatus === "error" && (
                           <span className="inline-flex items-center gap-1 text-[var(--color-error)]">
-                            <WarningCircle size={13} weight="fill" /> Gagal
+                            <IconWarningCircle size={13} /> Gagal
                           </span>
                         )}
                         {saveStatus === "idle" && <span className="text-[11px] opacity-70">Autosave</span>}
@@ -980,7 +959,7 @@ export default function CoursesClient({
                         disabled={isSummarizing || !editorContent.trim()}
                         className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-ai)]/10 text-[var(--color-ai)] hover:bg-[var(--color-ai)]/20 text-xs font-semibold disabled:opacity-50"
                       >
-                        <Sparkle weight="fill" size={14} className={isSummarizing ? "animate-spin" : ""} />
+                        <IconSparkle size={14} className={isSummarizing ? "animate-spin" : ""} />
                         <span className="hidden sm:inline">{isSummarizing ? "Meringkas..." : "AI"}</span>
                       </motion.button>
 
@@ -1010,7 +989,7 @@ export default function CoursesClient({
                 </>
               ) : (
                 <div className="flex flex-1 flex-col items-center justify-center text-center p-8">
-                  <Notebook size={56} weight="thin" className="text-[var(--color-text-muted)] mb-3 opacity-40" />
+                  <IconNotebook size={56} className="text-[var(--color-text-muted)] mb-3 opacity-40" />
                   <p className="text-base font-semibold text-[var(--color-text)]">
                     Pilih catatan untuk mengedit
                   </p>
