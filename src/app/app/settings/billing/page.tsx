@@ -33,7 +33,7 @@ export default function BillingPage() {
 
   return (
     <PageShell title="Paket" desc="Pilih paket yang pas untuk semestermu.">
-      <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+      <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
         {plans.map((plan) => {
           const active = (plan.id === "PRO") === isPro;
           return (

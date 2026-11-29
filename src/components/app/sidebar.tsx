@@ -8,7 +8,7 @@ import { SatsetMark } from "@/components/brand/logo";
 import { cn } from "@/components/ui/cn";
 import { IconMagnifyingGlass, IconSidebarSimple } from "@/components/ui/icons";
 import { BottomNav } from "./bottom-nav";
-import { menuItems } from "./nav-items";
+import { isMenuItemActive, menuItems } from "./nav-items";
 import { TopBar } from "./top-bar";
 
 const tabletViewport = "(768px <= width < 1024px)";
@@ -78,7 +78,7 @@ export function Sidebar() {
 
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden pt-2" aria-label="Menu">
           {menuItems.map(({ label, href, icon: Icon }) => {
-            const active = pathname === href;
+            const active = isMenuItemActive(pathname, href);
             return (
               <Link
                 key={href}

@@ -24,6 +24,10 @@ export const menuItems = [
   { label: "Pengaturan", href: "/app/settings", icon: IconGear },
 ];
 
+export function isMenuItemActive(pathname: string, href: string) {
+  return pathname === href || (href !== "/app" && pathname.startsWith(href + "/"));
+}
+
 /** Empat tab bilah bawah. Profil membuka halaman Pengaturan, tempat profil dikelola. */
 export const bottomTabs = [
   { label: "Beranda", href: "/app", icon: IconHouse },

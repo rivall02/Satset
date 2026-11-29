@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/components/ui/cn";
 import { BottomSheet } from "@/components/ui/dialog";
-import { menuItems } from "./nav-items";
+import { isMenuItemActive, menuItems } from "./nav-items";
 
 export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
@@ -12,7 +12,7 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
     <BottomSheet open={open} onClose={onClose} title="Semua Menu">
       <ul className="grid grid-cols-3 gap-3">
         {menuItems.map(({ label, href, icon: Icon }) => {
-          const active = pathname === href;
+          const active = isMenuItemActive(pathname, href);
           return (
             <li key={href}>
               <Link
