@@ -548,12 +548,13 @@ export default function ScheduleClient({
   return (
     <div className="max-w-none w-full ">
       {/* Header */}
-      <header className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="type-headline text-text">Jadwal & Kalender</h1>
-          <p className="t-body mt-2 text-text-secondary">Kuliah, kegiatan, dan sesi belajar dalam satu kalender.</p>
-        </div>
-        <div className="relative flex flex-wrap gap-2">
+      <header className="mb-6 md:pr-28">
+        <h1 className="type-headline text-text">Jadwal & Kalender</h1>
+        <p className="t-body mt-2 text-text-secondary">Kuliah, kegiatan, dan sesi belajar dalam satu kalender.</p>
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,38.75%)] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-4">
+        <div className="flex flex-wrap gap-2 self-start lg:col-start-1 lg:row-start-1 lg:gap-y-4">
           <Button variant="secondary" aria-expanded={showUploadTypeMenu} onClick={() => setShowUploadTypeMenu(!showUploadTypeMenu)}>
             {isExtracting && <IconSpinner size={20} className="animate-spin" />}
             {isExtracting ? `Membaca (${uploadAttempt}/3)` : "Import PDF / Foto"}
@@ -561,13 +562,13 @@ export default function ScheduleClient({
           <Button variant="secondary" onClick={handleAutoSchedule} disabled={isAutoScheduling}>
             {isAutoScheduling ? "Menganalisis..." : "Auto Schedule"}
           </Button>
-          <Button className="w-full lg:w-auto" onClick={openAddModal}>Tambah Jadwal</Button>
+          <div className="w-full">
+            <Button className="w-full lg:w-auto" onClick={openAddModal}>Tambah Jadwal</Button>
+          </div>
         </div>
-      </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
         {/* Kalender bulanan */}
-        <div className="flex flex-col gap-2 self-start rounded-lg border border-line bg-surface p-4">
+        <div className="flex flex-col gap-2 self-start rounded-[22px] border border-line bg-surface p-4 lg:col-start-1 lg:row-start-2">
           <div className="flex items-center justify-between">
             <button type="button" aria-label="Bulan sebelumnya" onClick={handlePrevMonth} className="grid size-11 place-items-center rounded-full hover:bg-surface-hover">
               <IconCaretLeft size={20} />
@@ -620,8 +621,7 @@ export default function ScheduleClient({
             Ada kegiatan
           </p>
         </div>
-
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <h2 className="t-headline">Tenggat Tugas Terdekat</h2>
           <div className="flex flex-col gap-2">
             {initialDeadlines.length > 0 ? (
