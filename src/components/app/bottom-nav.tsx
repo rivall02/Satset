@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/components/ui/cn";
+import { bottomTabs } from "./nav-items";
+
+/** Pill mengambang 64 px, 16 px dari bawah. Hanya di mobile. */
+export function BottomNav() {
+  const pathname = usePathname();
+  return (
+    <nav
+      aria-label="Navigasi utama"
+      className="pointer-events-none fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 md:hidden"
+    >
+      <ul className="pointer-events-auto mx-auto flex h-16 max-w-md items-center gap-1 rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] p-1.5 shadow-[var(--shadow-lg)]">
+        {bottomTabs.map(({ label, href, icon: Icon }) => {
+          const active = pathname === href;
+          return (
+            <li key={href} className="h-full flex-1">
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors",
+                  active
+                    ? "bg-[var(--color-green)] text-[var(--color-navy)]"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+                )}
+              >
+                <Icon size={20} weight={active ? "fill" : "bold"} />
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

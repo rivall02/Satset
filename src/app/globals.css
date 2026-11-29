@@ -146,3 +146,19 @@ body {
   background-color: var(--color-green);
   color: var(--color-navy);
 }
+
+/* Masuknya dialog dan lembar bawah: hanya transform dan opacity */
+dialog[open].satset-pop {
+  animation: satset-pop var(--duration-standard) var(--ease-smooth);
+}
+dialog[open].satset-sheet {
+  animation: satset-sheet var(--duration-feature) var(--ease-smooth);
+}
+@keyframes satset-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes satset-sheet {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}

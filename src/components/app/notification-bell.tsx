@@ -40,7 +40,7 @@ export function NotificationBell({ isMobileInline = false }: { isMobileInline?: 
       <button
         onClick={handleOpen}
         aria-label="Lihat notifikasi"
-        className="relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-all text-[var(--color-text)]"
+        className="relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-all text-[var(--color-text)]"
       >
         <Bell
           size={19}
@@ -48,7 +48,7 @@ export function NotificationBell({ isMobileInline = false }: { isMobileInline?: 
           className={unreadCount > 0 ? "text-[var(--color-primary-text)]" : ""}
         />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white ring-2 ring-[var(--color-surface)]">
+          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--color-error)] text-[9px] font-bold text-[var(--color-on-error)] ring-2 ring-[var(--color-surface)]">
             {unreadCount}
           </span>
         )}
