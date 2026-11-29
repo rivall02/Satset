@@ -1,33 +1,36 @@
 import {
-  Brain,
-  CalendarDots,
-  CheckSquare,
-  Gear,
-  GraduationCap,
-  House,
-  Sneaker,
-  Trophy,
-  UserCircle,
-  UsersThree,
-} from "@phosphor-icons/react";
+  IconBookOpen,
+  IconCalendarBlank,
+  IconChatCircleText,
+  IconCheckSquare,
+  IconGear,
+  IconHeartbeat,
+  IconHouse,
+  IconTrophy,
+  IconUser,
+  IconUsersThree,
+} from "@/components/ui/icons";
 
 /** Sembilan menu: dipakai sidebar desktop dan lembar menu mobile */
 export const menuItems = [
-  { label: "Beranda", href: "/app", icon: House },
-  { label: "Tugas", href: "/app/tasks", icon: CheckSquare },
-  { label: "Jadwal", href: "/app/schedule", icon: CalendarDots },
-  { label: "Belajar", href: "/app/courses", icon: GraduationCap },
-  { label: "Komunitas", href: "/app/community", icon: UsersThree },
-  { label: "Kesehatan", href: "/app/fitness", icon: Sneaker },
-  { label: "AI", href: "/app/ai", icon: Brain },
-  { label: "Gamifikasi", href: "/app/gamification", icon: Trophy },
-  { label: "Pengaturan", href: "/app/settings", icon: Gear },
+  { label: "Beranda", href: "/app", icon: IconHouse },
+  { label: "Tugas", href: "/app/tasks", icon: IconCheckSquare },
+  { label: "Jadwal", href: "/app/schedule", icon: IconCalendarBlank },
+  { label: "Belajar", href: "/app/courses", icon: IconBookOpen },
+  { label: "Komunitas", href: "/app/community", icon: IconUsersThree },
+  { label: "Kesehatan", href: "/app/fitness", icon: IconHeartbeat },
+  { label: "Tanya Satset", href: "/app/ai", icon: IconChatCircleText },
+  { label: "Gamifikasi", href: "/app/gamification", icon: IconTrophy },
+  { label: "Pengaturan", href: "/app/settings", icon: IconGear },
 ];
 
 /** Empat tab bilah bawah. Profil membuka halaman Pengaturan, tempat profil dikelola. */
 export const bottomTabs = [
-  { label: "Beranda", href: "/app", icon: House },
-  { label: "Tugas", href: "/app/tasks", icon: CheckSquare },
-  { label: "Jadwal", href: "/app/schedule", icon: CalendarDots },
-  { label: "Profil", href: "/app/settings", icon: UserCircle },
+  { label: "Beranda", href: "/app", icon: IconHouse },
+  { label: "Tugas", href: "/app/tasks", icon: IconCheckSquare },
+  { label: "Jadwal", href: "/app/schedule", icon: IconCalendarBlank },
+  { label: "Profil", href: "/app/settings", icon: IconUser },
 ];
+
+/** Halaman tanpa tab sendiri membuat tab Beranda tetap aktif (catatan di sampul desain) */
+export const tabFallbackPaths = ["/app/courses", "/app/notes", "/app/files"];

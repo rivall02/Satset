@@ -7,16 +7,25 @@ export function GridBackground({ className, children }: { className?: string; ch
 }
 
 const shapes = {
-  star: <path d="M12 0c1.2 7 4.8 10.800 12 12-7.200 1.200-10.800 5-12 12-1.200-7-4.800-10.800-12-12 7.200-1.200 10.800-5 12-12Z" fill="currentColor" />,
-  planet: (
-    <>
-      <circle cx="12" cy="12" r="6.5" fill="currentColor" />
-      <ellipse cx="12" cy="12" rx="11.5" ry="3.600" fill="none" stroke="currentColor" strokeWidth="1.600" transform="rotate(-22 12 12)" />
-    </>
-  ),
-  cap: (
-    <path d="M12 4 0 9.500 12 15l12-5.500L12 4Zm-7 9v4.500c1.800 1.700 4.200 2.500 7 2.500s5.200-.800 7-2.500V13l-7 3.200L5 13Z" fill="currentColor" />
-  ),
+  /* Bintang empat sudut, rasio dalam 0,3 seperti di file desain */
+  star: {
+    box: 32,
+    body: <path d="M16 0 19.39 12.61 32 16 19.39 19.39 16 32 12.61 19.39 0 16 12.61 12.61Z" fill="currentColor" />,
+  },
+  /* Planet biru bergaris navy dengan cincin hijau */
+  planet: {
+    box: 72,
+    body: (
+      <>
+        <circle cx="36" cy="36" r="21" fill="var(--color-blue)" stroke="var(--color-navy)" strokeWidth="2" />
+        <ellipse cx="34" cy="8" rx="32" ry="6" transform="translate(6.14 17.88) rotate(18.1)" fill="none" stroke="var(--color-green)" strokeWidth="4" />
+      </>
+    ),
+  },
+  cap: {
+    box: 24,
+    body: <path d="M12 4 0 9.5 12 15l12-5.5L12 4Zm-7 9v4.5c1.8 1.7 4.2 2.5 7 2.5s5.2-.8 7-2.5V13l-7 3.2L5 13Z" fill="currentColor" />,
+  },
 };
 
 const colors = {
@@ -37,15 +46,16 @@ export function Sticker({
   size?: number;
   className?: string;
 }) {
+  const { box, body } = shapes[shape];
   return (
     <svg
       aria-hidden="true"
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      className={cn("pointer-events-none", colors[color], className)}
+      viewBox={`0 0 ${box} ${box}`}
+      className={cn("pointer-events-none overflow-visible", colors[color], className)}
     >
-      {shapes[shape]}
+      {body}
     </svg>
   );
 }

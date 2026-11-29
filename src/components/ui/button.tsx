@@ -7,24 +7,24 @@ export type ButtonSize = "md" | "sm";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]",
-  dark: "bg-[var(--color-navy)] text-[var(--color-cloud)] hover:bg-[var(--color-navy-surface)]",
+    "bg-[var(--color-primary)] text-[var(--color-on-primary)]",
+  dark: "bg-[var(--color-navy)] text-[var(--color-cloud)]",
   secondary:
-    "border border-[var(--color-control-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]",
-  ghost: "text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]",
-  danger: "bg-[var(--color-error)] text-[var(--color-on-error)] hover:opacity-90",
+    "border-[1.5px] border-[var(--color-text)] text-[var(--color-text)]",
+  ghost: "text-[var(--color-text)]",
+  danger: "bg-[var(--color-error)] text-[var(--color-on-error)]",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  md: "min-h-12 px-[22px] py-3 text-sm",
+  md: "min-h-12 px-[22px] py-3 text-[15px] leading-tight",
   sm: "min-h-9 px-4 py-1.5 text-xs",
 };
 
 export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md", extra?: string) {
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-full font-semibold",
-    "transition-[transform,background-color,opacity] duration-[var(--duration-micro)] active:scale-[0.98]",
-    "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+    "transition-[transform,opacity] duration-[var(--duration-micro)] hover:opacity-[0.88] active:scale-[0.98] active:opacity-80",
+    "disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40",
     variants[variant],
     sizes[size],
     extra

@@ -25,7 +25,7 @@ export function ProgressBar({
         aria-valuenow={v}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-3.5 flex-1 overflow-hidden rounded-full bg-[var(--color-navy)] dark:bg-[var(--color-navy-deep)]"
+        className="h-3.5 flex-1 overflow-hidden rounded-full border border-[var(--color-line)] bg-[var(--color-navy)]"
       >
         <div
           className={cn(
@@ -35,7 +35,7 @@ export function ProgressBar({
           style={{ transform: `translateX(${v - 100}%)` }}
         />
       </div>
-      {showValue && <span className="text-xs font-bold tabular-nums">{v}%</span>}
+      {showValue && <span className="text-base font-bold tabular-nums">{v}%</span>}
     </div>
   );
 }

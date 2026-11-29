@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "./cn";
+import { IconArrowRight } from "./icons";
 
 export type FolderTone = "green" | "blue" | "mint" | "navy";
 
@@ -35,7 +36,7 @@ export function FolderCard({
       <span
         className={cn(
           "absolute left-0 top-0 flex items-start bg-[var(--folder)] text-xs font-semibold",
-          lg ? "h-10 min-w-[40%] max-w-[75%] rounded-t-[18px] px-5 pt-2" : "h-[33px] w-[58px] rounded-t-[15px]"
+          lg ? "h-10 min-w-[150px] max-w-[75%] rounded-t-[18px] px-[18px] pt-1.5" : "h-[42px] w-[58px] rounded-t-[15px]"
         )}
       >
         {lg ? <span className="truncate">{tab}</span> : null}
@@ -43,7 +44,7 @@ export function FolderCard({
       <span
         className={cn(
           "relative block h-full bg-[var(--folder)]",
-          lg ? "rounded-[22px] rounded-tl-none p-5" : "rounded-[15px] rounded-tl-none p-3"
+          lg ? "rounded-[22px] rounded-tl-none p-5" : "rounded-[15px] rounded-tl-none px-3 py-3.5"
         )}
       >
         {children}
@@ -75,13 +76,12 @@ export function ArrowBadge({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-[46px] shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[var(--color-navy)] bg-[var(--color-white)] text-[var(--color-navy)]",
+        "relative flex size-[46px] shrink-0 items-center justify-center rounded-full bg-[var(--color-white)] text-[var(--color-navy)]",
         className
       )}
     >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M7 17 17 7M9 7h8v8" />
-      </svg>
+      <span className="satset-spin-slow absolute inset-0 rounded-full border-2 border-dashed border-[var(--color-navy)]" />
+      <IconArrowRight />
     </span>
   );
 }

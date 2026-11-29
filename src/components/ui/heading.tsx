@@ -31,8 +31,18 @@ export function KeyWord({ children }: { children: ReactNode }) {
 /** Satu kata di dalam judul Display, dibungkus pill bergaris putus-putus */
 export function HighlightPill({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-block rounded-full border-2 border-dashed border-[var(--color-navy)] bg-[var(--color-green)] px-[0.3em] text-[var(--color-navy)]">
+    <span className="inline-block rounded-full border-2 border-dashed border-[var(--color-navy)] bg-[var(--color-green)] px-[13px] py-[2px] leading-[0.95] text-[var(--color-navy)]">
       {children}
     </span>
+  );
+}
+
+/** Judul seksi dengan tautan "buka" di kanan */
+export function SectionHeader({ title, action }: { title: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3">
+      <h2 className="type-headline text-[var(--color-text)]">{title}</h2>
+      {action}
+    </div>
   );
 }

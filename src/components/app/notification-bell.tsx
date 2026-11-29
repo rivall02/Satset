@@ -1,19 +1,30 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Bell, CheckCircle } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "motion/react";
 import { getNotifications, markNotificationsRead, generateTaskReminders } from "@/lib/actions";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { IconBell } from "@/components/ui/icons";
 
 export function NotificationBell({ isMobileInline = false }: { isMobileInline?: boolean }) {
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
+  /* Hanya untuk tampilan: yang belum dibaca saat panel dibuka */
+  const [fresh, setFresh] = useState<string[]>([]);
 
   useEffect(() => {
     generateTaskReminders().then(() => fetchNotifications());
     const interval = setInterval(fetchNotifications, 60000);
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   async function fetchNotifications() {
     try {
@@ -27,6 +38,7 @@ export function NotificationBell({ isMobileInline = false }: { isMobileInline?: 
   async function handleOpen() {
     setOpen(!open);
     if (!open) {
+      setFresh(notifications.filter((n) => !n.read).map((n) => n.id));
       await markNotificationsRead();
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     }
@@ -34,75 +46,90 @@ export function NotificationBell({ isMobileInline = false }: { isMobileInline?: 
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  // Render inline for mobile header integration, or fixed top-right for desktop
   return (
-    <div className={isMobileInline ? "relative" : "hidden md:block fixed top-4 right-8 z-40"}>
+    <div className={isMobileInline ? "relative" : "relative"}>
       <button
+        type="button"
         onClick={handleOpen}
-        aria-label="Lihat notifikasi"
-        className="relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-all text-[var(--color-text)]"
+        aria-label={unreadCount > 0 ? `Lihat notifikasi, ${unreadCount} belum dibaca` : "Lihat notifikasi"}
+        aria-expanded={open}
+        className="relative flex size-11 items-center justify-center rounded-full text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
       >
-        <Bell
-          size={19}
-          weight={unreadCount > 0 ? "fill" : "regular"}
-          className={unreadCount > 0 ? "text-[var(--color-primary-text)]" : ""}
-        />
+        <IconBell />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--color-error)] text-[9px] font-bold text-[var(--color-on-error)] ring-2 ring-[var(--color-surface)]">
-            {unreadCount}
+          <span className="absolute right-0.5 top-0.5 flex size-[18px] items-center justify-center rounded-full bg-[var(--color-green)] text-xs font-semibold leading-none text-[var(--color-navy)]">
+            {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
 
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
-            transition={{ duration: 0.15 }}
-            className="fixed top-14 right-3 md:absolute md:top-full md:right-0 mt-2 w-[calc(100vw-24px)] max-w-sm rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-lg)] overflow-hidden z-50"
-          >
-            <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3 bg-[var(--color-bg)]/60 backdrop-blur-sm">
-              <h3 className="text-xs font-bold text-[var(--color-text)] tracking-wide">Pemberitahuan</h3>
-              {unreadCount > 0 && (
-                <span className="text-[10px] bg-[var(--color-primary)]/10 text-[var(--color-primary-text)] px-2 py-0.5 rounded-full font-semibold">
-                  {unreadCount} Baru
-                </span>
-              )}
-            </div>
-            <div className="max-h-80 overflow-y-auto p-2">
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 z-40 bg-[var(--color-scrim)] md:bg-transparent"
+            />
+            <motion.section
+              aria-label="Pemberitahuan"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-x-6 top-[92px] z-50 flex max-h-[70dvh] flex-col gap-2.5 rounded-[22px] border border-[var(--color-line)] bg-[var(--color-surface)] p-4 text-left shadow-[var(--shadow-lg)] md:absolute md:inset-x-auto md:right-0 md:top-[52px] md:w-[360px]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="type-headline text-[var(--color-text)]">Pemberitahuan</h2>
+                {fresh.length > 0 && (
+                  <Button variant="ghost" onClick={() => setFresh([])}>
+                    Tandai dibaca
+                  </Button>
+                )}
+              </div>
               {notifications.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[var(--color-text-muted)] flex flex-col items-center gap-2">
-                  <CheckCircle size={24} weight="duotone" className="text-[var(--color-primary-text)]" />
-                  <span>Semua tugas aman, belum ada notifikasi baru!</span>
+                <div className="flex flex-col items-center gap-2 py-4 text-center text-[var(--color-text)]">
+                  <IconBell />
+                  <p className="text-base font-bold">Belum ada pemberitahuan.</p>
+                  <p className="text-xs font-semibold text-[var(--color-text-secondary)]">
+                    Pengingat tugas yang dekat tenggat muncul di sini.
+                  </p>
                 </div>
               ) : (
-                <div className="space-y-1.5">
-                  {notifications.map((notification) => (
-                    <div
-                      key={notification.id}
-                      className={`rounded-xl p-3 text-xs ${
-                        notification.read
-                          ? "opacity-75 bg-[var(--color-bg)]/40"
-                          : "bg-[var(--color-primary-light)]/60 text-[var(--color-text)] font-medium border border-[var(--color-primary)]/20"
-                      }`}
-                    >
-                      <p className="leading-relaxed">{notification.message}</p>
-                      <span className="text-[10px] text-[var(--color-text-muted)] mt-1.5 block font-mono">
-                        {new Date(notification.createdAt).toLocaleDateString("id-ID", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          day: "numeric",
-                          month: "short",
-                        })}
-                      </span>
-                    </div>
+                <ul className="min-h-0 space-y-2.5 overflow-y-auto">
+                  {notifications.map((n) => (
+                    <li key={n.id} className="flex gap-3 rounded-[14px] px-3.5 py-3">
+                      <span
+                        aria-hidden="true"
+                        className={cn("mt-1.5 size-2 shrink-0 rounded-full", fresh.includes(n.id) && "bg-[var(--color-green)]")}
+                      />
+                      <div className="min-w-0">
+                        <p
+                          className={cn(
+                            "text-base leading-[1.3] text-[var(--color-text)]",
+                            fresh.includes(n.id) ? "font-bold" : "font-semibold text-[var(--color-text-secondary)]"
+                          )}
+                        >
+                          {n.message}
+                        </p>
+                        <p className="mt-1 text-xs font-semibold text-[var(--color-text-secondary)]">
+                          {fresh.includes(n.id) ? "Belum dibaca" : "Dibaca"} ·{" "}
+                          {new Date(n.createdAt).toLocaleDateString("id-ID", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            day: "numeric",
+                            month: "short",
+                          })}
+                        </p>
+                      </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
-            </div>
-          </motion.div>
+            </motion.section>
+          </>
         )}
       </AnimatePresence>
     </div>
