@@ -29,7 +29,7 @@ export function ProgressBar({
       >
         <div
           className={cn(
-            "h-full w-full origin-left rounded-full transition-transform duration-[var(--duration-celebration)]",
+            "satset-fill h-full w-full origin-left rounded-full transition-transform duration-[var(--duration-celebration)]",
             fill === "blue" ? "bg-[var(--color-blue)]" : "bg-[var(--color-green)]"
           )}
           style={{ transform: `translateX(${v - 100}%)` }}

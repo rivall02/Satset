@@ -1,4 +1,5 @@
 import { LandingHero } from "@/components/landing/hero";
+import { Reveal } from "@/components/motion/reveal";
 import { LandingFeatures } from "@/components/landing/features";
 import { LandingAI } from "@/components/landing/ai-section";
 import { LandingCTA } from "@/components/landing/cta";
@@ -10,9 +11,11 @@ export default function LandingPage() {
     <main className="bg-grid min-h-[100dvh] overflow-x-clip bg-[var(--color-bg)]">
       <LandingNav />
       <LandingHero />
-      <LandingFeatures />
-      <LandingAI />
-      <LandingCTA />
+      <Reveal>
+        <LandingFeatures />
+        <LandingAI />
+        <LandingCTA />
+      </Reveal>
       <LandingFooter />
     </main>
   );

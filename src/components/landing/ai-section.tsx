@@ -13,7 +13,7 @@ export function LandingAI() {
   return (
     <section id="ai" className="scroll-mt-24 py-20 md:py-28">
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-2">
-        <div className="order-1 lg:order-2">
+        <div data-reveal className="order-1 lg:order-2">
           <DisplayHeading as="h2" size="headline" className="text-[var(--color-text)] md:text-5xl">
             Bingung? <KeyWord>Tanya Satset</KeyWord>
           </DisplayHeading>
@@ -31,7 +31,7 @@ export function LandingAI() {
           </ul>
         </div>
 
-        <figure className="order-2 lg:order-1">
+        <figure data-reveal className="order-2 lg:order-1">
           <div className="rounded-[22px] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
             <div className="flex items-center gap-3 border-b border-[var(--color-line)] pb-4">
               <span className="flex size-10 items-center justify-center rounded-[12px] border-2 border-current text-[var(--color-text)]">

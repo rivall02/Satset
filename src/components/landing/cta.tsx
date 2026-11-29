@@ -5,7 +5,7 @@ import { FolderCard } from "@/components/ui/folder-card";
 export function LandingCTA() {
   return (
     <section id="about" className="scroll-mt-24 py-20 md:py-28">
-      <div className="mx-auto max-w-7xl px-6">
+      <div data-reveal className="mx-auto max-w-7xl px-6">
         <FolderCard tone="green" tab="Mulai hari ini">
           <div className="relative py-4 md:px-6 md:py-8">
             <span aria-hidden="true" className="absolute right-2 top-0 text-[var(--color-navy)] md:right-10">

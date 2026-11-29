@@ -61,7 +61,7 @@ export function FolderCard({
     return (
       <Link
         href={href}
-        className={cn(classes, "transition-transform duration-[var(--duration-micro)] active:scale-[0.98]")}
+        className={cn(classes, "satset-lift active:scale-[0.98]")}
       >
         {inner}
       </Link>

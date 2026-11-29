@@ -43,16 +43,18 @@ export function LandingFeatures() {
 
         <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
           {main.map((f) => (
-            <FolderCard key={f.title} tone={f.tone} tab={f.tab} className="h-full">
-              <h3 className="type-headline">{f.title}</h3>
-              <p className="mt-3 text-sm font-medium leading-relaxed">{f.description}</p>
-            </FolderCard>
+            <div key={f.title} data-reveal className="satset-lift">
+              <FolderCard tone={f.tone} tab={f.tab} className="h-full">
+                <h3 className="type-headline">{f.title}</h3>
+                <p className="mt-3 text-sm font-medium leading-relaxed">{f.description}</p>
+              </FolderCard>
+            </div>
           ))}
         </div>
 
         <ul className="mt-12 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
           {more.map(({ icon: Icon, title, description }) => (
-            <li key={title} className="flex items-start gap-4 border-t border-[var(--color-line)] py-5">
+            <li key={title} data-reveal className="flex items-start gap-4 border-t border-[var(--color-line)] py-5">
               <Icon size={24} weight="bold" className="mt-0.5 shrink-0 text-[var(--color-primary-text)]" />
               <div>
                 <h3 className="text-base font-bold text-[var(--color-text)]">{title}</h3>

@@ -53,7 +53,7 @@ export function Sticker({
       width={size}
       height={size}
       viewBox={`0 0 ${box} ${box}`}
-      className={cn("pointer-events-none overflow-visible", colors[color], className)}
+      className={cn("pointer-events-none overflow-visible", shape === "planet" ? "satset-float-late" : "satset-float", colors[color], className)}
     >
       {body}
     </svg>
