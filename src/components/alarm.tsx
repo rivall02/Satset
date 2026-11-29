@@ -1,5 +1,7 @@
 "use client";
 
+import { BellRinging } from "@phosphor-icons/react";
+
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 
@@ -113,9 +115,7 @@ export function AlarmClock({ initialAlarms }: { initialAlarms: AlarmConfig[] }) 
           className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[var(--color-surface)] rounded-2xl p-8 w-full max-w-md shadow-2xl z-50 border border-[var(--color-primary)]"
         >
           <div className="text-center">
-            <span className="text-6xl font-bold text-[var(--color-primary-text)] mb-2">
-              🔔
-            </span>
+            <BellRinging size={56} weight="fill" className="mx-auto mb-2 text-[var(--color-primary-text)]" />
             <h3 className="text-2xl font-bold mb-2">Alarm!</h3>
             <p className="text-lg text-[var(--color-text-secondary)] mb-6">
               Waktu: {currentAlarm.time}
@@ -123,7 +123,7 @@ export function AlarmClock({ initialAlarms }: { initialAlarms: AlarmConfig[] }) 
             <div className="flex gap-3">
               <button
                 onClick={snoozeAlarm}
-                className="flex-1 rounded-lg bg-[var(--color-accent-lime)] px-4 py-2 text-sm font-medium text-[var(--color-primary-text)] hover:bg-[var(--color-accent-lime-hover)]"
+                className="flex-1 rounded-lg border border-[var(--color-control-border)] px-4 py-2 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
               >
                 Snooze (5 menit)
               </button>

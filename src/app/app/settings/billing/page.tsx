@@ -41,7 +41,7 @@ export default function BillingPage() {
             <div className="flex items-center justify-between mb-2">
               <h2 className="text-xl font-bold text-[var(--color-text)]">Paket Dasar (Free)</h2>
               {!isPro && (
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-400">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--color-primary-text)]/10 text-[var(--color-primary-text)]  ">
                   Paket Aktif
                 </span>
               )}
@@ -53,15 +53,15 @@ export default function BillingPage() {
 
             <ul className="space-y-3 mb-6">
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-green-500 shrink-0" weight="fill" />
+                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
                 Manajemen Catatan & Tugas Lengkap
               </li>
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-green-500 shrink-0" weight="fill" />
+                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
                 Kalender Akademik & Jadwal Kuliah
               </li>
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-green-500 shrink-0" weight="fill" />
+                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
                 Integrasi Strava & Gamifikasi XP
               </li>
             </ul>

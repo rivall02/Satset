@@ -487,7 +487,7 @@ export default function CoursesClient({
           >
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-[var(--color-text)] flex items-center gap-2">
-                <GoogleLogo size={16} weight="fill" className="text-blue-500" />
+                <GoogleLogo size={16} weight="fill" className="text-[var(--color-link)]" />
                 Pilih Kelas Google Classroom
               </h3>
               <div className="flex items-center gap-2">
@@ -604,7 +604,7 @@ export default function CoursesClient({
                       </div>
                       <button
                         onClick={(e) => { e.stopPropagation(); handleDelete(course.id, e); }}
-                        className="text-[var(--color-text-muted)] hover:text-red-500 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="text-[var(--color-text-muted)] hover:text-[var(--color-error)] p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
                         aria-label="Hapus modul"
                       >
                         <Trash size={18} />
@@ -697,7 +697,7 @@ export default function CoursesClient({
                         <Clock size={10} />
                         <span>{doc.createdAtFormatted}</span>
                         {doc.classroomId && (
-                          <span className="flex items-center gap-0.5 text-blue-500">
+                          <span className="flex items-center gap-0.5 text-[var(--color-link)]">
                             <GoogleLogo size={10} weight="fill" />
                             Google Classroom
                           </span>
@@ -710,7 +710,7 @@ export default function CoursesClient({
                           href={doc.classroomUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 text-[var(--color-text-muted)] hover:text-blue-500 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors"
+                          className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-link)] rounded-lg hover:bg-[var(--color-link)]/10 transition-colors"
                           title="Buka di Google Classroom"
                         >
                           <LinkIcon size={14} />
@@ -898,7 +898,7 @@ export default function CoursesClient({
                               e.stopPropagation();
                               handleDeleteNote(note.id);
                             }}
-                            className="hidden h-5 w-5 items-center justify-center rounded-md text-[var(--color-text-muted)] hover:text-red-500 group-hover:flex transition-colors"
+                            className="hidden h-5 w-5 items-center justify-center rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-error)] group-hover:flex transition-colors"
                           >
                             <Trash size={13} />
                           </button>
@@ -957,17 +957,17 @@ export default function CoursesClient({
                     <div className="flex items-center gap-2">
                       <div className="hidden sm:flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
                         {saveStatus === "saving" && (
-                          <span className="inline-flex items-center gap-1 text-amber-500">
+                          <span className="inline-flex items-center gap-1 text-[var(--color-link)]">
                             <Clock size={13} className="animate-spin" /> Menyimpan...
                           </span>
                         )}
                         {saveStatus === "saved" && (
-                          <span className="inline-flex items-center gap-1 text-green-500">
+                          <span className="inline-flex items-center gap-1 text-[var(--color-primary-text)]">
                             <CheckCircle size={13} weight="fill" /> Tersimpan
                           </span>
                         )}
                         {saveStatus === "error" && (
-                          <span className="inline-flex items-center gap-1 text-red-500">
+                          <span className="inline-flex items-center gap-1 text-[var(--color-error)]">
                             <WarningCircle size={13} weight="fill" /> Gagal
                           </span>
                         )}
@@ -978,7 +978,7 @@ export default function CoursesClient({
                         whileTap={{ scale: 0.95 }}
                         onClick={handleSummarize}
                         disabled={isSummarizing || !editorContent.trim()}
-                        className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[#8B5CF6]/10 text-[#8B5CF6] hover:bg-[#8B5CF6]/20 text-xs font-semibold disabled:opacity-50"
+                        className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-ai)]/10 text-[var(--color-ai)] hover:bg-[var(--color-ai)]/20 text-xs font-semibold disabled:opacity-50"
                       >
                         <Sparkle weight="fill" size={14} className={isSummarizing ? "animate-spin" : ""} />
                         <span className="hidden sm:inline">{isSummarizing ? "Meringkas..." : "AI"}</span>

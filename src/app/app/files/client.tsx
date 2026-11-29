@@ -381,14 +381,14 @@ export default function FilesClient({
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); handleGenerateQuiz(file); }}
-                    className="text-[var(--color-text-muted)] hover:text-amber-500 p-1.5 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors"
+                    className="text-[var(--color-text-muted)] hover:text-[var(--color-link)] p-1.5 rounded-lg hover:bg-[var(--color-link)]/10 transition-colors"
                     title="Generate Kuis"
                   >
                     <ListChecks size={14} />
                   </button>
                   <button
                     onClick={(e) => handleDelete(file.id, e)}
-                    className="text-[var(--color-text-muted)] hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="text-[var(--color-text-muted)] hover:text-[var(--color-error)] p-1.5 rounded-lg hover:bg-[var(--color-error)]/10 opacity-0 group-hover:opacity-100 transition-opacity"
                     title="Hapus file"
                   >
                     <Trash size={14} />
@@ -510,7 +510,7 @@ export default function FilesClient({
                 </button>
               </div>
               {selectedFileForAI && (
-                <p className="text-xs text-[var(--color-text-muted)] mb-3">📄 {selectedFileForAI.name}</p>
+                <p className="text-xs text-[var(--color-text-muted)] mb-3">{selectedFileForAI.name}</p>
               )}
               {isProcessing ? (
                 <div className="py-8 text-center">
@@ -539,7 +539,7 @@ export default function FilesClient({
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-[var(--color-text)] flex items-center gap-2">
-                  <ListChecks size={20} className="text-amber-500" weight="fill" />
+                  <ListChecks size={20} className="text-[var(--color-link)]" weight="fill" />
                   Kuis Cepat
                 </h3>
                 <button onClick={() => { setActiveFeature(null); setQuizQuestions([]); }} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
@@ -549,7 +549,7 @@ export default function FilesClient({
 
               {isProcessing ? (
                 <div className="py-8 text-center">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-500 border-t-transparent mx-auto mb-3" />
+                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--color-link)] border-t-transparent mx-auto mb-3" />
                   <p className="text-sm text-[var(--color-text-muted)]">AI sedang membuat soal kuis...</p>
                 </div>
               ) : quizQuestions.length > 0 ? (
@@ -574,9 +574,9 @@ export default function FilesClient({
                           disabled={showQuizResult}
                           className={`w-full text-left p-3 rounded-xl text-sm border transition-all ${
                             showQuizResult && isCorrect
-                              ? "bg-green-100 dark:bg-green-950/30 border-green-300 text-green-700 dark:text-green-400"
+                              ? "bg-[var(--color-primary-text)]/10 border-[var(--color-primary-text)]/30 text-[var(--color-primary-text)] "
                               : showQuizResult && isSelected && !isCorrect
-                              ? "bg-red-100 dark:bg-red-950/30 border-red-300 text-red-700 dark:text-red-400"
+                              ? "bg-[var(--color-error)]/10 border-[var(--color-error)]/30 text-[var(--color-error)] "
                               : "bg-[var(--color-surface)] border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)]"
                           }`}
                         >

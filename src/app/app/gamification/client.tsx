@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Trophy, GameController, Medal, Lightning, Question, CheckCircle, XCircle, Clock } from "@phosphor-icons/react";
+import { Trophy, GameController, Medal, Lightning, Question, CheckCircle, XCircle, Clock, Timer } from "@phosphor-icons/react";
 import { useState, useEffect } from "react";
 import { recordFocusSessionXP, getDailyQuiz, answerDailyQuiz } from "@/lib/actions";
 import { toast } from "sonner";
@@ -203,8 +203,9 @@ export default function GamificationClient({
                 </span>
               </h2>
               {!quizLoading && !quizAttempted && dailyQuiz && (
-                <div className="bg-[var(--color-cloud)]/20 px-3 py-1 rounded-xl font-mono text-sm font-bold backdrop-blur-sm">
-                  ⏱ {quizTimeTaken}s
+                <div className="bg-[var(--color-cloud)]/10 px-3 py-1 rounded-xl font-mono text-sm font-bold backdrop-blur-sm">
+                  <Timer size={14} weight="bold" className="mr-1 inline align-[-2px]" />
+                  {quizTimeTaken}s
                 </div>
               )}
               {quizAttempted && (
@@ -328,7 +329,7 @@ export default function GamificationClient({
         >
           <div className="p-5 px-6 border-b border-[var(--color-border)] flex items-center justify-between bg-[var(--color-bg)]/50">
             <h2 className="text-base font-bold flex items-center gap-2 text-[var(--color-text)]">
-              <Medal weight="fill" className="text-yellow-500" />
+              <Medal weight="fill" className="text-[var(--color-primary-text)]" />
               Peringkat Mahasiswa Teraktif
             </h2>
             <span className="text-xs text-[var(--color-text-muted)]">Top 10 Pengguna</span>
@@ -349,11 +350,11 @@ export default function GamificationClient({
                     <div
                       className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs ${
                         idx === 0
-                          ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-950/60 dark:text-yellow-300"
+                          ? "bg-[var(--color-green)] text-[var(--color-navy)]"
                           : idx === 1
-                          ? "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                          ? "bg-[var(--color-blue)] text-[var(--color-cloud)]"
                           : idx === 2
-                          ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                          ? "bg-[var(--color-folder-3)] text-[var(--color-on-folder-3)]"
                           : "bg-[var(--color-bg)] text-[var(--color-text-muted)]"
                       }`}
                     >

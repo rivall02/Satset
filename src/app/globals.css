@@ -162,3 +162,9 @@ dialog[open].satset-sheet {
   from { transform: translateY(100%); }
   to { transform: none; }
 }
+
+/* Batas input di seluruh aplikasi: kontras minimal 3:1.
+   Sengaja di luar @layer agar menang atas kelas border pada input lama. */
+:where(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):not(:focus, [aria-invalid="true"]) {
+  border-color: var(--color-control-border);
+}

@@ -230,7 +230,7 @@ export default function SettingsClient({
           className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
         >
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-lime)]/10 flex items-center justify-center text-[var(--color-accent-lime)]">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
               <Plugs size={20} weight="duotone" />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Integrasi</h2>
@@ -258,11 +258,11 @@ export default function SettingsClient({
                 <div className="flex items-center gap-2">
                   {integrations[integration.key] ? (
                     <>
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-green-600 dark:text-green-400">
-                        <span className="w-2 h-2 rounded-full bg-green-500" />
+                      <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-primary-text)] ">
+                        <span className="w-2 h-2 rounded-full bg-[var(--color-green)]" />
                         Terhubung
                       </span>
-                      <button className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-error)] hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors border border-red-200 dark:border-red-800">
+                      <button className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-error)] hover:bg-[var(--color-error)]/10 transition-colors border border-[var(--color-error)]/30 ">
                         Putuskan
                       </button>
                     </>
@@ -399,7 +399,7 @@ export default function SettingsClient({
           className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
         >
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center text-amber-600">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-link)]/10 flex items-center justify-center text-[var(--color-link)]">
               <Bell size={20} weight="duotone" />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Notifikasi</h2>
@@ -460,7 +460,7 @@ export default function SettingsClient({
           className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
         >
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-950/40 flex items-center justify-center text-red-600">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-error)]/10 flex items-center justify-center text-[var(--color-error)]">
               <ShieldCheck size={20} weight="duotone" />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Privasi</h2>
@@ -521,7 +521,7 @@ export default function SettingsClient({
               <form action={logout}>
                 <button
                   type="submit"
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500/20 font-medium text-sm transition-colors"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-error)]/5 text-[var(--color-error)] hover:bg-[var(--color-error)]/20 font-medium text-sm transition-colors"
                 >
                   <SignOut weight="bold" />
                   Keluar dari Semua Perangkat

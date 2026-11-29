@@ -20,7 +20,7 @@ export function getAvailableAIModels(): AIModelOption[] {
       name: "GPT-OSS 20B (Groq)",
       provider: "Groq",
       description: "Kecepatan inferensi super instan untuk tanya jawab tugas, ide, dan diskusi.",
-      badge: "⚡ GPT-OSS 20B",
+      badge: "GPT-OSS 20B",
       isAvailable: hasGroqConfigured(),
     },
     {
@@ -28,7 +28,7 @@ export function getAvailableAIModels(): AIModelOption[] {
       name: "Gemini 2.5 Flash (Google)",
       provider: "Google",
       description: "Asisten cerdas multimodal Google untuk analisis perkuliahan komprehensif.",
-      badge: "📚 Gemini 2.5",
+      badge: "Gemini 2.5",
       isAvailable: hasGeminiConfigured(),
     },
     {
@@ -36,7 +36,7 @@ export function getAvailableAIModels(): AIModelOption[] {
       name: "Mimo v2.5 (Mimo AI)",
       provider: "Mimo",
       description: "Penalaran cerdas untuk konsep matematika, sains, dan logika pemrograman.",
-      badge: "🧠 Mimo v2.5",
+      badge: "Mimo v2.5",
       isAvailable: hasMimoConfigured(),
     },
   ];

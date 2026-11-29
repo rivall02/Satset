@@ -44,9 +44,9 @@ const tabs: { key: CanonicalTaskStatus; label: string; icon: any }[] = [
 ];
 
 const priorityConfig: Record<CanonicalTaskPriority, { label: string; color: string; bg: string }> = {
-  HIGH: { label: "Tinggi", color: "var(--color-error)", bg: "rgba(239, 68, 68, 0.1)" },
-  MEDIUM: { label: "Sedang", color: "var(--color-accent-yellow)", bg: "rgba(245, 158, 11, 0.1)" },
-  LOW: { label: "Rendah", color: "var(--color-text-muted)", bg: "rgba(100, 116, 139, 0.1)" },
+  HIGH: { label: "Tinggi", color: "var(--color-error)", bg: "color-mix(in srgb, var(--color-error) 5%, transparent)" },
+  MEDIUM: { label: "Sedang", color: "var(--color-link)", bg: "color-mix(in srgb, var(--color-link) 5%, transparent)" },
+  LOW: { label: "Rendah", color: "var(--color-text-muted)", bg: "var(--color-surface-hover)" },
 };
 
 export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) {
@@ -269,13 +269,13 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
             {isSyncing ? "Menyinkronkan..." : "Sync Classroom"}
             {syncStatus && syncStatus.connected && (
               <span className="flex items-center gap-1 text-xs">
-                <span className="w-2 h-2 rounded-full bg-green-500" />
+                <span className="w-2 h-2 rounded-full bg-[var(--color-green)]" />
                 {syncStatus.count > 0 ? `${syncStatus.count} baru` : "Terhubung"}
               </span>
             )}
             {syncStatus && !syncStatus.connected && (
               <span className="flex items-center gap-1 text-xs text-[var(--color-text-muted)]">
-                <span className="w-2 h-2 rounded-full bg-yellow-500" />
+                <span className="w-2 h-2 rounded-full bg-[var(--color-link)]" />
                 Belum terhubung
               </span>
             )}
@@ -441,7 +441,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                   aria-label={task.status === "DONE" ? "Tandai belum selesai" : "Tandai selesai"}
                 >
                   {task.status === "DONE" ? (
-                    <CheckCircle size={24} weight="fill" className="text-green-500" />
+                    <CheckCircle size={24} weight="fill" className="text-[var(--color-primary-text)]" />
                   ) : (
                     <Circle size={24} className="text-[var(--color-border)] group-hover:text-[var(--color-primary-text)]" />
                   )}
@@ -516,7 +516,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
 
                   <button
                     onClick={() => deleteTask(task.id)}
-                    className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 transition-colors"
+                    className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-error)]/10 hover:text-[var(--color-error)] transition-colors"
                     aria-label="Hapus tugas"
                   >
                     <Trash size={16} />

@@ -37,19 +37,19 @@ export default function AIPage() {
     {
       id: "groq-gpt-oss-20b" as AIModelId,
       name: "GPT-OSS 20B",
-      badge: "⚡ Super Cepat",
+      badge: "Super Cepat",
       icon: Lightning,
     },
     {
       id: "gemini-2.5-flash" as AIModelId,
       name: "Gemini 2.5 Flash",
-      badge: "📚 Multimodal",
+      badge: "Multimodal",
       icon: FileText,
     },
     {
       id: "mimo-v2.5" as AIModelId,
       name: "Mimo v2.5",
-      badge: "🧠 Deep Reasoning",
+      badge: "Deep Reasoning",
       icon: Brain,
     },
   ];
@@ -191,7 +191,6 @@ export default function AIPage() {
         )}
 
         <div className="relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-primary)]/20 via-[var(--color-ai)]/20 to-pink-500/20 blur-xl opacity-40 rounded-full" />
           <div className="relative bg-[var(--color-surface)] rounded-2xl p-1.5 border border-[var(--color-border)] shadow-[var(--shadow-md)] flex items-center pr-2">
             <div className="pl-3 pr-2 text-[var(--color-primary-text)]">
               <Sparkle weight="fill" size={18} />

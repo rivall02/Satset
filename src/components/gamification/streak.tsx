@@ -19,7 +19,7 @@ export function useStreakTracking(
     longestStreak: 0,
     lastActivityDate: null,
     todayCompleted: false,
-    streakEmoji: "🔥",
+    streakEmoji: "mulai",
   });
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export function useStreakTracking(
         longestStreak: 0,
         lastActivityDate: null,
         todayCompleted: false,
-        streakEmoji: "🔥",
+        streakEmoji: "mulai",
       });
       return;
     }
@@ -88,12 +88,12 @@ export function useStreakTracking(
       todayCompleted,
       streakEmoji:
         currentStreak >= 7
-          ? "🔥🔥🔥"
+          ? "panjang"
           : currentStreak >= 3
-          ? "🔥🔥"
+          ? "baik"
           : currentStreak >= 1
-          ? "🔥"
-          : "💎",
+          ? "mulai"
+          : "baru",
     });
   }, [activityDates]);
 

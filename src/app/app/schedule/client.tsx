@@ -411,7 +411,7 @@ export default function ScheduleClient({
               onClick={() => setShowUploadTypeMenu(!showUploadTypeMenu)}
               className="flex items-center gap-2 px-3.5 py-2.5 bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] rounded-full text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)]"
             >
-              <FilePdf weight="duotone" className="text-red-500 text-base" />
+              <FilePdf weight="duotone" className="text-[var(--color-error)] text-base" />
               <span>Import PDF / Foto</span>
             </motion.button>
 
@@ -448,7 +448,7 @@ export default function ScheduleClient({
             whileTap={{ scale: 0.95 }}
             onClick={handleAutoSchedule}
             disabled={isAutoScheduling}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-[#8B5CF6]/10 text-[#8B5CF6] hover:bg-[#8B5CF6]/20 rounded-xl text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)] disabled:opacity-50"
+            className="flex items-center gap-2 px-3.5 py-2.5 bg-[var(--color-ai)]/10 text-[var(--color-ai)] hover:bg-[var(--color-ai)]/20 rounded-xl text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)] disabled:opacity-50"
           >
             <Sparkle weight="fill" className={isAutoScheduling ? "animate-spin" : ""} />
             <span>{isAutoScheduling ? "Menganalisis..." : "Auto Schedule"}</span>
@@ -552,7 +552,7 @@ export default function ScheduleClient({
                 {initialDeadlines.length > 0 ? (
                   initialDeadlines.map((task) => (
                     <div key={task.id} className="flex items-start gap-2.5 text-xs">
-                      <div className="w-2 h-2 rounded-full bg-red-500 mt-1 shrink-0" />
+                      <div className="w-2 h-2 rounded-full bg-[var(--color-error)] mt-1 shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-[var(--color-text)] truncate">
                           {task.title}
@@ -627,7 +627,7 @@ export default function ScheduleClient({
                             </h3>
                             <button
                               onClick={() => handleDeleteEvent(ev.id)}
-                              className="text-[var(--color-text-muted)] hover:text-red-500 p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                              className="text-[var(--color-text-muted)] hover:text-[var(--color-error)] p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
                               aria-label="Hapus kegiatan"
                             >
                               <Trash size={16} />
@@ -757,7 +757,7 @@ export default function ScheduleClient({
                     Batal
                   </button>
                   {(conflictInfo || durationError) && (
-                    <div className="col-span-full text-xs text-[var(--color-error)] bg-red-50 dark:bg-red-950/30 px-3 py-2 rounded-xl border border-red-200 dark:border-red-800">
+                    <div className="col-span-full text-xs text-[var(--color-error)] bg-[var(--color-error)]/10 px-3 py-2 rounded-xl border border-[var(--color-error)]/30 ">
                       {conflictInfo || durationError}
                     </div>
                   )}
@@ -913,7 +913,7 @@ export default function ScheduleClient({
                   <div className="space-y-2 max-h-60 overflow-y-auto">
                     {extractedEvents.map((ev, idx) => (
                       <div key={idx} className="flex items-center gap-3 p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
-                        <CheckCircle size={18} className="text-green-500 shrink-0" weight="fill" />
+                        <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold text-[var(--color-text)] truncate">{ev.title}</p>
                           <p className="text-xs text-[var(--color-text-muted)]">{ev.date} • {ev.startTime} - {ev.endTime}</p>

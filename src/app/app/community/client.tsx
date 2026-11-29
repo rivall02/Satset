@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { UsersThree, Plus, Trash, ChatCircle, ShareNetwork, CaretUp, ShieldCheck } from "@phosphor-icons/react";
+import { UsersThree, Plus, Trash, ChatCircle, ShareNetwork, CaretUp, ShieldCheck, NotePencil } from "@phosphor-icons/react";
 import { useState } from "react";
 import { createCommunityPost, deleteCommunityPost } from "@/lib/actions";
 import { toast } from "sonner";
@@ -217,7 +217,7 @@ export default function CommunityClient({
               {post.userId === currentUserId && (
                 <button
                   onClick={() => handleDelete(post.id)}
-                  className="text-[var(--color-text-muted)] hover:text-red-500 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="text-[var(--color-text-muted)] hover:text-[var(--color-error)] p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
                   aria-label="Hapus postingan"
                 >
                   <Trash size={16} />
@@ -228,10 +228,11 @@ export default function CommunityClient({
             <div className="mt-3">
               <span className={`inline-block px-2.5 py-0.5 border text-[10px] font-semibold rounded-md mb-1.5 ${
                 post.category === "Berbagi Catatan"
-                  ? "bg-purple-50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800 text-purple-600 dark:text-purple-400"
+                  ? "bg-[var(--color-surface-hover)] border-[var(--color-line)] text-[var(--color-text)]"
                   : "bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-primary-text)]"
               }`}>
-                {post.category === "Berbagi Catatan" ? "📝 Berbagi Catatan" : post.category}
+                {post.category === "Berbagi Catatan" && <NotePencil size={12} weight="bold" className="mr-1 inline align-[-2px]" />}
+                {post.category}
               </span>
               <h3 className="font-bold text-base text-[var(--color-text)] mb-1">{post.title}</h3>
               <p className="text-xs text-[var(--color-text)] whitespace-pre-wrap leading-relaxed opacity-90">

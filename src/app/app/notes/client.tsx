@@ -225,7 +225,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
     setIsSummarizing(true);
     try {
       const summary = await summarizeContent(editorContent);
-      const updatedContent = `${editorContent}\n\n---\n### 🤖 AI Summary\n${summary}`;
+      const updatedContent = `${editorContent}\n\n---\n### AI Summary\n${summary}`;
       setEditorContent(updatedContent);
 
       if (selectedNote) {
@@ -361,7 +361,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                         e.stopPropagation();
                         handleDeleteNote(note.id);
                       }}
-                      className="hidden h-5 w-5 shrink-0 items-center justify-center rounded-md text-[var(--color-text-muted)] hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-950/40 group-hover:flex transition-colors"
+                      className="hidden h-5 w-5 shrink-0 items-center justify-center rounded-md text-[var(--color-text-muted)] hover:bg-[var(--color-error)]/10 hover:text-[var(--color-error)] group-hover:flex transition-colors"
                       aria-label="Hapus catatan"
                     >
                       <Trash size={13} />
@@ -420,28 +420,28 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
               <div className="flex items-center gap-2 md:gap-3">
                 <div className="hidden sm:flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
                   {saveStatus === "saving" && (
-                    <span className="inline-flex items-center gap-1 text-amber-500 font-medium">
+                    <span className="inline-flex items-center gap-1 text-[var(--color-link)] font-medium">
                       <Clock size={13} className="animate-spin" /> Menyimpan...
                     </span>
                   )}
                   {saveStatus === "saved" && (
-                    <span className="inline-flex items-center gap-1 text-green-500 font-medium">
+                    <span className="inline-flex items-center gap-1 text-[var(--color-primary-text)] font-medium">
                       <CheckCircle size={13} weight="fill" /> Tersimpan
                     </span>
                   )}
                   {saveStatus === "error" && (
-                    <span className="inline-flex items-center gap-1 text-red-500 font-medium">
+                    <span className="inline-flex items-center gap-1 text-[var(--color-error)] font-medium">
                       <WarningCircle size={13} weight="fill" /> Gagal simpan
                     </span>
                   )}
-                  {saveStatus === "idle" && <span className="text-[11px] opacity-70">Autosave</span>}
+                  {saveStatus === "idle" && <span className="text-[11px] text-[var(--color-text-secondary)]">Autosave</span>}
                 </div>
 
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={handleSummarize}
                   disabled={isSummarizing || !editorContent.trim()}
-                  className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[#8B5CF6]/10 text-[#8B5CF6] hover:bg-[#8B5CF6]/20 transition-colors text-xs font-semibold disabled:opacity-50"
+                  className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-ai)]/10 text-[var(--color-ai)] hover:bg-[var(--color-ai)]/20 transition-colors text-xs font-semibold disabled:opacity-50"
                   aria-label="AI Summary"
                 >
                   <Sparkle weight="fill" size={14} className={isSummarizing ? "animate-spin" : ""} />

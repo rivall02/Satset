@@ -75,7 +75,7 @@ export default function FitnessClient({
           transition={{ delay: 0.2 }}
           onClick={handleSync}
           disabled={isSyncing}
-          className="flex items-center gap-2 px-5 py-2.5 bg-[#FC4C02] text-white rounded-xl hover:bg-[#e04302] transition-colors font-semibold text-sm shadow-sm disabled:opacity-50"
+          className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-strava)] text-[var(--color-navy-deep)] rounded-xl hover:opacity-90 transition-colors font-semibold text-sm shadow-sm disabled:opacity-50"
         >
           <ArrowClockwise weight="bold" className={isSyncing ? "animate-spin" : ""} />
           <span>{isSyncing ? "Menyinkronkan..." : hasStrava ? "Sync Strava" : "Hubungkan Strava"}</span>
@@ -85,7 +85,7 @@ export default function FitnessClient({
       {/* Stats Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
         <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-3xl flex items-center gap-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-950/40 text-orange-500 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--color-link)]/10 text-[var(--color-link)] flex items-center justify-center">
             <Flame size={24} weight="fill" />
           </div>
           <div>
@@ -97,7 +97,7 @@ export default function FitnessClient({
         </div>
 
         <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-3xl flex items-center gap-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-950/40 text-blue-500 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--color-link)]/10 text-[var(--color-link)] flex items-center justify-center">
             <Timer size={24} weight="fill" />
           </div>
           <div>
@@ -109,7 +109,7 @@ export default function FitnessClient({
         </div>
 
         <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-3xl flex items-center gap-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-950/40 text-red-500 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--color-error)]/10 text-[var(--color-error)] flex items-center justify-center">
             <Heartbeat size={24} weight="fill" />
           </div>
           <div>
@@ -132,7 +132,7 @@ export default function FitnessClient({
             className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-4 flex items-center justify-between shadow-sm"
           >
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950/30 text-[#FC4C02] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-link)]/10 text-[var(--color-strava)] flex items-center justify-center">
                 <Sneaker size={20} weight="fill" />
               </div>
               <div>
@@ -153,7 +153,7 @@ export default function FitnessClient({
               </div>
               <div className="text-right">
                 <span className="text-[var(--color-text-muted)] text-[10px] block">Kalori</span>
-                <span className="text-orange-500">{act.calories} kcal</span>
+                <span className="text-[var(--color-link)]">{act.calories} kcal</span>
               </div>
             </div>
           </motion.div>
@@ -161,7 +161,7 @@ export default function FitnessClient({
 
         {activities.length === 0 && (
           <div className="py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-8">
-            <Sneaker size={48} className="mb-3 opacity-30 text-[#FC4C02]" />
+            <Sneaker size={48} className="mb-3 opacity-30 text-[var(--color-strava)]" />
             <p className="text-sm font-semibold text-[var(--color-text)]">Belum ada data aktivitas olahraga.</p>
             <p className="text-xs text-[var(--color-text-muted)] mt-1">
               Hubungkan akun Strava untuk menyinkronkan lari, bersepeda, dan latihan fisikmu secara otomatis.

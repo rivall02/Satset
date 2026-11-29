@@ -61,7 +61,7 @@ export function AIChat() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setIsOpen(true)}
-              className="w-14 h-14 bg-[#8B5CF6] text-white rounded-full flex items-center justify-center shadow-lg shadow-[#8B5CF6]/30 hover:shadow-xl hover:shadow-[#8B5CF6]/40 transition-all group"
+              className="w-14 h-14 bg-[var(--color-ai)] text-[var(--color-on-ai)] rounded-full flex items-center justify-center shadow-lg hover:shadow-xl hover: transition-all group"
               aria-label="Buka Chat AI"
             >
               <Sparkle weight="fill" className="text-2xl group-hover:rotate-12 transition-transform" />
@@ -79,15 +79,15 @@ export function AIChat() {
               className="absolute bottom-0 right-0 w-[calc(100vw-2rem)] md:w-[400px] h-[520px] max-h-[calc(100vh-6rem)] bg-[var(--color-surface)] rounded-3xl shadow-2xl border border-[var(--color-border)] flex flex-col overflow-hidden origin-bottom-right"
             >
               {/* Header */}
-              <div className="px-5 py-4 border-b border-[var(--color-border)] flex justify-between items-center bg-[#8B5CF6]/5">
+              <div className="px-5 py-4 border-b border-[var(--color-border)] flex justify-between items-center bg-[var(--color-ai)]/5">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#8B5CF6] text-white flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-[var(--color-ai)] text-[var(--color-on-ai)] flex items-center justify-center">
                     <Sparkle weight="fill" size={16} />
                   </div>
                   <div>
                     <h3 className="font-bold text-sm text-[var(--color-text)]">Tanya Satset</h3>
                     <div className="flex items-center gap-1.5 text-[11px] text-[var(--color-text-muted)]">
-                      <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                      <span className="w-2 h-2 rounded-full bg-[var(--color-green)] animate-pulse" />
                       Online
                     </div>
                   </div>
@@ -125,7 +125,7 @@ export function AIChat() {
                 {isTyping && (
                   <div className="flex justify-start">
                     <div className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-2xl rounded-tl-sm px-4 py-3 flex gap-1.5 items-center text-xs text-[var(--color-text-muted)]">
-                      <SpinnerGap size={16} className="animate-spin text-[#8B5CF6]" />
+                      <SpinnerGap size={16} className="animate-spin text-[var(--color-ai)]" />
                       <span>Satset sedang menyusun jawaban...</span>
                     </div>
                   </div>
@@ -141,12 +141,12 @@ export function AIChat() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     disabled={isTyping}
-                    className="flex-1 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] outline-none focus:border-[#8B5CF6]"
+                    className="flex-1 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] outline-none focus:border-[var(--color-ai)]"
                   />
                   <button
                     type="submit"
                     disabled={!query.trim() || isTyping}
-                    className="w-10 h-10 rounded-xl bg-[#8B5CF6] text-white flex items-center justify-center shrink-0 disabled:opacity-50 hover:bg-[#7c4dff] transition-colors"
+                    className="w-10 h-10 rounded-xl bg-[var(--color-ai)] text-[var(--color-on-ai)] flex items-center justify-center shrink-0 disabled:opacity-50 hover:opacity-90 transition-colors"
                     aria-label="Kirim Pesan"
                   >
                     <PaperPlaneRight weight="fill" size={16} />
