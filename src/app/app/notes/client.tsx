@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { FloppyDisk } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import {
   createNote,
@@ -11,7 +9,11 @@ import {
   summarizeContent,
   toggleNoteVisibility,
 } from "@/lib/actions";
-import { IconArrowLeft, IconCheckCircle, IconClock, IconEye, IconEyeSlash, IconMagnifyingGlass, IconNotebook, IconPlus, IconSparkle, IconTrash, IconWarningCircle } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/feedback";
+import { ChipFilter } from "@/components/ui/filters";
+import { IconArrowLeft, IconCheckCircle, IconClock, IconGlobe, IconLock, IconMagnifyingGlass, IconNotebook, IconTrash, IconWarningCircle } from "@/components/ui/icons";
+import { PageShell } from "@/components/ui/page-shell";
 
 interface Note {
   id: string;
@@ -24,10 +26,16 @@ interface Note {
 }
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
+const visibilityOptions = [
+  { value: "all", label: "Semua" },
+  { value: "private", label: "Privat" },
+  { value: "public", label: "Publik" },
+] as const;
 
 export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) {
   const [notes, setNotes] = useState<Note[]>(initialNotes);
   const [search, setSearch] = useState("");
+  const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
   const [selectedNote, setSelectedNote] = useState<Note | null>(
     initialNotes.length > 0 ? initialNotes[0] : null
   );
@@ -137,6 +145,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
 
     setNotes([newNote, ...notes]);
     setSelectedNote(newNote);
+    setMobileEditorOpen(true);
     setEditorTitle(newNote.title);
     setEditorContent("");
     setSaveStatus("idle");
@@ -227,255 +236,141 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
     }
   }
 
+  const showMobileEditor = mobileEditorOpen && selectedNote !== null;
+  const saveLabel = saveStatus === "saving" ? "Menyimpan..." : saveStatus === "error" ? "Gagal simpan" : "Tersimpan";
+
   return (
     <div
-      className={`flex overflow-hidden md:mt-14 md:h-[calc(100dvh-136px)] md:rounded-[22px] md:border md:border-[var(--color-line)] md:bg-[var(--color-surface)] ${
-        selectedNote ? "fixed inset-0 z-[45] bg-[var(--color-bg)] md:static md:z-auto" : "min-h-[60dvh]"
-      }`}
+      data-note-editor={showMobileEditor || undefined}
+      className={showMobileEditor ? "[&>div>header]:max-md:hidden" : undefined}
     >
-      {/* Mobile Top Bar */}
-      <div className={`fixed top-0 left-0 right-0 z-30 items-center justify-between px-4 h-12 bg-[var(--color-surface)] border-b border-[var(--color-border)] md:hidden ${selectedNote ? "flex" : "hidden"}`}>
-        <button
-          onClick={() => setSelectedNote(null)}
-          className="flex items-center gap-1 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-        >
-          <IconArrowLeft size={18} />
-          <span>Daftar</span>
-        </button>
-        <span className="text-xs font-medium text-[var(--color-text-muted)]">
-          {selectedNote ? "Edit Catatan" : "Catatan"}
-        </span>
-      </div>
-
-      {/* Sidebar: Notes List */}
-      <div
-        className={`flex w-full flex-col md:border-r md:border-[var(--color-border)] md:w-[300px] lg:w-[340px] ${
-          selectedNote ? "hidden md:flex" : "flex"
-        }`}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--color-border)] p-4">
-          <div>
-            <h1 className="type-headline text-[var(--color-text)]">Catatan Kuliah</h1>
-            <p className="text-xs text-[var(--color-text-muted)]">{notes.length} catatan tersimpan</p>
-          </div>
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={createNewNote}
-            className="flex items-center justify-center rounded-xl bg-[var(--color-primary)] p-2 text-[var(--color-on-primary)] shadow-sm hover:bg-[var(--color-primary-hover)] transition-colors"
-            aria-label="Catatan baru"
-          >
-            <IconPlus size={18} />
-          </motion.button>
-        </div>
-
-        {/* Search & Visibility Filters */}
-        <div className="p-3 space-y-2">
-          <div className="flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2">
-            <IconMagnifyingGlass size={16} className="text-[var(--color-text-muted)]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari catatan..."
-              className="flex-1 bg-transparent text-xs text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] outline-none"
+      <PageShell title="Catatan" desc="Tulis, simpan, dan ringkas materi kuliah.">
+        <div className="grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-[400px_minmax(0,1fr)]">
+          <section aria-label="Daftar catatan" className={`min-w-0 flex-col gap-4 ${showMobileEditor ? "hidden md:flex" : "flex"}`}>
+            <Button onClick={createNewNote} className="md:self-start">Catatan Baru</Button>
+            <label className="relative block">
+              <span className="sr-only">Cari catatan</span>
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari catatan..."
+                className="h-12 w-full rounded-[12px] border-[1.5px] border-text-secondary bg-surface px-4 pr-11 text-[15px] placeholder:text-text-secondary"
+              />
+              <IconMagnifyingGlass size={20} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
+            </label>
+            <ChipFilter
+              label="Visibilitas catatan"
+              options={visibilityOptions}
+              value={visibilityFilter}
+              onChange={setVisibilityFilter}
+              className="flex-wrap overflow-visible pb-0 [&>button]:min-h-10"
             />
-          </div>
-          <div className="flex items-center gap-1.5 pt-0.5">
-            {[
-              { id: "all", label: "Semua" },
-              { id: "private", label: "Privat" },
-              { id: "public", label: "Publik" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setVisibilityFilter(tab.id as any)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
-                  visibilityFilter === tab.id
-                    ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-xs"
-                    : "bg-[var(--color-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* List */}
-        <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5">
-          <AnimatePresence>
-            {filtered.map((note, i) => (
-              <motion.div
-                key={note.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2, delay: i * 0.02 }}
-                onClick={() => openNote(note)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") openNote(note);
-                }}
-                className={`group w-full rounded-xl p-3 text-left transition-colors cursor-pointer ${
-                  selectedNote?.id === note.id
-                    ? "bg-[var(--color-primary-light)] border border-[var(--color-primary)]/20"
-                    : "hover:bg-[var(--color-surface-hover)] border border-transparent"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <p
-                    className={`text-sm font-semibold truncate flex-1 ${
-                      selectedNote?.id === note.id ? "text-[var(--color-primary-text)]" : "text-[var(--color-text)]"
-                    }`}
+            {filtered.map((note) => {
+              const isPublic = note.visibility === "public";
+              return (
+                <div key={note.id} className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-pressed={selectedNote?.id === note.id}
+                    onClick={() => {
+                      openNote(note);
+                      setMobileEditorOpen(true);
+                    }}
+                    className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-[18px] border border-line bg-surface p-3.5 text-left hover:border-text-secondary"
                   >
-                    {note.title}
-                  </p>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleToggleVisibility(note.id);
-                      }}
-                      className={`h-5 w-5 flex items-center justify-center rounded-md transition-colors ${
-                        note.visibility === "public"
-                          ? "text-[var(--color-primary-text)]"
-                          : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                      } group-hover:flex hidden md:flex`}
-                      title={note.visibility === "public" ? "Publik" : "Privat"}
-                      aria-label="Toggle visibilitas"
-                    >
-                      {note.visibility === "public" ? <IconEye size={12} /> : <IconEyeSlash size={12} />}
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteNote(note.id);
-                      }}
-                      className="hidden h-5 w-5 shrink-0 items-center justify-center rounded-md text-[var(--color-text-muted)] hover:bg-[var(--color-error)]/10 hover:text-[var(--color-error)] group-hover:flex transition-colors"
-                      aria-label="Hapus catatan"
-                    >
-                      <IconTrash size={13} />
-                    </button>
-                  </div>
+                    <span className="t-title line-clamp-2">{note.title}</span>
+                    <span className="t-body line-clamp-2 text-text-secondary">{note.content || "Catatan kosong"}</span>
+                    <span className="t-label flex items-center gap-1.5 text-text-secondary">
+                      {isPublic ? <IconGlobe size={20} aria-hidden="true" /> : <IconLock size={14} aria-hidden="true" />}
+                      {isPublic ? "Publik, dibagikan ke Komunitas" : "Privat"} · {note.updatedAt}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Hapus catatan ${note.title}`}
+                    className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface"
+                    onClick={() => handleDeleteNote(note.id)}
+                  >
+                    <IconTrash size={22} aria-hidden="true" />
+                  </button>
                 </div>
-                <p className="mt-1 text-xs text-[var(--color-text-muted)] line-clamp-2">
-                  {note.content ? note.content.slice(0, 100) : "(Catatan kosong)"}
-                </p>
-                <div className="mt-2 flex items-center justify-between text-[10px] text-[var(--color-text-muted)]">
-                  <span className="rounded-full bg-[var(--color-bg)] px-2 py-0.5 font-medium border border-[var(--color-border)]">
-                    {note.subject}
+              );
+            })}
+            {filtered.length === 0 && (
+              <EmptyState
+                icon={search ? <IconMagnifyingGlass size={24} /> : <IconNotebook size={24} />}
+                title={notes.length === 0 ? "Belum ada catatan" : "Tidak ada catatan yang cocok"}
+                description={notes.length === 0 ? "Tulis catatan pertama dari materi kuliah hari ini." : "Coba kata lain atau ganti filter."}
+              />
+            )}
+          </section>
+
+          <section aria-label="Editor catatan" className={`min-w-0 flex-col gap-4 ${showMobileEditor ? "flex" : "hidden md:flex"}`}>
+            {selectedNote ? (
+              <>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Kembali ke daftar catatan"
+                    className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface md:hidden"
+                    onClick={() => setMobileEditorOpen(false)}
+                  >
+                    <IconArrowLeft size={22} aria-hidden="true" />
+                  </button>
+                  <span
+                    role="status"
+                    className={`t-label flex flex-1 items-center gap-1.5 ${saveStatus === "error" ? "text-error" : saveStatus === "saving" ? "text-text-secondary" : "text-success-text"}`}
+                  >
+                    {saveStatus === "error" ? <IconWarningCircle size={16} aria-hidden="true" /> : saveStatus === "saving" ? <IconClock size={16} aria-hidden="true" /> : <IconCheckCircle size={16} aria-hidden="true" />}
+                    {saveLabel}
                   </span>
-                  <span>{note.updatedAt}</span>
+                  <button
+                    type="button"
+                    aria-pressed={selectedNote.visibility === "public"}
+                    aria-label="Publikasikan catatan"
+                    className="t-label min-h-10 rounded-full border-[1.5px] border-text-secondary px-4 hover:border-text"
+                    onClick={() => handleToggleVisibility(selectedNote.id)}
+                  >
+                    {selectedNote.visibility === "public" ? "Publik" : "Privat"}
+                  </button>
                 </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-
-          {filtered.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <IconNotebook size={40} className="text-[var(--color-text-muted)] mb-2 opacity-50" />
-              <p className="text-sm font-medium text-[var(--color-text-muted)]">Tidak ada catatan ditemukan</p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Editor Main Area */}
-      <div className={`flex flex-1 flex-col ${!selectedNote ? "hidden md:flex" : "flex"}`}>
-        {selectedNote ? (
-          <>
-            {/* Editor Header */}
-            <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 md:px-6 py-3 bg-[var(--color-surface)]">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <button
-                  onClick={() => setSelectedNote(null)}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] md:hidden"
-                  aria-label="Kembali ke daftar"
-                >
-                  <IconArrowLeft size={18} />
-                </button>
                 <input
-                  type="text"
+                  aria-label="Judul catatan"
                   value={editorTitle}
                   onChange={(e) => {
                     setEditorTitle(e.target.value);
                     triggerDebouncedSave(e.target.value, editorContent);
                   }}
-                  placeholder="Judul Catatan..."
-                  className="text-base md:text-lg font-bold text-[var(--color-text)] bg-transparent outline-none flex-1 min-w-0 placeholder:text-[var(--color-text-muted)]"
+                  placeholder="Judul catatan"
+                  className="t-title w-full rounded-sm bg-transparent"
                 />
-              </div>
-
-              {/* Status & Action Buttons */}
-              <div className="flex items-center gap-2 md:gap-3">
-                <div className="hidden sm:flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-                  {saveStatus === "saving" && (
-                    <span className="inline-flex items-center gap-1 text-[var(--color-link)] font-medium">
-                      <IconClock size={13} className="animate-spin" /> Menyimpan...
-                    </span>
-                  )}
-                  {saveStatus === "saved" && (
-                    <span className="inline-flex items-center gap-1 text-[var(--color-primary-text)] font-medium">
-                      <IconCheckCircle size={13} /> Tersimpan
-                    </span>
-                  )}
-                  {saveStatus === "error" && (
-                    <span className="inline-flex items-center gap-1 text-[var(--color-error)] font-medium">
-                      <IconWarningCircle size={13} /> Gagal simpan
-                    </span>
-                  )}
-                  {saveStatus === "idle" && <span className="text-[11px] text-[var(--color-text-secondary)]">Autosave</span>}
+                <p className="t-label text-text-secondary">{selectedNote.subject} · Diubah {notes.find((note) => note.id === selectedNote.id)?.updatedAt ?? selectedNote.updatedAt}</p>
+                <div className="rounded-[18px] border border-line bg-surface p-4">
+                  <textarea
+                    aria-label="Isi catatan"
+                    value={editorContent}
+                    onChange={(e) => {
+                      setEditorContent(e.target.value);
+                      triggerDebouncedSave(editorTitle, e.target.value);
+                    }}
+                    placeholder="Tulis catatanmu di sini..."
+                    className="t-body block min-h-32 w-full resize-none rounded-sm bg-transparent [field-sizing:content] placeholder:text-text-secondary"
+                  />
                 </div>
-
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  onClick={handleSummarize}
-                  disabled={isSummarizing || !editorContent.trim()}
-                  className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-ai)]/10 text-[var(--color-ai)] hover:bg-[var(--color-ai)]/20 transition-colors text-xs font-semibold disabled:opacity-50"
-                  aria-label="AI Summary"
-                >
-                  <IconSparkle size={14} className={isSummarizing ? "animate-spin" : ""} />
-                  <span className="hidden sm:inline">{isSummarizing ? "Meringkas..." : "AI Summary"}</span>
-                </motion.button>
-
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => performSave(selectedNote.id, editorTitle, editorContent)}
-                  className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors text-xs font-semibold"
-                >
-                  <FloppyDisk size={14} weight="bold" />
-                  <span className="hidden sm:inline">Simpan</span>
-                </motion.button>
-              </div>
-            </div>
-
-            {/* Editor Body */}
-            <div className="flex-1 overflow-y-auto p-4 md:p-6">
-              <textarea
-                value={editorContent}
-                onChange={(e) => {
-                  setEditorContent(e.target.value);
-                  triggerDebouncedSave(editorTitle, e.target.value);
-                }}
-                placeholder="Tulis catatan kuliah, materi dosen, rangkuman rumus, atau ide belajarmu di sini..."
-                className="h-full w-full resize-none bg-transparent text-sm leading-relaxed text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] outline-none font-sans min-h-[200px]"
-              />
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center text-center p-8">
-            <IconNotebook size={56} className="text-[var(--color-text-muted)] mb-3 opacity-40" />
-            <p className="text-base font-semibold text-[var(--color-text)]">
-              Pilih catatan untuk mulai membaca atau mengedit
-            </p>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)] max-w-sm">
-              Atau klik tombol "+" di sudut kiri atas untuk membuat catatan materi kuliah baru.
-            </p>
-          </div>
-        )}
-      </div>
+                <div className="grid grid-cols-2 gap-2 md:flex">
+                  <Button variant="secondary" loading={isSummarizing} disabled={!editorContent.trim()} onClick={handleSummarize}>
+                    {isSummarizing ? "Meringkas..." : "Ringkas"}
+                  </Button>
+                  <Button onClick={() => performSave(selectedNote.id, editorTitle, editorContent)}>Simpan</Button>
+                </div>
+              </>
+            ) : (
+              <EmptyState icon={<IconNotebook size={24} />} title="Pilih catatan untuk mulai menulis" />
+            )}
+          </section>
+        </div>
+      </PageShell>
     </div>
   );
 }

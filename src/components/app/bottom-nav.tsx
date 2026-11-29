@@ -12,7 +12,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="pointer-events-none fixed inset-x-6 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 md:hidden"
+      className="pointer-events-none fixed inset-x-6 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 md:hidden [body:has([data-note-editor=true])_&]:hidden"
     >
       <ul className="pointer-events-auto mx-auto flex h-16 max-w-md items-center gap-1 rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] p-1.5 shadow-[var(--shadow-lg)]">
         {bottomTabs.map(({ label, href, icon: Icon }) => {
