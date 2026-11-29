@@ -13,9 +13,12 @@ import { logger } from "@/lib/logger";
 import { IconCalendarBlank, IconCaretLeft, IconCaretRight, IconCheckCircle, IconClock, IconFilePdf, IconFileText, IconFlag, IconFlagFill, IconPlus, IconSparkle, IconSpinner, IconTrash, IconUploadSimple, IconWarningCircle, IconX } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
-import { Modal } from "@/components/ui/dialog";
+import { BottomSheet, Modal } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/feedback";
-import { Input, Textarea } from "@/components/ui/form";
+import { ChipFilter } from "@/components/ui/filters";
+import { Checkbox, Input, Textarea } from "@/components/ui/form";
+import { IconCheck } from "@/components/ui/icons";
+import { PageShell } from "@/components/ui/page-shell";
 import { ScheduleRow } from "@/components/ui/rows";
 
 interface ScheduleEvent {
@@ -53,6 +56,10 @@ const MONTH_NAMES = [
 ];
 
 const DAYS_HEADER = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const uploadOptions = [
+  { value: "schedule", label: "Upload Jadwal" },
+  { value: "calendar", label: "Kalender Akademik" },
+] as const;
 
 export default function ScheduleClient({
   initialEvents,
@@ -80,6 +87,7 @@ export default function ScheduleClient({
   const [durationError, setDurationError] = useState<string | null>(null);
   const [showImportModal, setShowImportModal] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
+  const [importedFilename, setImportedFilename] = useState("");
   const [extractedEvents, setExtractedEvents] = useState<any[]>([]);
   const [uploadType, setUploadType] = useState<"schedule" | "calendar">("schedule");
   const [uploadAttempt, setUploadAttempt] = useState(0);
@@ -311,6 +319,8 @@ export default function ScheduleClient({
 
         if (result.success && result.extractedEvents && result.extractedEvents.length > 0) {
           setExtractedEvents(result.extractedEvents);
+          setImportedFilename(file.name);
+          setShowUploadTypeMenu(false);
           setShowImportModal(true);
           setIsExtracting(false);
           toast.success(`Berhasil menganalisis ${result.extractedEvents.length} jadwal!`);
@@ -362,6 +372,179 @@ export default function ScheduleClient({
     }
   };
 
+  const replaceImportedFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("File terlalu besar. Maksimal 10MB.");
+      return;
+    }
+    setIsExtracting(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/schedule/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        toast.error(result.error || "Gagal memproses file.");
+        return;
+      }
+
+      if (result.extractedEvents && result.extractedEvents.length > 0) {
+        setExtractedEvents(result.extractedEvents);
+        setImportedFilename(file.name);
+        if (result.needsReview) {
+          toast.warning(result.message || "Jadwal diekstrak, tetapi ada yang perlu direview.");
+        } else {
+          toast.success(`Berhasil mengekstrak ${result.extractedEvents.length} jadwal dari dokumen!`);
+        }
+      } else {
+        toast.error(result.message || "Gagal menganalisis dokumen. Pastikan teks terbaca jelas.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Gagal mengupload file. Coba lagi.");
+    } finally {
+      setIsExtracting(false);
+      e.target.value = "";
+    }
+  };
+
+  const saveReviewedEvents = async () => {
+    let addedCount = 0;
+
+    // Helper: parse date string "YYYY-MM-DD" to local Date (avoid UTC timezone issues)
+    const parseLocalDate = (dateStr: string): Date => {
+      const [year, month, day] = dateStr.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    };
+
+    // Helper: expand a day name like "Monday" or "Monday, Wednesday" to all dates in range
+    const expandDaysToDates = (dayInput: string, startDate: Date, endDate: Date): Date[] => {
+      const dayMap: Record<string, number> = {
+        "sunday": 0,
+        "senin": 1, "monday": 1,
+        "selasa": 2, "tuesday": 2,
+        "rabu": 3, "wednesday": 3,
+        "kamis": 4, "thursday": 4,
+        "jumat": 5, "friday": 5,
+        "sabtu": 6, "saturday": 6,
+      };
+
+      const results: Date[] = [];
+      const days = dayInput.split(",").map(d => dayMap[d.trim().toLowerCase()]).filter(d => d !== undefined) as number[];
+      if (days.length === 0) return results;
+
+      const cur = new Date(startDate);
+      cur.setHours(0, 0, 0, 0);
+      const end = new Date(endDate);
+      end.setHours(0, 0, 0, 0);
+
+      while (cur <= end) {
+        if (days.includes(cur.getDay())) {
+          results.push(new Date(cur));
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      return results;
+    };
+
+    for (const ev of extractedEvents) {
+      try {
+        const evDate = parseLocalDate(ev.date);
+
+        if (!evDate || isNaN(evDate.getTime())) {
+          toast.error(`Invalid date for "${ev.title}"`);
+          continue;
+        }
+
+        // If dateRange.end is set AND event has a day pattern, expand to all matching days
+        const hasDay = ev.day && ev.day.trim() !== "";
+        const hasRangeEnd = dateRange.end && dateRange.end.trim() !== "";
+        const rangeStart = dateRange.start ? parseLocalDate(dateRange.start) : null;
+        const rangeEnd = dateRange.end ? parseLocalDate(dateRange.end) : null;
+
+        if (hasDay && hasRangeEnd && rangeStart && rangeEnd) {
+          // Expand: get all dates for each day in the range
+          const dates = expandDaysToDates(ev.day, rangeStart, rangeEnd);
+          for (const d of dates) {
+            await createEvent({
+              title: ev.title,
+              date: d,
+              startTime: ev.startTime || "09:00",
+              endTime: ev.endTime || "10:00",
+              description: ev.description || undefined,
+            });
+            addedCount++;
+          }
+        } else {
+          // Single event
+          await createEvent({
+            title: ev.title,
+            date: evDate,
+            startTime: ev.startTime || "09:00",
+            endTime: ev.endTime || "10:00",
+            description: ev.description || undefined,
+          });
+          addedCount++;
+        }
+      } catch (err: any) {
+        toast.error(`Gagal menambahkan "${ev.title}": ${err.message}`);
+      }
+    }
+    if (addedCount > 0) {
+      toast.success(`${addedCount} jadwal berhasil ditambahkan!`);
+      window.location.reload();
+    }
+    setShowImportModal(false);
+    setExtractedEvents([]);
+  };
+
+  if (showImportModal && extractedEvents.length > 0) {
+    return (
+      <PageShell title="Jadwal yang Ditemukan" desc="Cek dulu ya. Belum ada yang masuk kalender sebelum kamu setuju." narrow>
+        <div className="flex flex-col gap-4">
+          <p className="t-label text-text-secondary">
+            {extractedEvents.length} jadwal{importedFilename && ` dari ${importedFilename}`}
+          </p>
+          <ul className="flex flex-col gap-2.5">
+            {extractedEvents.map((event, index) => (
+              <li key={index} className="flex items-center gap-3 rounded-[18px] border border-line bg-surface px-3.5 py-3">
+                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-[8px] bg-accent text-on-accent">
+                  <IconCheck size={16} />
+                </span>
+                <div className="min-w-0 space-y-0.5">
+                  <p className="t-title">{event.title}</p>
+                  <p className="t-label text-text-secondary">
+                    {event.day ? `Tiap ${event.day}` : event.date} · {event.startTime?.replace(":", ".")} sampai {event.endTime?.replace(":", ".")}
+                  </p>
+                  {event.description && <p className="t-label text-text-secondary">{event.description}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <h2 className="type-headline">Berlaku Selama</h2>
+          <Input label="Dari" type="date" value={dateRange.start} onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })} />
+          <Input label="Sampai" type="date" value={dateRange.end} onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })} />
+          <Checkbox label="Aktif selamanya (tanpa batas akhir)" checked={!dateRange.end} onChange={(e) => {
+            if (e.target.checked) setDateRange({ ...dateRange, end: "" });
+          }} />
+          <Button onClick={saveReviewedEvents}>Tambahkan {extractedEvents.length} Jadwal ke Kalender</Button>
+          <Button variant="secondary" onClick={() => { setShowImportModal(false); setExtractedEvents([]); }}>Batal</Button>
+          <label className="t-label relative flex min-h-11 cursor-pointer items-center justify-center rounded-full text-link focus-within:outline-2 focus-within:outline-link">
+            {isExtracting ? "Membaca file..." : "Ganti file"}
+            <input type="file" className="sr-only" accept=".pdf,.png,.jpg,.jpeg,.txt" disabled={isExtracting} onChange={replaceImportedFile} />
+          </label>
+        </div>
+      </PageShell>
+    );
+  }
+
   return (
     <div className="max-w-none w-full ">
       {/* Header */}
@@ -371,17 +554,6 @@ export default function ScheduleClient({
           <p className="t-body mt-2 text-text-secondary">Kuliah, kegiatan, dan sesi belajar dalam satu kalender.</p>
         </div>
         <div className="relative flex flex-wrap gap-2">
-          <input
-            type="file"
-            accept=".pdf,image/png,image/jpeg,image/jpg,image/webp"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) handleFileSelect(file);
-              e.target.value = "";
-            }}
-            className="hidden"
-            id="file-upload-input"
-          />
           <Button variant="secondary" aria-expanded={showUploadTypeMenu} onClick={() => setShowUploadTypeMenu(!showUploadTypeMenu)}>
             {isExtracting && <IconSpinner size={20} className="animate-spin" />}
             {isExtracting ? `Membaca (${uploadAttempt}/3)` : "Import PDF / Foto"}
@@ -390,38 +562,6 @@ export default function ScheduleClient({
             {isAutoScheduling ? "Menganalisis..." : "Auto Schedule"}
           </Button>
           <Button className="w-full lg:w-auto" onClick={openAddModal}>Tambah Jadwal</Button>
-          <AnimatePresence>
-            {showUploadTypeMenu && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                className="absolute left-0 top-14 z-20 flex w-[300px] flex-col gap-1 rounded-md border border-line bg-surface p-2 shadow-[var(--shadow-lg)]"
-              >
-                {([
-                  { type: "schedule", icon: IconFileText, title: "Upload Jadwal", info: "Jadwal kuliah mingguan, PDF atau foto" },
-                  { type: "calendar", icon: IconCalendarBlank, title: "Upload Kalender Akademik", info: "Libur, UTS, UAS, dan tanggal penting" },
-                ] as const).map(({ type, icon: Icon, title, info }) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => {
-                      setUploadType(type);
-                      setShowUploadTypeMenu(false);
-                      document.getElementById("file-upload-input")?.click();
-                    }}
-                    className="flex items-center gap-3 rounded-sm p-3 text-left hover:bg-bg"
-                  >
-                    <Icon size={22} className="shrink-0" />
-                    <span>
-                      <span className="t-title block">{title}</span>
-                      <span className="t-label text-text-secondary">{info}</span>
-                    </span>
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       </header>
 
@@ -568,253 +708,35 @@ export default function ScheduleClient({
         </form>
       </Modal>
 
-      {/* Import Schedule Modal */}
-      <AnimatePresence>
-        {showImportModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 shadow-2xl space-y-5"
-            >
-              <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
-                <h3 className="text-lg font-bold text-[var(--color-text)]">Import Jadwal dari File</h3>
-                <button
-                  onClick={() => { setShowImportModal(false); setExtractedEvents([]); }}
-                  className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                >
-                  <IconX size={20} />
-                </button>
-              </div>
-
-              <div className="text-xs text-[var(--color-text-muted)] leading-relaxed">
-                Upload file PDF atau gambar yang berisi jadwal kuliah/kegiatan. AI akan menganalisis dan mengekstrak jadwal secara otomatis.
-              </div>
-
-              {/* Upload Area */}
-              <div
-                className="border-2 border-dashed border-[var(--color-border)] rounded-[18px] p-8 text-center hover:border-[var(--color-primary)] transition-colors cursor-pointer"
-                onClick={() => document.getElementById('schedule-file-input')?.click()}
-              >
-                <input
-                  type="file"
-                  id="schedule-file-input"
-                  className="hidden"
-                  accept=".pdf,.png,.jpg,.jpeg,.txt"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    if (file.size > 10 * 1024 * 1024) {
-                      toast.error("File terlalu besar. Maksimal 10MB.");
-                      return;
-                    }
-                    setIsExtracting(true);
-                    try {
-                      const formData = new FormData();
-                      formData.append("file", file);
-
-                      const res = await fetch("/api/schedule/upload", {
-                        method: "POST",
-                        body: formData,
-                      });
-
-                      const result = await res.json();
-
-                      if (!res.ok) {
-                        toast.error(result.error || "Gagal memproses file.");
-                        return;
-                      }
-
-                      if (result.extractedEvents && result.extractedEvents.length > 0) {
-                        setExtractedEvents(result.extractedEvents);
-                        if (result.needsReview) {
-                          toast.warning(result.message || "Jadwal diekstrak, tetapi ada yang perlu direview.");
-                        } else {
-                          toast.success(`Berhasil mengekstrak ${result.extractedEvents.length} jadwal dari dokumen!`);
-                        }
-                      } else {
-                        toast.error(result.message || "Gagal menganalisis dokumen. Pastikan teks terbaca jelas.");
-                      }
-                    } catch (err: any) {
-                      toast.error(err.message || "Gagal mengupload file. Coba lagi.");
-                    } finally {
-                      setIsExtracting(false);
-                      e.target.value = "";
-                    }
-                  }}
-                />
-                {isExtracting ? (
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--color-ai)] border-t-transparent" />
-                    <p className="text-sm font-medium text-[var(--color-text-muted)]">AI sedang menganalisis jadwal...</p>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center gap-2">
-                    <IconUploadSimple size={32} className="text-[var(--color-text-muted)]" />
-                    <p className="text-sm font-medium text-[var(--color-text)]">Klik untuk upload file</p>
-                    <p className="text-xs text-[var(--color-text-muted)]">PDF, TXT, atau gambar (max 10MB)</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Extracted Events Preview */}
-              {extractedEvents.length > 0 && (
-                <div className="space-y-3">
-                  {/* Date Range Selection */}
-                  <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
-                    <div>
-                      <label className="text-xs font-semibold text-[var(--color-text-muted)] mb-1 block">
-                        Dari Tanggal
-                      </label>
-                      <input
-                        type="date"
-                        value={dateRange.start}
-                        onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
-                        className="w-full bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-[var(--color-text-muted)] mb-1 block">
-                        Sampai Tanggal
-                      </label>
-                      <input
-                        type="date"
-                        value={dateRange.end}
-                        onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
-                        className="w-full bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <label className="flex items-center gap-2 text-xs text-[var(--color-text-muted)] cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={!dateRange.end}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setDateRange({ ...dateRange, end: "" });
-                            }
-                          }}
-                          className="w-4 h-4 rounded"
-                        />
-                        Aktif selamanya (tanpa batas akhir)
-                      </label>
-                    </div>
-                  </div>
-
-                  <h4 className="text-sm font-bold text-[var(--color-text)]">Jadwal yang Ditemukan:</h4>
-                  <div className="space-y-2 max-h-60 overflow-y-auto">
-                    {extractedEvents.map((ev, idx) => (
-                      <div key={idx} className="flex items-center gap-3 p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
-                        <IconCheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-[var(--color-text)] truncate">{ev.title}</p>
-                          <p className="text-xs text-[var(--color-text-muted)]">{ev.date} • {ev.startTime} - {ev.endTime}</p>
-                          {ev.description && <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{ev.description}</p>}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    onClick={async () => {
-                      let addedCount = 0;
-
-                      // Helper: parse date string "YYYY-MM-DD" to local Date (avoid UTC timezone issues)
-                      const parseLocalDate = (dateStr: string): Date => {
-                        const [year, month, day] = dateStr.split("-").map(Number);
-                        return new Date(year, month - 1, day);
-                      };
-
-                      // Helper: expand a day name like "Monday" or "Monday, Wednesday" to all dates in range
-                      const expandDaysToDates = (dayInput: string, startDate: Date, endDate: Date): Date[] => {
-                        const dayMap: Record<string, number> = {
-                          "sunday": 0,
-                          "senin": 1, "monday": 1,
-                          "selasa": 2, "tuesday": 2,
-                          "rabu": 3, "wednesday": 3,
-                          "kamis": 4, "thursday": 4,
-                          "jumat": 5, "friday": 5,
-                          "sabtu": 6, "saturday": 6,
-                        };
-
-                        const results: Date[] = [];
-                        const days = dayInput.split(",").map(d => dayMap[d.trim().toLowerCase()]).filter(d => d !== undefined) as number[];
-                        if (days.length === 0) return results;
-
-                        const cur = new Date(startDate);
-                        cur.setHours(0, 0, 0, 0);
-                        const end = new Date(endDate);
-                        end.setHours(0, 0, 0, 0);
-
-                        while (cur <= end) {
-                          if (days.includes(cur.getDay())) {
-                            results.push(new Date(cur));
-                          }
-                          cur.setDate(cur.getDate() + 1);
-                        }
-                        return results;
-                      };
-
-                      for (const ev of extractedEvents) {
-                        try {
-                          const evDate = parseLocalDate(ev.date);
-
-                          if (!evDate || isNaN(evDate.getTime())) {
-                            toast.error(`Invalid date for "${ev.title}"`);
-                            continue;
-                          }
-
-                          // If dateRange.end is set AND event has a day pattern, expand to all matching days
-                          const hasDay = ev.day && ev.day.trim() !== "";
-                          const hasRangeEnd = dateRange.end && dateRange.end.trim() !== "";
-                          const rangeStart = dateRange.start ? parseLocalDate(dateRange.start) : null;
-                          const rangeEnd = dateRange.end ? parseLocalDate(dateRange.end) : null;
-
-                          if (hasDay && hasRangeEnd && rangeStart && rangeEnd) {
-                            // Expand: get all dates for each day in the range
-                            const dates = expandDaysToDates(ev.day, rangeStart, rangeEnd);
-                            for (const d of dates) {
-                              await createEvent({
-                                title: ev.title,
-                                date: d,
-                                startTime: ev.startTime || "09:00",
-                                endTime: ev.endTime || "10:00",
-                                description: ev.description || undefined,
-                              });
-                              addedCount++;
-                            }
-                          } else {
-                            // Single event
-                            await createEvent({
-                              title: ev.title,
-                              date: evDate,
-                              startTime: ev.startTime || "09:00",
-                              endTime: ev.endTime || "10:00",
-                              description: ev.description || undefined,
-                            });
-                            addedCount++;
-                          }
-                        } catch (err: any) {
-                          toast.error(`Gagal menambahkan "${ev.title}": ${err.message}`);
-                        }
-                      }
-                      if (addedCount > 0) {
-                        toast.success(`${addedCount} jadwal berhasil ditambahkan!`);
-                        window.location.reload();
-                      }
-                      setShowImportModal(false);
-                      setExtractedEvents([]);
-                    }}
-                    className="w-full px-4 min-h-11 py-2 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors"
-                  >
-                    Tambahkan {extractedEvents.length} Jadwal ke Kalender
-                  </button>
-                </div>
-              )}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <BottomSheet open={showUploadTypeMenu} onClose={() => setShowUploadTypeMenu(false)} title="Impor Jadwal">
+        <div className="flex flex-col gap-3">
+          <ChipFilter
+            label="Jenis berkas jadwal"
+            options={uploadOptions}
+            value={uploadType}
+            onChange={setUploadType}
+            className="flex-wrap overflow-visible pb-0 [&>button]:min-h-10"
+          />
+          <label className="relative flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-[22px] border-[1.5px] border-dashed border-text-secondary px-4 py-6 text-center focus-within:outline-2 focus-within:outline-link">
+            {isExtracting ? <IconSpinner size={26} className="animate-spin" aria-hidden="true" /> : <IconUploadSimple size={26} aria-hidden="true" />}
+            <span className="t-title">{isExtracting ? `Membaca file (${uploadAttempt}/3)` : "Pilih file"}</span>
+            <span className="t-label text-text-secondary">PDF atau gambar, maks. 10 MB</span>
+            <input
+              type="file"
+              className="sr-only"
+              accept=".pdf,image/png,image/jpeg,image/jpg,image/webp"
+              disabled={isExtracting}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) handleFileSelect(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <p className="t-label text-text-secondary">Satset membaca jadwalnya, lalu kamu tinjau dulu sebelum masuk kalender.</p>
+          <Button variant="ghost" onClick={() => setShowUploadTypeMenu(false)}>Batal</Button>
+        </div>
+      </BottomSheet>
     </div>
   );
 }
