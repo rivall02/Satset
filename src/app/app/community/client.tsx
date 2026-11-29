@@ -107,9 +107,9 @@ export default function CommunityClient({
       title="Komunitas Kampus"
       desc={university ? `${university}${major ? " · " + major : ""} · diskusi sesama mahasiswa.` : "Diskusi sesama mahasiswa."}
     >
-      <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="order-3 flex flex-col gap-4 lg:order-none lg:col-start-1 lg:row-span-3 lg:row-start-1">
-          <Button className="hidden w-full lg:inline-flex" onClick={() => setComposing(true)}>Diskusi Baru</Button>
+          <Button className="hidden self-start lg:inline-flex" onClick={() => setComposing(true)}>Diskusi Baru</Button>
           <AnimatePresence initial={false}>
             {filteredPosts.map((post, i) => (
               <motion.article
