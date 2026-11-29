@@ -5,9 +5,8 @@ import { useActionState, useState } from "react";
 import { registerUser } from "@/lib/actions";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
-import { buttonClass } from "@/components/ui/button";
-import { controlClass } from "@/components/ui/form";
-import { IconArrowRight, IconGoogleLogo } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/form";
 
 export default function RegisterPage() {
   const [errorMessage, formAction, isPending] = useActionState(
@@ -33,96 +32,40 @@ export default function RegisterPage() {
   };
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="type-headline mb-3 text-[var(--color-text)]">Buat Akun Baru</h1>
-        <p className="text-sm text-[var(--color-text-muted)]">
-          Mulai atur kehidupan akademik dan semester perkuliahanmu sekarang.
-        </p>
-      </div>
-
-      <form className="space-y-5" action={formAction}>
-        <div>
-          <label htmlFor="name" className="block text-xs font-semibold mb-2 text-[var(--color-text)]">
-            Nama Lengkap
-          </label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            placeholder="Ahmad Fauzi"
-            className={controlClass}
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor="email" className="block text-xs font-semibold mb-2 text-[var(--color-text)]">
-            Alamat Email
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="mahasiswa@universitas.ac.id"
-            className={controlClass}
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor="password" className="block text-xs font-semibold mb-2 text-[var(--color-text)]">
-            Password (Minimal 8 Karakter)
-          </label>
-          <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Minimal 8 karakter kuat"
-            minLength={8}
-            className={controlClass}
-            required
-          />
-        </div>
-
+    <div className="flex flex-col gap-6">
+      <h1 className="type-display text-[44px] [text-wrap:wrap] xl:text-[64px]">Buat Akun Baru</h1>
+      <p className="t-body text-text-secondary">Satu akun untuk tugas, jadwal, catatan, dan mata kuliahmu.</p>
+      <form className="flex w-full max-w-[420px] flex-col gap-4" action={formAction}>
+        <Input label="Nama lengkap" name="name" placeholder="Nama lengkap" autoComplete="name" className="min-h-12 text-[15px]" required />
+        <Input label="Email" name="email" type="email" placeholder="nama@kampus.ac.id" autoComplete="email" className="min-h-12 text-[15px]" required />
+        <Input
+          label="Password"
+          name="password"
+          type="password"
+          placeholder="••••••••"
+          autoComplete="new-password"
+          className="min-h-12 text-[15px]"
+          minLength={8}
+          hint="Minimal 8 karakter"
+          required
+        />
         {errorMessage && (
-          <p role="alert" className="rounded-[12px] border border-[var(--color-error)] p-3 text-xs font-semibold text-[var(--color-error)]">
-            {errorMessage}
-          </p>
+          <p role="alert" className="t-label rounded-[12px] border border-error p-3 text-error">{errorMessage}</p>
         )}
-
-        <button
-          type="submit"
-          disabled={isPending}
-          className={buttonClass("primary", "md", "group w-full")}
-        >
-          {isPending ? "Mendaftarkan Akun..." : "Daftar Akun"}
-          {!isPending && <IconArrowRight size="1em" className="group-hover:translate-x-1 transition-transform" />}
-        </button>
+        <Button type="submit" loading={isPending}>{isPending ? "Mendaftar..." : "Daftar Akun"}</Button>
+        <div className="t-label flex items-center gap-3 text-text-secondary">
+          <span aria-hidden="true" className="h-px flex-1 bg-line lg:invisible" />
+          ATAU
+          <span aria-hidden="true" className="h-px flex-1 bg-line lg:invisible" />
+        </div>
+        <Button variant="secondary" loading={isGoogleLoading} onClick={handleGoogleSignUp}>
+          {isGoogleLoading ? "Menghubungkan ke Google..." : "Daftar dengan Akun Google"}
+        </Button>
+        <p className="t-body mt-2 text-center text-text-secondary lg:mt-0">
+          Sudah punya akun?{" "}
+          <Link href="/login" className="t-title text-link hover:underline">Masuk</Link>
+        </p>
       </form>
-
-      <div className="mt-6 flex items-center gap-4">
-        <div className="h-px flex-1 bg-[var(--color-border)]" />
-        <span className="text-xs text-[var(--color-text-muted)] font-medium">ATAU</span>
-        <div className="h-px flex-1 bg-[var(--color-border)]" />
-      </div>
-
-      <button
-        type="button"
-        onClick={handleGoogleSignUp}
-        disabled={isGoogleLoading}
-        className={buttonClass("secondary", "md", "mt-6 w-full")}
-      >
-        <IconGoogleLogo size="1em" className="text-lg text-[var(--color-primary-text)]" />
-        {isGoogleLoading ? "Menghubungkan ke Google..." : "Daftar dengan Akun Google"}
-      </button>
-
-      <p className="mt-8 text-center text-xs text-[var(--color-text-muted)]">
-        Sudah memiliki akun?{" "}
-        <Link href="/login" className="font-semibold text-[var(--color-link)] hover:underline">
-          Masuk di sini
-        </Link>
-      </p>
     </div>
   );
 }

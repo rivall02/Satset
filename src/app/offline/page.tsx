@@ -1,22 +1,17 @@
 "use client";
 
-import { SatsetMark } from "@/components/brand/logo";
+import { SatsetLogo } from "@/components/brand/logo";
+import { Button } from "@/components/ui/button";
 
 export default function OfflinePage() {
   return (
-    <main className="bg-grid flex min-h-[100dvh] flex-col items-center justify-center bg-[var(--color-bg)] p-8 text-center text-[var(--color-text)]">
-      <SatsetMark size={72} className="mb-6" />
-      <h1 className="type-headline mb-3">Kamu sedang offline</h1>
-      <p className="max-w-xs text-sm leading-relaxed text-[var(--color-text-secondary)]">
-        Koneksi internetmu terputus. Periksa jaringan, lalu coba lagi.
+    <main className="bg-grid flex min-h-dvh flex-col items-center justify-center gap-6 bg-bg px-6 py-12 text-center text-text">
+      <SatsetLogo size={48} wordmarkClassName="text-2xl" />
+      <h1 className="type-display text-[clamp(30px,9.5vw,48px)]">Kamu sedang offline</h1>
+      <p className="t-body text-text-secondary">
+        Cek koneksi internetmu, lalu coba lagi.
       </p>
-      <button
-        type="button"
-        onClick={() => window.location.reload()}
-        className="mt-8 h-12 rounded-full bg-[var(--color-primary)] px-8 text-sm font-semibold text-[var(--color-on-primary)] transition-transform active:scale-[0.98]"
-      >
-        Coba Lagi
-      </button>
+      <Button onClick={() => window.location.reload()}>Coba Lagi</Button>
     </main>
   );
 }
