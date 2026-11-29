@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { FloppyDisk, FolderOpen, Link as LinkIcon, CloudArrowUp } from "@phosphor-icons/react";
+import { FloppyDisk } from "@phosphor-icons/react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   createCourse,
@@ -13,6 +13,13 @@ import {
   summarizeContent,
 } from "@/lib/actions";
 import { toast } from "sonner";
+import { Button, buttonClass } from "@/components/ui/button";
+import { Modal } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/feedback";
+import { Tabs } from "@/components/ui/filters";
+import { Input, Textarea } from "@/components/ui/form";
+import { PageShell } from "@/components/ui/page-shell";
+import { IconArrowSquareOut, IconCaretRight, IconChalkboardTeacher, IconFilePdf, IconLink, IconNotePencil } from "@/components/ui/icons";
 import { IconArrowLeft, IconArrowsClockwise, IconBookOpen, IconCheckCircle, IconClock, IconEye, IconEyeSlash, IconFileText, IconGoogleLogo, IconGraduationCap, IconMagnifyingGlass, IconNotebook, IconPlus, IconSparkle, IconTrash, IconWarningCircle, IconX } from "@/components/ui/icons";
 
 type CourseDocument = {
@@ -50,6 +57,18 @@ type Note = {
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 type ActiveTab = "modul" | "catatan";
+const learnTabs = [
+  { value: "modul", label: "Modul" },
+  { value: "catatan", label: "Catatan" },
+] as const;
+
+const sizeFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
+
+function formatMaterialSize(bytes: number) {
+  return bytes < 1024 * 1024
+    ? `${sizeFormatter.format(bytes / 1024)} KB`
+    : `${sizeFormatter.format(bytes / (1024 * 1024))} MB`;
+}
 
 export default function CoursesClient({
   initialCourses,
@@ -63,6 +82,7 @@ export default function CoursesClient({
 
   // Course state
   const [courses, setCourses] = useState(initialCourses);
+  const [createOpen, setCreateOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
@@ -297,6 +317,7 @@ export default function CoursesClient({
     try {
       const saved = await createCourse(newCourse.title, newCourse.description || undefined);
       setCourses((curr) => curr.map((c) => (c.id === tempId ? { ...c, id: saved.id } : c)));
+      setCreateOpen(false);
       toast.success("Modul belajar berhasil ditambahkan!");
     } catch (e: any) {
       setCourses((curr) => curr.filter((c) => c.id !== tempId));
@@ -390,70 +411,20 @@ export default function CoursesClient({
   }
 
   return (
-    <div className="max-w-none w-full ">
-      <header className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="type-headline text-[var(--color-text)]"
-          >
-            Belajar
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-[var(--color-text-muted)] mt-1 text-sm"
-          >
-            Modul mata kuliah, materi dari Classroom, dan catatanmu.
-          </motion.p>
+    <div className="w-full">
+      {!selectedCourse && (
+        <div className="mb-4">
+          <PageShell title="Belajar" desc="Modul mata kuliah, materi dari Classroom, dan catatanmu.">
+            <Tabs
+              label="Bagian Belajar"
+              options={learnTabs}
+              value={activeTab}
+              onChange={setActiveTab}
+              className="w-full md:max-w-[360px] [&>button]:min-h-10 [&>button]:flex-1"
+            />
+          </PageShell>
         </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleSyncClassroom}
-            disabled={isSyncing || isLoadingCourses}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary-text)] transition-colors disabled:opacity-50"
-          >
-            {isSyncing ? (
-              <IconArrowsClockwise size={14} className="animate-spin" />
-            ) : (
-              <IconGoogleLogo size={14} />
-            )}
-            {isLoadingCourses ? "Memuat..." : "Sync Classroom"}
-          </button>
-
-          <div className="flex items-center gap-1 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-1">
-            <button
-              onClick={() => setActiveTab("modul")}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === "modul"
-                  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-              }`}
-            >
-              <span className="flex items-center gap-1.5">
-                <IconBookOpen size={14} />
-                Modul
-              </span>
-            </button>
-            <button
-              onClick={() => setActiveTab("catatan")}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === "catatan"
-                  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-              }`}
-            >
-              <span className="flex items-center gap-1.5">
-                <IconNotebook size={14} />
-                Catatan
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
+      )}
 
       {/* Classroom Selection Modal */}
       <AnimatePresence>
@@ -521,241 +492,162 @@ export default function CoursesClient({
         )}
       </AnimatePresence>
 
-      {/* MODUL TAB */}
-      <AnimatePresence>
-        {activeTab === "modul" && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            {/* Create New Course Form */}
-            <div className="mb-8 bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-[22px] w-full max-w-xl space-y-3">
-              <h3 className="text-sm font-bold text-[var(--color-text)]">Tambah Modul / Topik Baru</h3>
-              <div className="flex flex-col gap-3">
-                <input
-                  type="text"
-                  placeholder="Nama Mata Kuliah / Topik (contoh: Jaringan Komputer)"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  suppressHydrationWarning
-                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-4 py-2.5 text-xs sm:text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                />
-                <input
-                  type="text"
-                  placeholder="Deskripsi singkat atau target belajar (opsional)"
-                  value={desc}
-                  onChange={(e) => setDesc(e.target.value)}
-                  suppressHydrationWarning
-                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-4 py-2.5 text-xs sm:text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                />
-                <button
-                  onClick={handleCreate}
-                  disabled={isCreating}
-                  className="flex items-center justify-center gap-2 px-5 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs self-end disabled:opacity-50 shadow-sm"
-                >
-                  <IconPlus size="1em" />
-                  <span>{isCreating ? "Menyimpan..." : "Tambah Modul"}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Courses Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {courses.map((course, i) => (
-                <motion.div
-                  key={course.id}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: Math.min(i, 8) * 0.04 }}
-                  className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-5 transition-shadow group flex flex-col justify-between cursor-pointer"
-                  onClick={() => setSelectedCourse(course)}
-                >
-                  <div>
-                    <div className="flex justify-between items-start mb-4">
-                      <div className="w-12 h-12 rounded-[18px] bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
-                        {course.courseId ? (
-                          <IconGoogleLogo size={24} />
-                        ) : (
-                          <IconBookOpen size={24} />
-                        )}
-                      </div>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); handleDelete(course.id, e); }}
-                        className="text-[var(--color-text-muted)] hover:text-[var(--color-error)] p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                        aria-label="Hapus modul"
-                      >
-                        <IconTrash size={18} />
-                      </button>
-                    </div>
-                    <h3 className="font-bold text-base text-[var(--color-text)] mb-1">{course.title}</h3>
-                    <p className="text-xs text-[var(--color-text-muted)] line-clamp-2">
-                      {course.description || "Belum ada deskripsi topik."}
-                    </p>
-                    {course.documentCount > 0 && (
-                      <div className="mt-2 flex items-center gap-1 text-[11px] text-[var(--color-text-muted)]">
-                        <FolderOpen size={12} />
-                        {course.documentCount} materi
-                      </div>
-                    )}
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-[var(--color-border)] text-[11px] text-[var(--color-text-muted)] font-medium flex justify-between items-center">
-                    <span>
-                      {course.courseId ? " Dari Classroom" : "Manual"}
-                    </span>
-                    <span>{new Date(course.createdAt).toLocaleDateString("id-ID")}</span>
-                  </div>
-                </motion.div>
-              ))}
-
-              {courses.length === 0 && (
-                <div className="col-span-full py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-8 text-center">
-                  <IconGraduationCap size={48} className="mb-3 opacity-30 text-[var(--color-primary-text)]" />
-                  <p className="text-sm font-semibold text-[var(--color-text)]">Belum ada modul belajar.</p>
-                  <p className="text-xs text-[var(--color-text-muted)] mt-1">
-                    Tambahkan mata kuliah atau materi yang ingin kamu kuasai semester ini.
-                  </p>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Course Document Viewer */}
-      <AnimatePresence>
-        {selectedCourse && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
-                  {selectedCourse.courseId ? (
-                    <IconGoogleLogo size={20} />
-                  ) : (
-                    <IconBookOpen size={20} />
-                  )}
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold text-[var(--color-text)]">{selectedCourse.title}</h2>
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    {selectedCourse.documents.length} materi
-                    {selectedCourse.description && ` • ${selectedCourse.description}`}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedCourse(null)}
-                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
-              >
-                <IconArrowLeft size={14} />
-                Kembali
-              </button>
-            </div>
-
-            {/* Documents List */}
-            {selectedCourse.documents.length > 0 ? (
-              <div className="space-y-3">
-                {selectedCourse.documents.map((doc) => (
-                  <div
-                    key={doc.id}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] transition-colors group"
+      {activeTab === "modul" && !selectedCourse && (
+        <section aria-label="Daftar modul" className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-2 md:flex">
+            <Button variant="secondary" loading={isLoadingCourses || isSyncing} onClick={handleSyncClassroom} className="px-2 md:px-[22px]">
+              {isLoadingCourses ? "Memuat..." : "Sync Classroom"}
+            </Button>
+            <Button onClick={() => setCreateOpen(true)} className="px-2 md:px-[22px]">Tambah Modul</Button>
+          </div>
+          {courses.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {courses.map((course) => (
+                <div key={course.id} className="relative flex rounded-[18px] border border-line bg-surface">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCourse(course)}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-[18px] py-3.5 pl-4 pr-2 text-left hover:bg-[var(--color-surface-hover)]"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center shrink-0">
-                      <IconFileText size={18} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-[var(--color-text)] truncate">{doc.title}</p>
-                      <div className="flex items-center gap-2 text-[10px] text-[var(--color-text-muted)]">
-                        <IconClock size={10} />
-                        <span>{doc.createdAtFormatted}</span>
+                    <span className="flex min-w-0 flex-col gap-1.5">
+                      <span className="t-title break-words">{course.title}</span>
+                      <span className="t-label text-text-secondary">{course.documentCount} materi</span>
+                      {course.courseId ? (
+                        <span className="t-label flex items-center gap-1 py-1 text-link">
+                          <IconChalkboardTeacher size={14} aria-hidden="true" /> Dari Classroom
+                        </span>
+                      ) : (
+                        <span className="t-label flex items-center gap-1 text-text-secondary">
+                          <IconNotePencil size={14} aria-hidden="true" /> Manual
+                        </span>
+                      )}
+                    </span>
+                    <IconCaretRight size={24} className="ml-11 shrink-0" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(event) => handleDelete(course.id, event)}
+                    className="absolute right-9 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full hover:bg-bg"
+                    aria-label={`Hapus modul ${course.title}`}
+                  >
+                    <IconTrash size={22} aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState icon={<IconGraduationCap size={24} />} title="Belum ada modul" description="Tambah modul sendiri atau sinkronkan materi dari Classroom." />
+          )}
+        </section>
+      )}
+
+      <Modal title="Tambah Modul" open={createOpen} onClose={() => setCreateOpen(false)}>
+        <div className="flex flex-col gap-4">
+          <Input label="Nama mata kuliah atau topik" placeholder="Contoh: Kalkulus 2" value={title} onChange={(event) => setTitle(event.target.value)} />
+          <Textarea label="Deskripsi (opsional)" placeholder="Contoh: Materi pertemuan 1 sampai 7" value={desc} onChange={(event) => setDesc(event.target.value)} />
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setCreateOpen(false)}>Batal</Button>
+            <Button loading={isCreating} disabled={!title.trim()} onClick={handleCreate}>
+              {isCreating ? "Menyimpan..." : "Simpan"}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {selectedCourse && (
+        <div className="flex max-w-3xl flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedCourse(null)}
+              className="t-label flex min-h-11 items-center gap-3 self-start rounded-full pr-3 text-text-secondary"
+              aria-label="Kembali ke Belajar"
+            >
+              <span className="grid size-11 place-items-center text-text"><IconArrowLeft size={22} aria-hidden="true" /></span>
+              Belajar
+            </button>
+            <h1 className="type-headline">{selectedCourse.title}</h1>
+            {selectedCourse.description && <p className="t-body text-text-secondary">{selectedCourse.description}</p>}
+            {selectedCourse.courseId && (
+              <span className="t-label flex items-center gap-1 py-1 text-link">
+                <IconChalkboardTeacher size={14} aria-hidden="true" /> Dari Classroom
+              </span>
+            )}
+          </div>
+
+          <section aria-labelledby="course-materials-heading" className="flex flex-col gap-4">
+            <label className={buttonClass("secondary", "md", "relative w-full cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-link")}>
+              Tambah Materi Manual
+              <input
+                type="file"
+                className="sr-only"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file || !selectedCourse) return;
+                  const fd = new FormData();
+                  fd.append("file", file);
+                  fd.append("courseId", selectedCourse.id);
+                  const toastId = toast.loading("Mengunggah materi...");
+                  try {
+                    const { uploadDocument } = await import("@/lib/actions");
+                    await uploadDocument(fd);
+                    toast.success("Materi berhasil ditambahkan!");
+                    window.location.reload();
+                  } catch (err: any) {
+                    toast.error(err.message || "Gagal mengunggah materi.");
+                  } finally {
+                    toast.dismiss(toastId);
+                    e.target.value = "";
+                  }
+                }}
+              />
+            </label>
+            <h2 id="course-materials-heading" className="type-headline">Materi</h2>
+            {selectedCourse.documents.length > 0 ? (
+              <div className="flex flex-col gap-4">
+                {selectedCourse.documents.map((doc) => {
+                  const FileIcon = doc.mimeType === "application/pdf" ? IconFilePdf : doc.mimeType === "text/html" ? IconLink : IconFileText;
+                  const metadata = [
+                    !doc.classroomId && "Manual",
+                    doc.createdAtFormatted,
+                    doc.fileSize && formatMaterialSize(doc.fileSize),
+                  ].filter(Boolean).join(" · ");
+                  return (
+                    <div key={doc.id} className="flex items-center gap-3 rounded-[18px] border border-line bg-surface py-3 pl-3.5 pr-1.5">
+                      <FileIcon size={24} className="shrink-0" aria-hidden="true" />
+                      <div className="min-w-0 flex-1">
+                        <p className="t-title truncate" title={doc.title}>{doc.title}</p>
+                        <p className="t-label mt-1 text-text-secondary">{metadata}</p>
                         {doc.classroomId && (
-                          <span className="flex items-center gap-0.5 text-[var(--color-link)]">
-                            <IconGoogleLogo size={10} />
-                            Google Classroom
+                          <span className="t-label mt-1 flex items-center gap-1 py-1 text-link">
+                            <IconChalkboardTeacher size={14} aria-hidden="true" /> Dari Classroom
                           </span>
                         )}
                       </div>
-                    </div>
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      {doc.classroomUrl ? (
-                        <a
-                          href={doc.classroomUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-link)] rounded-lg hover:bg-[var(--color-link)]/10 transition-colors"
-                          title="Buka di Google Classroom"
-                        >
-                          <LinkIcon size={14} />
+                      {doc.fileUrl && (
+                        <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" aria-label={`Buka ${doc.title}`} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-bg">
+                          <IconArrowSquareOut size={22} aria-hidden="true" />
                         </a>
-                      ) : doc.fileUrl ? (
-                        <a
-                          href={doc.fileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-primary-text)] rounded-lg hover:bg-[var(--color-primary-light)] transition-colors"
-                          title="Buka file"
-                        >
-                          <LinkIcon size={14} />
+                      )}
+                      {doc.classroomUrl && (
+                        <a href={doc.classroomUrl} target="_blank" rel="noopener noreferrer" aria-label={`Buka ${doc.title} di Classroom`} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-bg">
+                          <IconChalkboardTeacher size={22} aria-hidden="true" />
                         </a>
-                      ) : null}
+                      )}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
-              <div className="py-12 flex flex-col items-center justify-center text-center">
-                <FolderOpen size={40} className="mb-3 opacity-30 text-[var(--color-text-muted)]" />
-                <p className="text-sm font-semibold text-[var(--color-text)]">Belum ada materi</p>
-                <p className="text-xs text-[var(--color-text-muted)] mt-1">
-                  Materi dari Google Classroom akan muncul di sini setelah disinkronkan.
-                </p>
-              </div>
+              <EmptyState icon={<IconFileText size={24} />} title="Belum ada materi" description="Tambah materi manual atau sinkronkan materi dari Classroom." />
             )}
-
-            {/* Upload Button */}
-            <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
-              <label className="flex items-center justify-center gap-2 w-full px-4 min-h-11 py-2 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)] font-semibold text-xs cursor-pointer hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-colors">
-                <CloudArrowUp size={16} />
-                <span>Tambah Materi Manual</span>
-                <input
-                  type="file"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file || !selectedCourse) return;
-                    const fd = new FormData();
-                    fd.append("file", file);
-                    fd.append("courseId", selectedCourse.id);
-                    const toastId = toast.loading("Mengunggah materi...");
-                    try {
-                      const { uploadDocument } = await import("@/lib/actions");
-                      await uploadDocument(fd);
-                      toast.success("Materi berhasil ditambahkan!");
-                      window.location.reload();
-                    } catch (err: any) {
-                      toast.error(err.message || "Gagal mengunggah materi.");
-                    } finally {
-                      toast.dismiss(toastId);
-                      e.target.value = "";
-                    }
-                  }}
-                />
-              </label>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </section>
+        </div>
+      )}
 
       {/* CATATAN TAB */}
       <AnimatePresence>
-        {activeTab === "catatan" && (
+        {activeTab === "catatan" && !selectedCourse && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
