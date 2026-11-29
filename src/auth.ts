@@ -7,48 +7,16 @@ import StravaProvider from "next-auth/providers/strava";
 import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 
-const googleScopes = [
-  "openid",
-  "email",
-  "profile",
-  "https://www.googleapis.com/auth/classroom.courses.readonly",
-  "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
-  "https://www.googleapis.com/auth/classroom.announcements.readonly",
-  "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly",
-  "https://www.googleapis.com/auth/drive.file",
-].join(" ");
-
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
   callbacks: {
     ...authConfig.callbacks,
-    signIn({ account, profile }) {
-      return account?.provider !== "google" || profile?.email_verified === true;
-    },
-    async jwt({ token, user, account }) {
+    jwt({ token, user }) {
       if (user) {
         token.id = user.id;
       }
-
-      if (user?.id && account?.provider === "google" && account.access_token) {
-        // Auth.js stores tokens on first link. Save new grants on later sign-ins too.
-        await prisma.account.updateMany({
-          where: {
-            userId: user.id,
-            provider: account.provider,
-            providerAccountId: account.providerAccountId,
-          },
-          data: {
-            access_token: account.access_token,
-            expires_at: account.expires_at,
-            scope: account.scope,
-            ...(account.refresh_token && { refresh_token: account.refresh_token }),
-          },
-        });
-      }
-
       return token;
     },
     session({ session, token }) {
@@ -62,12 +30,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      allowDangerousEmailAccountLinking: true,
       authorization: {
         params: {
           prompt: "consent",
           access_type: "offline",
           response_type: "code",
-          scope: googleScopes
+          scope: "openid email profile https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.student-submissions.me.readonly https://www.googleapis.com/auth/classroom.announcements.readonly https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly https://www.googleapis.com/auth/drive.file"
         }
       }
     }),
