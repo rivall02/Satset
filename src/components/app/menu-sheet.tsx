@@ -20,10 +20,10 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 onClick={onClose}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-[88px] flex-col items-center justify-center gap-2 rounded-[18px] px-2 text-center text-xs font-semibold",
+                  "flex h-[88px] flex-col items-center justify-center gap-2 rounded-[18px] border px-2 text-center text-xs font-semibold",
                   active
-                    ? "bg-[var(--color-green)] text-[var(--color-navy)]"
-                    : "bg-[var(--color-bg)] text-[var(--color-text)]"
+                    ? "border-transparent bg-[var(--color-green)] text-[var(--color-navy)]"
+                    : "border-line bg-[var(--color-bg)] text-[var(--color-text)]"
                 )}
               >
                 <Icon />

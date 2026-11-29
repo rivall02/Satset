@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,9 +11,19 @@ import { BottomNav } from "./bottom-nav";
 import { menuItems } from "./nav-items";
 import { TopBar } from "./top-bar";
 
+const tabletViewport = "(768px <= width < 1024px)";
+
+function subscribeToTablet(callback: () => void) {
+  const media = window.matchMedia(tabletViewport);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
 export function Sidebar() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const isTablet = useSyncExternalStore(subscribeToTablet, () => window.matchMedia(tabletViewport).matches, () => false);
+  const [manualCollapse, setManualCollapse] = useState<boolean>();
+  const collapsed = manualCollapse ?? isTablet;
 
   return (
     <>
@@ -37,7 +47,7 @@ export function Sidebar() {
           </Link>
           <button
             type="button"
-            onClick={() => setCollapsed(!collapsed)}
+            onClick={() => setManualCollapse(!collapsed)}
             aria-label={collapsed ? "Lebarkan menu samping" : "Ciutkan menu samping"}
             className="flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
           >

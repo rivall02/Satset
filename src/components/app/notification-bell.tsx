@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { getNotifications, markNotificationsRead, generateTaskReminders } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { IconBell } from "@/components/ui/icons";
 
 export function NotificationBell({ isMobileInline = false }: { isMobileInline?: boolean }) {
+  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   /* Hanya untuk tampilan: yang belum dibaca saat panel dibuka */
@@ -75,9 +76,9 @@ export function NotificationBell({ isMobileInline = false }: { isMobileInline?: 
             />
             <motion.section
               aria-label="Pemberitahuan"
-              initial={{ opacity: 0, y: -8 }}
+              initial={reduceMotion ? false : { opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
+              exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
               transition={{ duration: 0.2 }}
               className="fixed inset-x-6 top-[92px] z-50 flex max-h-[70dvh] flex-col gap-2.5 rounded-[22px] border border-[var(--color-line)] bg-[var(--color-surface)] p-4 text-left shadow-[var(--shadow-lg)] md:absolute md:inset-x-auto md:right-0 md:top-[52px] md:w-[360px]"
             >

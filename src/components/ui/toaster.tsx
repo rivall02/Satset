@@ -9,7 +9,7 @@ export function SatsetToaster() {
     <Toaster
       position="bottom-center"
       theme={resolvedTheme === "dark" ? "dark" : "light"}
-      mobileOffset={{ bottom: 96 }}
+      mobileOffset={{ bottom: 96, left: 24, right: 24 }}
       toastOptions={{
         /* Toast: warna terbalik dari latar. Galat memakai warna error. */
         unstyled: true,

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -45,6 +45,7 @@ import { PriorityBadge, ScheduleRow, TaskRow, rowCard } from "@/components/ui/ro
 
 export default function DashboardPage() {
   const greeting = getGreeting();
+  const reduceMotion = useReducedMotion();
   const [aiInsight, setAiInsight] = useState<{ title: string; summary: string; source?: string } | null>(null);
   const [userProfile, setUserProfile] = useState<{
     name: string | null;
@@ -197,7 +198,7 @@ export default function DashboardPage() {
   const nextTask = tasks[0];
   const firstName = displayName.split(" ")[0];
   const hasTasks = tasks.length > 0;
-  const isNewUser = !hasTasks && schedule.length === 0 && notes.length === 0;
+  const isNewUser = !hasTasks && schedule.length === 0 && notes.length === 0 && xp === 0 && level === 1;
   const headline = hasTasks
     ? { lead: "Ada " + (tasks.length >= 5 ? "5+" : tasks.length), word: "Tugas." }
     : isNewUser
@@ -212,7 +213,7 @@ export default function DashboardPage() {
     : "Tidak ada tugas yang menunggu saat ini.";
 
   const sessionBlock = (
-    <div className="flex items-center justify-between gap-4 lg:justify-start">
+    <div className="flex items-center justify-between gap-4 md:justify-start">
       <div className="min-w-0">
         <p className="text-xs font-semibold text-[var(--color-text-secondary)]">Sesi aktif</p>
         <p className="truncate text-base font-bold text-[var(--color-text)]">
@@ -422,30 +423,31 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6 md:gap-8">
       {/* Sapaan */}
       <motion.header
-        initial={{ opacity: 0, y: 24 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
         className="relative flex flex-col gap-2 md:gap-3 md:pr-28"
       >
         <h1 className="type-display relative w-fit max-w-full !text-[44px] !leading-[0.95] text-[var(--color-text)] lg:!text-[64px]">
-          <span className="block lg:inline">
+          <span className="block md:inline">
             {greeting}, {firstName}.
           </span>{" "}
-          <span className="mt-1 inline-flex flex-wrap items-center gap-x-2.5 lg:mt-0 lg:gap-x-4">
+          <span className="mt-1 inline-flex flex-wrap items-center gap-x-2.5 md:mt-0 md:gap-x-4">
             {headline.lead} <HighlightPill>{headline.word}</HighlightPill>
           </span>
           <span aria-hidden="true" className="absolute -right-8 top-1 lg:-right-14">
             <Sticker shape="star" size={28} />
           </span>
-          <span aria-hidden="true" className="absolute -right-[72px] top-11 hidden min-[390px]:block lg:-right-[108px] lg:top-9">
-            <Sticker shape="planet" size={60} />
-          </span>
+          {hasTasks && (
+            <span aria-hidden="true" className="absolute -right-[72px] top-11 hidden min-[390px]:max-md:block lg:-right-[108px] lg:top-9 lg:block">
+              <Sticker shape="planet" size={60} />
+            </span>
+          )}
         </h1>
         <p className="max-w-[40ch] text-[15px] font-medium leading-[1.55] text-[var(--color-text-secondary)]">{subtitle}</p>
       </motion.header>
 
-      {/* Mobile dan tablet: satu kolom sesuai urutan frame mobile */}
-      <div className="flex flex-col gap-6 lg:hidden">
+      <div className="flex flex-col gap-6 md:hidden">
         {sessionBlock}
         {levelCard}
         {mainCard}
@@ -460,18 +462,18 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* Desktop: kolom utama dan kolom kanan 380 px */}
-      <div className="hidden items-start gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+      {/* Jadwal dan level pindah ke kolom kanan pada desktop. */}
+      <div className="hidden items-start gap-8 md:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-6">
           {sessionBlock}
-          <div className={cn("grid items-start gap-6", hasTasks && "xl:grid-cols-[288px_minmax(0,1fr)]")}>
+          <div className={cn("grid items-start gap-6", hasTasks && "min-[820px]:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.28fr)] xl:grid-cols-[288px_minmax(0,1fr)]")}>
             {mainCard}
             {shortcutRow}
           </div>
           {!isNewUser && (
             <>
               {insightCard}
-              <div className="grid items-start gap-6 xl:grid-cols-2">
+              <div className="grid items-start gap-6 min-[820px]:max-lg:grid-cols-2 xl:grid-cols-2">
                 {tasksSection}
                 {notesSection}
               </div>
@@ -485,7 +487,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Kelola Sesi */}
-      <Modal open={showSessionModal} onClose={() => setShowSessionModal(false)} title="Kelola Sesi">
+      <Modal open={showSessionModal} onClose={() => setShowSessionModal(false)} title="Kelola Sesi" className="max-md:mt-[min(120px,14dvh)] max-md:w-[calc(100%-3rem)]">
         <ul className="space-y-3">
           {sessions.map((session) => {
             const isActive = activeSession?.id === session.id;
@@ -499,7 +501,7 @@ export default function DashboardPage() {
                 key={session.id}
                 className={cn(
                   "flex items-center gap-2 rounded-[14px] border-[1.5px] bg-[var(--color-bg)] py-2.5 pl-3.5 pr-1.5",
-                  isActive ? "border-[var(--color-green)]" : "border-transparent"
+                  isActive ? "border-[var(--color-green)]" : "border-line"
                 )}
               >
                 <button type="button" onClick={() => handleSwitchSession(session.id)} className="min-w-0 flex-1 text-left">
