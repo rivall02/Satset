@@ -51,3 +51,4 @@ NeLK Point/
 # Local storage documents
 storage/
 storage/*
+/.rebrand/
