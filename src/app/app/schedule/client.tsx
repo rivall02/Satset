@@ -1,7 +1,6 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { MapPin } from "@phosphor-icons/react";
 import { useState, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import {
@@ -11,7 +10,13 @@ import {
   extractScheduleFromDocument,
 } from "@/lib/actions";
 import { logger } from "@/lib/logger";
-import { IconCalendarBlank, IconCaretLeft, IconCaretRight, IconCheckCircle, IconClock, IconFilePdf, IconFileText, IconPlus, IconSparkle, IconTrash, IconUploadSimple, IconX } from "@/components/ui/icons";
+import { IconCalendarBlank, IconCaretLeft, IconCaretRight, IconCheckCircle, IconClock, IconFilePdf, IconFileText, IconFlag, IconFlagFill, IconPlus, IconSparkle, IconSpinner, IconTrash, IconUploadSimple, IconWarningCircle, IconX } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { Modal } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/feedback";
+import { Input, Textarea } from "@/components/ui/form";
+import { ScheduleRow } from "@/components/ui/rows";
 
 interface ScheduleEvent {
   id: string;
@@ -360,27 +365,12 @@ export default function ScheduleClient({
   return (
     <div className="max-w-none w-full ">
       {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <header className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="type-headline text-[var(--color-text)]"
-          >
-            Jadwal & Kalender
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-[var(--color-text-muted)] mt-1 text-sm"
-          >
-            Kuliah, kegiatan, dan sesi belajar dalam satu kalender.
-          </motion.p>
+          <h1 className="type-headline text-text">Jadwal & Kalender</h1>
+          <p className="t-body mt-2 text-text-secondary">Kuliah, kegiatan, dan sesi belajar dalam satu kalender.</p>
         </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap">
-          {/* Hidden file input untuk upload */}
+        <div className="relative flex flex-wrap gap-2">
           <input
             type="file"
             accept=".pdf,image/png,image/jpeg,image/jpg,image/webp"
@@ -392,375 +382,191 @@ export default function ScheduleClient({
             className="hidden"
             id="file-upload-input"
           />
-          <div className="relative">
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setShowUploadTypeMenu(!showUploadTypeMenu)}
-              className="flex items-center gap-2 px-3.5 min-h-11 py-2 bg-transparent border border-[1.5px] border-[var(--color-text)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] rounded-full text-xs sm:text-sm font-semibold transition-colors active:scale-95"
-            >
-              <IconFilePdf size="1em" className="text-[var(--color-error)] text-base" />
-              <span>Import PDF / Foto</span>
-            </motion.button>
-
-            {/* Upload Type Dropdown */}
+          <Button variant="secondary" aria-expanded={showUploadTypeMenu} onClick={() => setShowUploadTypeMenu(!showUploadTypeMenu)}>
+            {isExtracting && <IconSpinner size={20} className="animate-spin" />}
+            {isExtracting ? `Membaca (${uploadAttempt}/3)` : "Import PDF / Foto"}
+          </Button>
+          <Button variant="secondary" onClick={handleAutoSchedule} disabled={isAutoScheduling}>
+            {isAutoScheduling ? "Menganalisis..." : "Auto Schedule"}
+          </Button>
+          <Button className="w-full lg:w-auto" onClick={openAddModal}>Tambah Jadwal</Button>
+          <AnimatePresence>
             {showUploadTypeMenu && (
-              <div className="absolute top-full left-0 mt-2 w-64 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl shadow-lg z-50 overflow-hidden">
-                <button
-                  onClick={() => {
-                    setUploadType("schedule");
-                    setShowUploadTypeMenu(false);
-                    document.getElementById("file-upload-input")?.click();
-                  }}
-                  className="w-full px-4 py-3 text-left hover:bg-[var(--color-surface-hover)] transition-colors border-b border-[var(--color-border)]"
-                >
-                  <p className="text-sm font-semibold text-[var(--color-text)]">Upload Jadwal</p>
-                  <p className="text-xs text-[var(--color-text-muted)]">Upload jadwal kuliah atau kegiatan</p>
-                </button>
-                <button
-                  onClick={() => {
-                    setUploadType("calendar");
-                    setShowUploadTypeMenu(false);
-                    document.getElementById("file-upload-input")?.click();
-                  }}
-                  className="w-full px-4 py-3 text-left hover:bg-[var(--color-surface-hover)] transition-colors"
-                >
-                  <p className="text-sm font-semibold text-[var(--color-text)]">Upload Kalender Akademik</p>
-                  <p className="text-xs text-[var(--color-text-muted)]">Upload kalender akademik kampus</p>
-                </button>
-              </div>
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                className="absolute left-0 top-14 z-20 flex w-[300px] flex-col gap-1 rounded-md border border-line bg-surface p-2 shadow-[var(--shadow-lg)]"
+              >
+                {([
+                  { type: "schedule", icon: IconFileText, title: "Upload Jadwal", info: "Jadwal kuliah mingguan, PDF atau foto" },
+                  { type: "calendar", icon: IconCalendarBlank, title: "Upload Kalender Akademik", info: "Libur, UTS, UAS, dan tanggal penting" },
+                ] as const).map(({ type, icon: Icon, title, info }) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => {
+                      setUploadType(type);
+                      setShowUploadTypeMenu(false);
+                      document.getElementById("file-upload-input")?.click();
+                    }}
+                    className="flex items-center gap-3 rounded-sm p-3 text-left hover:bg-bg"
+                  >
+                    <Icon size={22} className="shrink-0" />
+                    <span>
+                      <span className="t-title block">{title}</span>
+                      <span className="t-label text-text-secondary">{info}</span>
+                    </span>
+                  </button>
+                ))}
+              </motion.div>
             )}
-          </div>
-
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={handleAutoSchedule}
-            disabled={isAutoScheduling}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-[var(--color-ai)]/10 text-[var(--color-ai)] hover:bg-[var(--color-ai)]/20 rounded-xl text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)] disabled:opacity-50"
-          >
-            <IconSparkle size="1em" className={isAutoScheduling ? "animate-spin" : ""} />
-            <span>{isAutoScheduling ? "Menganalisis..." : "Auto Schedule"}</span>
-          </motion.button>
-
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={openAddModal}
-            className="flex items-center gap-2 px-4 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] rounded-full text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)]"
-          >
-            <IconPlus size="1em" />
-            <span>Tambah Jadwal</span>
-          </motion.button>
+          </AnimatePresence>
         </div>
       </header>
 
-      {/* Main Grid */}
-      <div className="flex flex-col lg:flex-row gap-8">
-        {/* Left Side: Calendar Mini */}
-        <motion.aside
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-          className="w-full lg:w-80 shrink-0"
-        >
-          <div className="bg-[var(--color-surface)] rounded-[22px] p-5 md:p-6 border border-[var(--color-border)]">
-            {/* Month & Nav */}
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="font-bold text-base text-[var(--color-text)]">
-                {MONTH_NAMES[currentMonth]} {currentYear}
-              </h2>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={handlePrevMonth}
-                  className="p-1.5 hover:bg-[var(--color-surface-hover)] rounded-lg transition-colors text-[var(--color-text-muted)]"
-                  aria-label="Bulan sebelumnya"
-                >
-                  <IconCaretLeft size={16} />
-                </button>
-                <button
-                  onClick={handleNextMonth}
-                  className="p-1.5 hover:bg-[var(--color-surface-hover)] rounded-lg transition-colors text-[var(--color-text-muted)]"
-                  aria-label="Bulan berikutnya"
-                >
-                  <IconCaretRight size={16} />
-                </button>
-              </div>
-            </div>
-
-            {/* Days Header */}
-            <div className="grid grid-cols-7 gap-1 mb-2">
-              {DAYS_HEADER.map((day) => (
-                <div
-                  key={day}
-                  className="text-center text-xs font-semibold text-[var(--color-text-muted)] py-1"
-                >
-                  {day}
-                </div>
-              ))}
-            </div>
-
-            {/* Days Grid */}
-            <div className="grid grid-cols-7 gap-1">
-              {/* Empty leading slots */}
-              {Array.from({ length: firstDayOfWeek }).map((_, i) => (
-                <div key={`empty-${i}`} className="aspect-square" />
-              ))}
-
-              {/* Day numbers */}
-              {Array.from({ length: daysInMonth }).map((_, i) => {
-                const dayNum = i + 1;
-                const isSelected = selectedDate === dayNum;
-                const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
-                const hasEvents = events.some((e) => e.date === dateKey);
-
-                return (
-                  <button
-                    key={dayNum}
-                    onClick={() => setSelectedDate(dayNum)}
-                    className={`aspect-square flex flex-col items-center justify-center rounded-xl text-xs font-medium transition-all relative ${
-                      isSelected
-                        ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold shadow-md shadow-[var(--color-primary)]/20"
-                        : "hover:bg-[var(--color-surface-hover)] text-[var(--color-text)]"
-                    }`}
-                  >
-                    <span>{dayNum}</span>
-                    {hasEvents && !isSelected && (
-                      <span className="w-1 h-1 rounded-full bg-[var(--color-primary)] absolute bottom-1" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Real Deadlines from DB */}
-            <div className="mt-8 pt-5 border-t border-[var(--color-border)]">
-              <h3 className="font-bold text-xs text-[var(--color-text-muted)] mb-3 uppercase tracking-wider">
-                Tenggat Tugas Terdekat
-              </h3>
-              <div className="space-y-2.5">
-                {initialDeadlines.length > 0 ? (
-                  initialDeadlines.map((task) => (
-                    <div key={task.id} className="flex items-start gap-2.5 text-xs">
-                      <div className="w-2 h-2 rounded-full bg-[var(--color-error)] mt-1 shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-[var(--color-text)] truncate">
-                          {task.title}
-                        </p>
-                        <p className="text-[var(--color-text-muted)] mt-0.5">
-                          {task.dueDate
-                            ? new Date(task.dueDate).toLocaleDateString("id-ID", {
-                                day: "numeric",
-                                month: "short",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })
-                            : "Tenggat fleksibel"}
-                        </p>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    Tidak ada tenggat tugas mendesak.
-                  </p>
-                )}
-              </div>
-            </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+        {/* Kalender bulanan */}
+        <div className="flex flex-col gap-2 self-start rounded-lg border border-line bg-surface p-4">
+          <div className="flex items-center justify-between">
+            <button type="button" aria-label="Bulan sebelumnya" onClick={handlePrevMonth} className="grid size-11 place-items-center rounded-full hover:bg-surface-hover">
+              <IconCaretLeft size={20} />
+            </button>
+            <h2 className="t-headline">{MONTH_NAMES[currentMonth]} {currentYear}</h2>
+            <button type="button" aria-label="Bulan berikutnya" onClick={handleNextMonth} className="grid size-11 place-items-center rounded-full hover:bg-surface-hover">
+              <IconCaretRight size={20} />
+            </button>
           </div>
-        </motion.aside>
-
-        {/* Right Side: Timeline View for Selected Day */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="flex-1"
-        >
-          <div className="bg-[var(--color-surface)] rounded-[22px] p-5 md:p-6 border border-[var(--color-border)] min-h-[500px] flex flex-col justify-between">
-            <div>
-              {/* Day Title */}
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-14 h-14 rounded-[18px] bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex flex-col items-center justify-center font-bold">
-                  <span className="text-[10px] uppercase tracking-wider">
-                    {MONTH_NAMES[currentMonth].slice(0, 3)}
+          <div className="grid grid-cols-7 text-center">
+            {DAYS_HEADER.map((d) => (
+              <span key={d} className="t-label py-1 text-text-secondary">{d}</span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-y-1">
+            {Array.from({ length: firstDayOfWeek }, (_, i) => (
+              <span key={"empty-" + i} aria-hidden="true" className="grid h-11 place-items-center text-[15px] font-bold text-text-secondary">
+                {new Date(currentYear, currentMonth, i + 1 - firstDayOfWeek).getDate()}
+              </span>
+            ))}
+            {Array.from({ length: daysInMonth }, (_, i) => {
+              const dayNum = i + 1;
+              const iso = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+              const selected = selectedDate === dayNum;
+              const busy = events.some((e) => e.date === iso);
+              return (
+                <button
+                  key={dayNum}
+                  type="button"
+                  onClick={() => setSelectedDate(dayNum)}
+                  aria-pressed={selected}
+                  aria-label={`${dayNum} ${MONTH_NAMES[currentMonth]} ${currentYear}${busy ? ", ada kegiatan" : ""}`}
+                  className="flex h-11 flex-col items-center justify-center gap-0.5"
+                >
+                  <span className={cn("grid size-10 place-items-center rounded-full text-[15px] font-bold transition-colors", selected ? "bg-accent text-on-accent" : "hover:bg-surface-hover")}>
+                    {dayNum}
                   </span>
-                  <span className="text-xl leading-none mt-0.5">{selectedDate}</span>
-                </div>
-                <div>
-                  <h2 className="text-xl font-bold text-[var(--color-text)]">
-                    Jadwal Hari Ini ({selectedDate} {MONTH_NAMES[currentMonth]} {currentYear})
-                  </h2>
-                  <p className="text-sm text-[var(--color-text-muted)]">
-                    {todayEvents.length} kegiatan tercatat
-                  </p>
-                </div>
-              </div>
-
-              {/* Timeline Items */}
-              <div className="relative">
-                {todayEvents.length > 0 ? (
-                  <div className="space-y-4">
-                    {todayEvents.map((ev) => (
-                      <div
-                        key={ev.id}
-                        className="flex items-start gap-4 p-4 rounded-[18px] bg-[var(--color-bg)] border border-[var(--color-border)] group hover:border-[var(--color-primary)]/40 transition-colors"
-                      >
-                        <div className="w-20 shrink-0 text-xs font-bold text-[var(--color-primary-text)] pt-0.5">
-                          {ev.startTime || "Sepanjang hari"}
-                        </div>
-
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2">
-                            <h3 className="font-semibold text-sm text-[var(--color-text)]">
-                              {ev.title}
-                            </h3>
-                            <button
-                              onClick={() => handleDeleteEvent(ev.id)}
-                              className="text-[var(--color-text-muted)] hover:text-[var(--color-error)] p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                              aria-label="Hapus kegiatan"
-                            >
-                              <IconTrash size={16} />
-                            </button>
-                          </div>
-
-                          {ev.description && (
-                            <p className="text-xs text-[var(--color-text-muted)] mt-1">
-                              {ev.description}
-                            </p>
-                          )}
-
-                          <div className="flex items-center gap-4 mt-2 text-xs text-[var(--color-text-muted)]">
-                            <span className="inline-flex items-center gap-1">
-                              <IconClock size={12} />
-                              {ev.time}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <MapPin size={12} />
-                              {ev.location || "Kampus / Online"}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="py-16 flex flex-col items-center justify-center text-center">
-                    <IconCalendarBlank size={48} className="text-[var(--color-text-muted)] mb-3 opacity-40" />
-                    <p className="text-sm font-semibold text-[var(--color-text)]">
-                      Belum ada jadwal untuk tanggal ini.
-                    </p>
-                    <p className="text-xs text-[var(--color-text-muted)] mt-1 max-w-sm">
-                      Klik tombol "Tambah Jadwal" atau "Auto Schedule AI" untuk mengatur rencana belajarmu.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
+                  <span className={cn("-mt-1.5 size-1 rounded-full", busy ? (selected ? "bg-on-accent" : "bg-accent") : "bg-transparent")} />
+                </button>
+              );
+            })}
+            {Array.from({ length: (7 - ((firstDayOfWeek + daysInMonth) % 7)) % 7 }, (_, i) => (
+              <span key={"next-" + i} aria-hidden="true" className="grid h-11 place-items-center text-[15px] font-bold text-text-secondary">
+                {i + 1}
+              </span>
+            ))}
           </div>
-        </motion.div>
+          <p className="t-label flex items-center gap-1.5 text-text-secondary">
+            <span className="size-1.5 rounded-full bg-accent" />
+            Ada kegiatan
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <h2 className="t-headline">Tenggat Tugas Terdekat</h2>
+          <div className="flex flex-col gap-2">
+            {initialDeadlines.length > 0 ? (
+              initialDeadlines.map((task) => (
+                <div key={task.id} className="flex items-center gap-3 rounded-sm bg-surface px-3.5 py-2.5">
+                  {task.priority === "HIGH" ? <IconFlagFill size={18} className="shrink-0" /> : <IconFlag size={18} className="shrink-0" />}
+                  <span className="t-title min-w-0 flex-1 truncate">{task.title}</span>
+                  <span className="t-label shrink-0 text-text-secondary">
+                    {task.dueDate ? new Date(task.dueDate).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : "Fleksibel"}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <p className="t-body text-text-secondary">Tidak ada tenggat dalam waktu dekat.</p>
+            )}
+          </div>
+
+          <h2 className="t-headline">
+            {new Date(currentYear, currentMonth, selectedDate).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}
+          </h2>
+          <div className="flex flex-col gap-2.5">
+            <AnimatePresence initial={false} mode="popLayout">
+              {todayEvents.map((ev, i) => (
+                <motion.div
+                  key={ev.id}
+                  layout
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: 40 }}
+                  className="flex items-center gap-1"
+                >
+                  <ScheduleRow
+                    className="min-w-0 flex-1"
+                    time={ev.startTime ? ev.startTime.replace(":", ".") : "--.--"}
+                    tone={(["blue", "green", "mint"] as const)[i % 3]}
+                    title={ev.title}
+                    detail={[
+                      ev.startTime && ev.endTime ? `${ev.startTime.replace(":", ".")} sampai ${ev.endTime.replace(":", ".")}` : "Sepanjang hari",
+                      ev.location || ev.description,
+                    ].filter(Boolean).join(" · ")}
+                  />
+                  <button type="button" onClick={() => handleDeleteEvent(ev.id)} aria-label={"Hapus kegiatan " + ev.title} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface-hover">
+                    <IconTrash size={20} />
+                  </button>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+            {todayEvents.length === 0 && (
+              <EmptyState
+                icon={<IconCalendarBlank />}
+                title="Belum ada jadwal di tanggal ini."
+                description="Pas untuk mencicil tugas minggu ini."
+                action={<Button variant="secondary" onClick={openAddModal}>Tambah Jadwal</Button>}
+              />
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Add Event Modal */}
-      <AnimatePresence>
-        {showAddModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 shadow-2xl space-y-5"
-            >
-              <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
-                <h3 className="text-lg font-bold text-[var(--color-text)]">Tambah Jadwal Baru</h3>
-                <button
-                  onClick={() => setShowAddModal(false)}
-                  className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                >
-                  <IconX size={20} />
-                </button>
-              </div>
-
-              <form onSubmit={handleAddEventSubmit} className="space-y-4">
-                <div>
-                  <label className="text-xs font-semibold text-[var(--color-text-muted)] mb-1 block">
-                    Judul Kegiatan
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
-                    placeholder="Contoh: Kuliah Teori Komputasi"
-                    className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-4 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                    autoFocus
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-semibold text-[var(--color-text-muted)] mb-1 block">
-                      Waktu Mulai
-                    </label>
-                    <input
-                      type="time"
-                      required
-                      value={newStartTime}
-                      onChange={(e) => handleTimeChange('start', e.target.value)}
-                      className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-semibold text-[var(--color-text-muted)] mb-1 block">
-                      Waktu Selesai
-                    </label>
-                    <input
-                      type="time"
-                      required
-                      value={newEndTime}
-                      onChange={(e) => handleTimeChange('end', e.target.value)}
-                      className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-[var(--color-text-muted)] mb-1 block">
-                    Deskripsi / Catatan Tambahan (Opsional)
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={newDescription}
-                    onChange={(e) => setNewDescription(e.target.value)}
-                    placeholder="Ruang kelas, link zoom, atau topik materi..."
-                    className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-4 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)] resize-none"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowAddModal(false)}
-                    className="px-4 min-h-11 py-2 rounded-full text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]"
-                  >
-                    Batal
-                  </button>
-                  {(conflictInfo || durationError) && (
-                    <div className="col-span-full text-xs text-[var(--color-error)] bg-[var(--color-error)]/10 px-3 py-2 rounded-xl border border-[var(--color-error)]/30 ">
-                      {conflictInfo || durationError}
-                    </div>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={isSubmitting || !!conflictInfo || !!durationError}
-                    className="px-5 min-h-11 py-2 rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? "Menyimpan..." : conflictInfo || durationError ? "Perbaiki Jadwal" : "Simpan Jadwal"}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
+      {/* Tambah Jadwal */}
+      <Modal open={showAddModal} onClose={() => setShowAddModal(false)} title="Tambah Jadwal">
+        <form onSubmit={handleAddEventSubmit} className="space-y-3">
+          <p className="t-label text-text-secondary">
+            {new Date(currentYear, currentMonth, selectedDate).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          </p>
+          <Input label="Judul" placeholder="Contoh: Kerja kelompok Basis Data" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} autoFocus />
+          <div className="grid grid-cols-2 gap-3">
+            <Input label="Waktu mulai" type="time" value={newStartTime} onChange={(e) => handleTimeChange("start", e.target.value)} />
+            <Input label="Waktu selesai" type="time" value={newEndTime} onChange={(e) => handleTimeChange("end", e.target.value)} />
           </div>
-        )}
-      </AnimatePresence>
+          {(conflictInfo || durationError) && (
+            <p role="alert" className="flex items-start gap-2.5 rounded-sm border-[1.5px] border-error p-3 text-sm font-semibold text-error">
+              <IconWarningCircle size={20} className="shrink-0" />
+              {conflictInfo || durationError}
+            </p>
+          )}
+          <Textarea label="Deskripsi (opsional)" placeholder="Tulis keterangan singkat (opsional)" value={newDescription} onChange={(e) => setNewDescription(e.target.value)} />
+          <div className="flex justify-end gap-2 pt-1">
+            <Button variant="secondary" onClick={() => setShowAddModal(false)}>Batal</Button>
+            <Button type="submit" disabled={isSubmitting || !!conflictInfo || !!durationError}>
+              {isSubmitting ? "Menyimpan..." : "Simpan"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Import Schedule Modal */}
       <AnimatePresence>
