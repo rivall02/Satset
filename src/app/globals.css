@@ -1,61 +1,53 @@
 @import "tailwindcss";
+@import "../styles/satset-tokens.css";
+
+/* Varian dark: mengikuti kelas .dark dari next-themes, bukan setelan perangkat */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================
-   Satset Design System — CSS Custom Properties
-   Playful Neo-Editorial + Interactive Motion
+   Satset Design System
+   Papan tulis malam sebelum ujian
    ============================================ */
 
-@theme {
-  /* --- Color Palette: Light Mode --- */
-  --color-bg: #F7F9FC;
-  --color-surface: #FFFFFF;
-  --color-surface-hover: #F0F4F8;
-  --color-surface-active: #E8EDF3;
-  --color-text: #172033;
-  --color-text-secondary: #4A5568;
-  --color-text-muted: #94A3B8;
-  --color-border: #E2E8F0;
-  --color-border-subtle: #EDF2F7;
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+}
 
-  /* Primary */
-  --color-primary: #3B82F6;
-  --color-primary-hover: #2563EB;
-  --color-primary-light: #DBEAFE;
-  --color-primary-dark: #1D4ED8;
+@theme static {
+  /* Turunan peran, dibangun dari token Satset */
+  --color-surface-hover: color-mix(in srgb, var(--color-surface) 93%, var(--color-text));
+  --color-surface-active: color-mix(in srgb, var(--color-surface) 87%, var(--color-text));
+  --color-text-muted: var(--color-text-secondary);
+  --color-border: var(--color-line);
+  --color-border-subtle: var(--color-line);
+  /* Batas input: kontras minimal 3:1 */
+  --color-control-border: var(--color-text-secondary);
 
-  /* AI Identity */
-  --color-ai: #8B5CF6;
-  --color-ai-hover: #7C3AED;
-  --color-ai-light: #EDE9FE;
-  --color-ai-glow: rgba(139, 92, 246, 0.15);
+  /* Aksi utama: isian hijau, teks di atasnya selalu navy */
+  --color-primary: var(--color-green);
+  --color-primary-hover: color-mix(in srgb, var(--color-green) 88%, var(--color-white));
+  --color-on-primary: var(--color-navy);
+  /* Hijau sebagai teks atau ikon */
+  --color-primary-text: var(--color-success-text);
+  --color-primary-light: var(--color-mint);
 
-  /* Accent: used sparingly */
-  --color-accent-lime: #84CC16;
-  --color-accent-pink: #EC4899;
-  --color-accent-yellow: #F59E0B;
+  /* Identitas AI belum diputuskan, pakai gaya netral */
+  --color-ai: var(--color-text);
+  --color-on-ai: var(--color-bg);
+  --color-ai-light: var(--color-surface-hover);
 
-  /* Semantic */
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-error: #EF4444;
-  --color-info: #3B82F6;
+  --color-success: var(--color-success-text);
+  --color-warning: var(--color-link);
+  --color-info: var(--color-link);
 
-  /* --- Radius Scale --- */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-pill: 999px;
+  /* Bayangan hanya untuk mode terang */
+  --shadow-sm: 0 1px 2px var(--color-shadow);
+  --shadow-md: 0 2px 8px var(--color-shadow);
+  --shadow-lg: 0 8px 24px var(--color-shadow);
+  --shadow-float: 0 8px 24px var(--color-shadow);
 
-  /* --- Shadow --- */
-  --shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.05);
-  --shadow-md: 0 4px 12px rgba(23, 32, 51, 0.08);
-  --shadow-lg: 0 8px 24px rgba(23, 32, 51, 0.12);
-  --shadow-float: 0 12px 40px rgba(23, 32, 51, 0.16);
-
-  /* --- Spacing (4px base, already handled by Tailwind) --- */
-
-  /* --- Motion Timing --- */
+  /* Gerak */
   --duration-micro: 120ms;
   --duration-standard: 250ms;
   --duration-feature: 350ms;
@@ -63,45 +55,27 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* --- Sidebar --- */
+  /* Tata letak */
   --sidebar-width: 260px;
   --sidebar-collapsed: 72px;
   --topbar-height: 64px;
 }
 
-/* ============================================
-   Dark Mode Overrides
-   ============================================ */
 .dark {
-  --color-bg: #0B1120;
-  --color-surface: #1A2332;
-  --color-surface-hover: #243044;
-  --color-surface-active: #2D3B50;
-  --color-text: #E2E8F0;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
-  --color-border: #2D3B50;
-  --color-border-subtle: #1E293B;
-
-  --color-primary-light: rgba(59, 130, 246, 0.15);
-  --color-ai-light: rgba(139, 92, 246, 0.15);
-  --color-ai-glow: rgba(139, 92, 246, 0.25);
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+  /* Dideklarasikan ulang supaya turunan ikut nilai gelap */
+  --color-primary-light: color-mix(in srgb, var(--color-green) 14%, transparent);
 }
 
 /* ============================================
-   Base Reset & Typography
+   Dasar
    ============================================ */
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', 'Geist', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
@@ -110,7 +84,36 @@ body {
               color var(--duration-standard) var(--ease-smooth);
 }
 
-/* Reduced Motion */
+/* Judul Display dan Headline. Anton hanya dipakai di sini. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 9vw, 5.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+@utility type-headline {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Grid kertas berpetak, hanya untuk latar halaman */
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--color-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Kurangi gerak */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -122,7 +125,6 @@ body {
   }
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -131,22 +133,16 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background-color: var(--color-text-muted);
+  background-color: var(--color-control-border);
   border-radius: var(--radius-pill);
 }
-::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-text-secondary);
-}
 
-/* Focus Ring */
 :focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-link);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
 }
 
-/* Selection */
 ::selection {
-  background-color: var(--color-primary-light);
-  color: var(--color-text);
+  background-color: var(--color-green);
+  color: var(--color-navy);
 }

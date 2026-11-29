@@ -60,7 +60,7 @@ export default function LoginPage() {
             </label>
             <button
               onClick={handleForgotPassword}
-              className="text-xs font-medium text-[var(--color-primary)] hover:underline"
+              className="text-xs font-medium text-[var(--color-primary-text)] hover:underline"
             >
               Lupa password?
             </button>
@@ -84,7 +84,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full py-3.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white rounded-xl font-semibold text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50 shadow-sm"
+          className="w-full py-3.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-on-primary)] rounded-xl font-semibold text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50 shadow-sm"
         >
           {isPending ? "Memproses..." : "Masuk ke Akun"}
           {!isPending && <ArrowRight weight="bold" className="group-hover:translate-x-1 transition-transform" />}
@@ -103,13 +103,13 @@ export default function LoginPage() {
         disabled={isGoogleLoading}
         className="mt-6 w-full py-3 px-4 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl font-semibold text-xs text-[var(--color-text)] flex items-center justify-center gap-3 hover:bg-[var(--color-surface-hover)] transition-colors disabled:opacity-50 shadow-sm"
       >
-        <GoogleLogo weight="bold" className="text-lg text-[var(--color-primary)]" />
+        <GoogleLogo weight="bold" className="text-lg text-[var(--color-primary-text)]" />
         {isGoogleLoading ? "Menghubungkan ke Google..." : "Lanjutkan dengan Google"}
       </button>
 
       <p className="mt-8 text-center text-xs text-[var(--color-text-muted)]">
         Belum memiliki akun?{" "}
-        <Link href="/register" className="font-semibold text-[var(--color-primary)] hover:underline">
+        <Link href="/register" className="font-semibold text-[var(--color-primary-text)] hover:underline">
           Daftar sekarang
         </Link>
       </p>

@@ -107,8 +107,8 @@ export function StreakBadge({ streakCount }: { streakCount: number }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
       className={`
-  rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-ai)] 
-  px-3 py-1.5 text-xs font-semibold text-white 
+  rounded-full bg-[var(--color-primary)] 
+  px-3 py-1.5 text-xs font-semibold text-[var(--color-on-primary)] 
   shadow-[var(--shadow-md)] ${streakCount >= 7 ? "animate-pulse" : ""}
 `}
     >
@@ -145,7 +145,7 @@ export function AchievementCard({
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0">
           <span className={`
-  text-2xl ${earned ? `text-[var(--color-primary)]` : `text-[var(--color-text-muted)]`}
+  text-2xl ${earned ? `text-[var(--color-primary-text)]` : `text-[var(--color-text-muted)]`}
 `}
           >{icon}</span>
         </div>

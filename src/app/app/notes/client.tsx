@@ -270,7 +270,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={createNewNote}
-            className="flex items-center justify-center rounded-xl bg-[var(--color-primary)] p-2 text-white shadow-sm hover:bg-[var(--color-primary-hover)] transition-colors"
+            className="flex items-center justify-center rounded-xl bg-[var(--color-primary)] p-2 text-[var(--color-on-primary)] shadow-sm hover:bg-[var(--color-primary-hover)] transition-colors"
             aria-label="Catatan baru"
           >
             <Plus size={18} weight="bold" />
@@ -300,7 +300,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                 onClick={() => setVisibilityFilter(tab.id as any)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
                   visibilityFilter === tab.id
-                    ? "bg-[var(--color-primary)] text-white shadow-xs"
+                    ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-xs"
                     : "bg-[var(--color-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                 }`}
               >
@@ -335,7 +335,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                 <div className="flex items-start justify-between gap-2">
                   <p
                     className={`text-sm font-semibold truncate flex-1 ${
-                      selectedNote?.id === note.id ? "text-[var(--color-primary)]" : "text-[var(--color-text)]"
+                      selectedNote?.id === note.id ? "text-[var(--color-primary-text)]" : "text-[var(--color-text)]"
                     }`}
                   >
                     {note.title}
@@ -348,7 +348,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                       }}
                       className={`h-5 w-5 flex items-center justify-center rounded-md transition-colors ${
                         note.visibility === "public"
-                          ? "text-[var(--color-primary)]"
+                          ? "text-[var(--color-primary-text)]"
                           : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                       } group-hover:flex hidden md:flex`}
                       title={note.visibility === "public" ? "Publik" : "Privat"}
@@ -451,7 +451,7 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={() => performSave(selectedNote.id, editorTitle, editorContent)}
-                  className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] transition-colors text-xs font-semibold"
+                  className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors text-xs font-semibold"
                 >
                   <FloppyDisk size={14} weight="bold" />
                   <span className="hidden sm:inline">Simpan</span>

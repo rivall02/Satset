@@ -1,0 +1,86 @@
+/*
+ * Token Satset.
+ * Disalin dari .rebrand/satset-tokens.tailwind.css (folder itu tidak ikut git).
+ * Penyesuaian: mode memakai kelas .dark milik next-themes, jadi nilai
+ * terang menjadi bawaan dan nilai gelap ditimpa di .dark.
+ */
+
+/* Primitif */
+@theme static {
+  --color-navy: #0E1A3F;
+  --color-green: #2BD67B;
+  --color-blue: #1F4FD8;
+  --color-mint: #DDF8E9;
+  --color-cloud: #F5F8FC;
+  --color-white: #FFFFFF;
+  --color-navy-deep: #0A1230;
+  --color-navy-surface: #16224A;
+  --color-navy-line: #26335E;
+  --color-slate-muted: #9AA6C7;
+  --color-slate-ink: #5B6788;
+  --color-green-ink: #0F7A44;
+  --color-blue-soft: #6E8BFF;
+  --color-error-light: #CE2C31;
+  --color-error-dark: #FF6B6B;
+  --color-strava: #FC4C02;
+}
+
+/* Semantik: terang */
+@theme static {
+  --color-bg: var(--color-cloud);
+  --color-surface: var(--color-white);
+  --color-text: var(--color-navy);
+  --color-text-secondary: var(--color-slate-ink);
+  --color-link: var(--color-blue);
+  --color-line: rgb(14 26 63 / 0.12);
+  --color-grid-line: rgb(14 26 63 / 0.04);
+  --color-accent: var(--color-green);
+  --color-on-accent: var(--color-navy);
+  --color-heading-key: var(--color-navy);
+  --color-success-text: var(--color-green-ink);
+  --color-error: var(--color-error-light);
+  --color-on-error: var(--color-white);
+  --color-folder-1: var(--color-green);
+  --color-on-folder-1: var(--color-navy);
+  --color-folder-2: var(--color-blue);
+  --color-on-folder-2: var(--color-cloud);
+  --color-folder-3: var(--color-navy);
+  --color-on-folder-3: var(--color-cloud);
+  --color-shadow: rgb(14 26 63 / 0.12);
+  --color-scrim: rgb(14 26 63 / 0.48);
+}
+
+/* Semantik: gelap */
+.dark {
+  --color-bg: var(--color-navy-deep);
+  --color-surface: var(--color-navy-surface);
+  --color-text: var(--color-cloud);
+  --color-text-secondary: var(--color-slate-muted);
+  --color-link: var(--color-blue-soft);
+  --color-line: var(--color-navy-line);
+  --color-grid-line: rgb(245 248 252 / 0.04);
+  --color-heading-key: var(--color-green);
+  --color-success-text: var(--color-green);
+  --color-error: var(--color-error-dark);
+  --color-on-error: var(--color-navy-deep);
+  --color-folder-3: var(--color-mint);
+  --color-on-folder-3: var(--color-navy);
+  --color-shadow: transparent;
+  --color-scrim: rgb(10 18 48 / 0.72);
+}
+
+/* Bentuk dan jarak */
+@theme static {
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 22px;
+  --radius-xl: 22px;
+  --radius-tab: 18px;
+  --radius-pill: 999px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-section: 48px;
+}

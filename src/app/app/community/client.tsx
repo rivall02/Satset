@@ -96,7 +96,7 @@ export default function CommunityClient({
           animate={{ opacity: 1, y: 0 }}
           className="text-3xl font-bold text-[var(--color-text)] tracking-tight flex items-center gap-3"
         >
-          <UsersThree weight="fill" className="text-[var(--color-primary)]" />
+          <UsersThree weight="fill" className="text-[var(--color-primary-text)]" />
           Komunitas {university ? `Kampus (${university})` : "Mahasiswa"}
         </motion.h1>
         <motion.p
@@ -113,7 +113,7 @@ export default function CommunityClient({
 
       {/* Community Rules Banner */}
       <div className="mb-6 bg-[var(--color-surface)] border border-[var(--color-border)] p-4 rounded-2xl flex items-start gap-3 shadow-sm">
-        <ShieldCheck size={20} className="text-[var(--color-primary)] shrink-0 mt-0.5" weight="fill" />
+        <ShieldCheck size={20} className="text-[var(--color-primary-text)] shrink-0 mt-0.5" weight="fill" />
         <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
           <strong>Etika Komunitas:</strong> Jaga sopan santun, dilarang menyebarkan materi bajakan berbayar atau melakukan ujaran kebencian. Postingan yang melanggar akan dimoderasi oleh sistem.
         </p>
@@ -125,7 +125,7 @@ export default function CommunityClient({
           onClick={() => setFilter("Semua")}
           className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
             filter === "Semua"
-              ? "bg-[var(--color-primary)] text-white shadow-sm"
+              ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
               : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
           }`}
         >
@@ -137,7 +137,7 @@ export default function CommunityClient({
             onClick={() => setFilter(c)}
             className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
               filter === c
-                ? "bg-[var(--color-primary)] text-white shadow-sm"
+                ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
                 : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
             }`}
           >
@@ -178,7 +178,7 @@ export default function CommunityClient({
           <button
             onClick={handleCreate}
             disabled={isCreating}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-white rounded-xl hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs disabled:opacity-50 shadow-sm"
+            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-xl hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs disabled:opacity-50 shadow-sm"
           >
             <Plus weight="bold" />
             <span>{isCreating ? "Menerbitkan..." : "Terbitkan Diskusi"}</span>
@@ -198,7 +198,7 @@ export default function CommunityClient({
           >
             <div className="flex justify-between items-start mb-2">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center font-bold text-xs">
+                <div className="w-9 h-9 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center font-bold text-xs">
                   {(post.user?.name || "A")[0].toUpperCase()}
                 </div>
                 <div>
@@ -230,7 +230,7 @@ export default function CommunityClient({
               <span className={`inline-block px-2.5 py-0.5 border text-[10px] font-semibold rounded-md mb-1.5 ${
                 post.category === "Berbagi Catatan"
                   ? "bg-purple-50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800 text-purple-600 dark:text-purple-400"
-                  : "bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-primary)]"
+                  : "bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-primary-text)]"
               }`}>
                 {post.category === "Berbagi Catatan" ? "📝 Berbagi Catatan" : post.category}
               </span>
@@ -244,7 +244,7 @@ export default function CommunityClient({
 
         {filteredPosts.length === 0 && (
           <div className="py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-8 text-center">
-            <UsersThree size={48} className="mb-3 opacity-30 text-[var(--color-primary)]" />
+            <UsersThree size={48} className="mb-3 opacity-30 text-[var(--color-primary-text)]" />
             <p className="text-sm font-semibold text-[var(--color-text)]">Belum ada diskusi untuk topik ini.</p>
             <p className="text-xs text-[var(--color-text-muted)] mt-1">
               Jadilah yang pertama memulai diskusi atau bertanya tugas!

@@ -16,7 +16,7 @@ export function LandingCTA() {
           initial={{ opacity: 0, y: 24 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--color-primary)] via-[var(--color-primary-dark)] to-[var(--color-ai)] p-12 text-white shadow-[var(--shadow-lg)] md:p-16"
+          className="relative overflow-hidden rounded-3xl bg-[var(--color-navy)] p-12 text-[var(--color-cloud)] shadow-[var(--shadow-lg)] md:p-16"
         >
           {/* Decorative shapes */}
           <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
@@ -26,14 +26,14 @@ export function LandingCTA() {
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
               Siap menata perjalanan belajarmu?
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-white/80 md:text-lg">
+            <p className="mt-4 text-base leading-relaxed text-[var(--color-cloud)]/80 md:text-lg">
               Bergabung dengan mahasiswa yang sudah menggunakan Satset untuk
               menghubungkan semua aspek akademik mereka.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-2xl bg-white px-7 py-3.5 text-sm font-semibold text-[var(--color-primary-dark)] shadow-[var(--shadow-md)] transition-all duration-[var(--duration-micro)] hover:bg-white/90 hover:shadow-[var(--shadow-lg)] active:scale-[0.97]"
+                className="inline-flex items-center gap-2 rounded-2xl bg-white px-7 py-3.5 text-sm font-semibold text-[var(--color-primary-text)] shadow-[var(--shadow-md)] transition-all duration-[var(--duration-micro)] hover:bg-white/90 hover:shadow-[var(--shadow-lg)] active:scale-[0.97]"
               >
                 Mulai Gratis
                 <ArrowRight size={16} weight="bold" />

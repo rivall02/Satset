@@ -284,7 +284,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={() => setShowCreate(!showCreate)}
-            className="flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-primary-hover)] active:scale-95 transition-colors"
+            className="flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-primary)] shadow-sm hover:bg-[var(--color-primary-hover)] active:scale-95 transition-colors"
           >
             <Plus size={16} weight="bold" />
             Tugas Baru
@@ -376,7 +376,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                   whileTap={{ scale: 0.95 }}
                   onClick={handleAddTask}
                   disabled={isSubmitting || !newTitle.trim()}
-                  className="rounded-xl bg-[var(--color-primary)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+                  className="rounded-xl bg-[var(--color-primary)] px-5 py-2 text-sm font-medium text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
                 >
                   {isSubmitting ? "Menyimpan..." : "Simpan Tugas"}
                 </motion.button>
@@ -407,7 +407,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
               <span
                 className={`min-w-[20px] rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   active
-                    ? "bg-[var(--color-primary-light)] text-[var(--color-primary)]"
+                    ? "bg-[var(--color-primary-light)] text-[var(--color-primary-text)]"
                     : "bg-[var(--color-surface-hover)] text-[var(--color-text-muted)]"
                 }`}
               >
@@ -443,7 +443,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                   {task.status === "DONE" ? (
                     <CheckCircle size={24} weight="fill" className="text-green-500" />
                   ) : (
-                    <Circle size={24} className="text-[var(--color-border)] group-hover:text-[var(--color-primary)]" />
+                    <Circle size={24} className="text-[var(--color-border)] group-hover:text-[var(--color-primary-text)]" />
                   )}
                 </button>
 
@@ -463,7 +463,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
 
                   <div className="flex flex-wrap items-center gap-2 mt-1.5">
                     {task.subject && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-[var(--color-primary-light)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary)]">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[var(--color-primary-light)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary-text)]">
                         <Tag size={11} />
                         {task.subject}
                       </span>
@@ -498,7 +498,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                       href={task.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[var(--color-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
+                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[var(--color-primary-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
                       title="Buka di Google Classroom"
                       aria-label="Buka di Google Classroom"
                     >
@@ -594,7 +594,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                           type="checkbox"
                           checked={selectedCourses.includes(course.id)}
                           onChange={() => toggleCourseSelection(course.id)}
-                          className="w-5 h-5 rounded border-[var(--color-border)] text-[var(--color-primary)]"
+                          className="w-5 h-5 rounded border-[var(--color-border)] text-[var(--color-primary-text)]"
                         />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-[var(--color-text)] truncate">
@@ -624,7 +624,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                       <button
                         onClick={executeClassroomSync}
                         disabled={selectedCourses.length === 0 || isSyncing}
-                        className="px-4 py-2 rounded-xl text-sm font-medium bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl text-sm font-medium bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
                       >
                         {isSyncing ? "Menyinkronkan..." : "Sinkronkan"}
                       </button>

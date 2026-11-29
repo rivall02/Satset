@@ -84,14 +84,14 @@ export function Sidebar() {
                     weight={isActive ? "fill" : "regular"}
                     className={`transition-all duration-300 ${
                       isActive
-                        ? "text-[var(--color-primary)] -translate-y-1 scale-110"
+                        ? "text-[var(--color-primary-text)] -translate-y-1 scale-110"
                         : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                     }`}
                   />
                   <span
                     className={`text-[10px] font-semibold tracking-wide transition-all duration-300 ${
                       isActive
-                        ? "text-[var(--color-primary)] opacity-100"
+                        ? "text-[var(--color-primary-text)] opacity-100"
                         : "text-[var(--color-text-muted)] opacity-0 -translate-y-2 pointer-events-none"
                     }`}
                   >
@@ -111,14 +111,14 @@ export function Sidebar() {
                 weight="regular"
                 className={`transition-all duration-300 ${
                   mobileMenuOpen
-                    ? "text-[var(--color-primary)] -translate-y-1 scale-110"
+                    ? "text-[var(--color-primary-text)] -translate-y-1 scale-110"
                     : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                 }`}
               />
               <span
                 className={`text-[10px] font-semibold tracking-wide transition-all duration-300 ${
                   mobileMenuOpen
-                    ? "text-[var(--color-primary)] opacity-100"
+                    ? "text-[var(--color-primary-text)] opacity-100"
                     : "text-[var(--color-text-muted)] opacity-0 -translate-y-2 pointer-events-none"
                 }`}
               >
@@ -170,7 +170,7 @@ export function Sidebar() {
                       <div
                         className={`flex h-13 w-13 items-center justify-center rounded-2xl transition-colors ${
                           isActive
-                            ? "bg-[var(--color-primary)] text-white shadow-md shadow-[var(--color-primary)]/40"
+                            ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-md shadow-[var(--color-primary)]/40"
                             : "bg-[var(--color-bg)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] border border-[var(--color-border)]"
                         }`}
                       >
@@ -178,7 +178,7 @@ export function Sidebar() {
                       </div>
                       <span
                         className={`text-[10px] font-semibold text-center leading-tight ${
-                          isActive ? "text-[var(--color-primary)]" : "text-[var(--color-text-muted)]"
+                          isActive ? "text-[var(--color-primary-text)]" : "text-[var(--color-text-muted)]"
                         }`}
                       >
                         {item.label}
@@ -237,10 +237,10 @@ export function Sidebar() {
             }`}
           >
             {collapsed ? (
-              <Command size={16} className="group-hover:text-[var(--color-primary)] transition-colors" />
+              <Command size={16} className="group-hover:text-[var(--color-primary-text)] transition-colors" />
             ) : (
               <>
-                <MagnifyingGlass size={16} className="group-hover:text-[var(--color-primary)] transition-colors" />
+                <MagnifyingGlass size={16} className="group-hover:text-[var(--color-primary-text)] transition-colors" />
                 <span className="flex-1 text-left group-hover:text-[var(--color-text)] transition-colors">
                   Cari cepat...
                 </span>
@@ -265,7 +265,7 @@ export function Sidebar() {
                   collapsed ? "justify-center" : ""
                 } ${
                   active
-                    ? "text-[var(--color-primary)]"
+                    ? "text-[var(--color-primary-text)]"
                     : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                 }`}
               >

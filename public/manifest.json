@@ -4,8 +4,8 @@
   "description": "Asisten belajar untuk mahasiswa Indonesia. Catatan, tugas, jadwal, dan mata kuliah dalam satu tempat.",
   "start_url": "/app",
   "display": "standalone",
-  "background_color": "#0f0f11",
-  "theme_color": "#7c5cfc",
+  "background_color": "#0E1A3F",
+  "theme_color": "#0E1A3F",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [

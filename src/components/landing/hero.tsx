@@ -21,7 +21,7 @@ export function LandingHero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-1.5 text-xs font-semibold text-[var(--color-primary)] shadow-[var(--shadow-sm)]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-1.5 text-xs font-semibold text-[var(--color-primary-text)] shadow-[var(--shadow-sm)]">
               <Lightning size={14} weight="fill" />
               AI-Powered Learning Platform
             </span>
@@ -67,7 +67,7 @@ export function LandingHero() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0 bg-[var(--color-surface)] border border-[var(--color-border)] px-3.5 py-1.5 rounded-xl shadow-[var(--shadow-sm)]">
                   <span className="text-xs font-medium text-[var(--color-text-muted)]">Level</span>
-                  <span className="text-sm font-bold text-[var(--color-primary)]">3</span>
+                  <span className="text-sm font-bold text-[var(--color-primary-text)]">3</span>
                 </div>
               </div>
             </motion.div>
@@ -89,7 +89,7 @@ export function LandingHero() {
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-primary-light)]">
-                  <Notebook size={20} weight="duotone" className="text-[var(--color-primary)]" />
+                  <Notebook size={20} weight="duotone" className="text-[var(--color-primary-text)]" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-[var(--color-text)]">Catatan Terkini</p>

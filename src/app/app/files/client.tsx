@@ -228,7 +228,7 @@ export default function FilesClient({
             animate={{ opacity: 1, y: 0 }}
             className="text-3xl font-bold text-[var(--color-text)] tracking-tight flex items-center gap-3"
           >
-            <FolderOpen weight="fill" className="text-[var(--color-primary)]" />
+            <FolderOpen weight="fill" className="text-[var(--color-primary-text)]" />
             Belajar
           </motion.h1>
           <motion.p
@@ -252,7 +252,7 @@ export default function FilesClient({
           <button
             onClick={handleUploadClick}
             disabled={isUploading}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-white rounded-xl hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-sm shadow-sm disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-xl hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-sm shadow-sm disabled:opacity-50"
           >
             {isUploading ? (
               <SpinnerGap size={18} className="animate-spin" />
@@ -281,7 +281,7 @@ export default function FilesClient({
             }}
             className="flex items-center gap-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm hover:bg-[var(--color-surface-hover)] active:scale-95 transition-colors"
           >
-            <Lightning size={16} weight="duotone" className="text-[var(--color-primary)]" />
+            <Lightning size={16} weight="duotone" className="text-[var(--color-primary-text)]" />
             Sync Classroom
           </button>
         </motion.div>
@@ -296,7 +296,7 @@ export default function FilesClient({
           className="bg-gradient-to-br from-[var(--color-primary-light)] to-[var(--color-surface)] rounded-2xl p-5 border border-[var(--color-primary)]/20 shadow-sm cursor-pointer hover:shadow-md transition-shadow"
           onClick={() => files.length > 0 ? handleSummarize(files[0]) : toast.info("Upload file terlebih dahulu.")}
         >
-          <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)] text-white flex items-center justify-center mb-3">
+          <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] flex items-center justify-center mb-3">
             <BookOpen size={20} weight="fill" />
           </div>
           <h3 className="text-sm font-bold text-[var(--color-text)] mb-1">Rangkum Materi</h3>
@@ -365,7 +365,7 @@ export default function FilesClient({
           >
             <div>
               <div className="flex justify-between items-start mb-4">
-                <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
                   {file.type === "pdf" ? (
                     <FilePdf size={26} weight="fill" />
                   ) : (
@@ -411,7 +411,7 @@ export default function FilesClient({
 
         {filteredFiles.length === 0 && (
           <div className="col-span-full py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-8">
-            <FolderOpen size={48} className="mb-3 opacity-30 text-[var(--color-primary)]" />
+            <FolderOpen size={48} className="mb-3 opacity-30 text-[var(--color-primary-text)]" />
             <p className="text-sm font-semibold text-[var(--color-text)]">
               {search ? "Tidak ada dokumen yang cocok." : "Belum ada dokumen yang diunggah."}
             </p>
@@ -426,12 +426,12 @@ export default function FilesClient({
       <div className="mt-10 pt-8 border-t border-[var(--color-border)]">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-[var(--color-text)] flex items-center gap-2">
-            <GraduationCap size={22} className="text-[var(--color-primary)]" weight="fill" />
+            <GraduationCap size={22} className="text-[var(--color-primary-text)]" weight="fill" />
             Mata Kuliah
           </h2>
           <button
             onClick={() => setShowCourseModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--color-primary)] text-white text-xs font-semibold hover:bg-[var(--color-primary-hover)] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] text-xs font-semibold hover:bg-[var(--color-primary-hover)] transition-colors"
           >
             <Plus size={16} weight="bold" />
             Upload / Buat
@@ -456,7 +456,7 @@ export default function FilesClient({
             }}
             className="flex items-center gap-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-text)] shadow-sm hover:bg-[var(--color-surface-hover)] active:scale-95 transition-colors"
           >
-            <Lightning size={16} weight="duotone" className="text-[var(--color-primary)]" />
+            <Lightning size={16} weight="duotone" className="text-[var(--color-primary-text)]" />
             Sync Classroom
           </button>
         </div>
@@ -469,7 +469,7 @@ export default function FilesClient({
                 className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow"
               >
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
                     <GraduationCap size={20} weight="fill" />
                   </div>
                   <div>
@@ -485,7 +485,7 @@ export default function FilesClient({
           </div>
         ) : (
           <div className="py-8 text-center bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl">
-            <GraduationCap size={36} className="mx-auto mb-2 opacity-30 text-[var(--color-primary)]" />
+            <GraduationCap size={36} className="mx-auto mb-2 opacity-30 text-[var(--color-primary-text)]" />
             <p className="text-sm font-medium text-[var(--color-text-muted)]">Belum ada mata kuliah.</p>
           </div>
         )}
@@ -557,7 +557,7 @@ export default function FilesClient({
                 <div>
                   <div className="flex items-center justify-between mb-4 text-xs text-[var(--color-text-muted)]">
                     <span>Soal {currentQuizIndex + 1} dari {quizQuestions.length}</span>
-                    <span className="font-bold text-[var(--color-primary)]">Skor: {quizScore}</span>
+                    <span className="font-bold text-[var(--color-primary-text)]">Skor: {quizScore}</span>
                   </div>
                   <div className="bg-[var(--color-bg)] rounded-xl p-4 mb-4 border border-[var(--color-border)]">
                     <p className="text-sm font-semibold text-[var(--color-text)]">
@@ -593,7 +593,7 @@ export default function FilesClient({
                         setActiveFeature(null);
                         setQuizQuestions([]);
                       }}
-                      className="w-full py-2.5 rounded-xl bg-[var(--color-primary)] text-white font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors"
+                      className="w-full py-2.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors"
                     >
                       {currentQuizIndex < quizQuestions.length - 1 ? "Soal Berikutnya" : "Selesai"}
                     </button>
@@ -676,7 +676,7 @@ export default function FilesClient({
                 <button onClick={() => setShowCourseModal(false)} className="px-4 py-2 rounded-xl text-sm font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)]">
                   Batal
                 </button>
-                <button onClick={handleCreateCourse} className="px-5 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold text-sm hover:bg-[var(--color-primary-hover)]">
+                <button onClick={handleCreateCourse} className="px-5 py-2 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)]">
                   Simpan
                 </button>
               </div>

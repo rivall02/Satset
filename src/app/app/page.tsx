@@ -198,7 +198,7 @@ export default function DashboardPage() {
             {activeSession ? (
               <button
                 onClick={() => setShowSessionModal(true)}
-                className="text-xs font-semibold px-2.5 py-1 bg-[var(--color-primary-light)] text-[var(--color-primary)] rounded-lg hover:bg-[var(--color-primary)] hover:text-white transition-colors flex items-center gap-1"
+                className="text-xs font-semibold px-2.5 py-1 bg-[var(--color-primary-light)] text-[var(--color-primary-text)] rounded-lg hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-colors flex items-center gap-1"
               >
                 <Stack size={12} weight="fill" />
                 {activeSession.name}
@@ -206,7 +206,7 @@ export default function DashboardPage() {
             ) : (
               <button
                 onClick={() => setShowNewSession(true)}
-                className="text-xs font-semibold px-2.5 py-1 bg-[var(--color-primary-light)] text-[var(--color-primary)] rounded-lg hover:bg-[var(--color-primary)] hover:text-white transition-colors flex items-center gap-1"
+                className="text-xs font-semibold px-2.5 py-1 bg-[var(--color-primary-light)] text-[var(--color-primary-text)] rounded-lg hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-colors flex items-center gap-1"
               >
                 <Plus size={12} weight="bold" />
                 Buat Sesi
@@ -226,7 +226,7 @@ export default function DashboardPage() {
             onClick={() => setShowSessionModal(true)}
             className="flex-1 md:flex-initial text-xs font-semibold bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 outline-none text-[var(--color-text)] cursor-pointer hover:border-[var(--color-primary)] transition-colors shadow-[var(--shadow-sm)] flex items-center gap-2"
           >
-            <Stack size={14} className="text-[var(--color-primary)]" />
+            <Stack size={14} className="text-[var(--color-primary-text)]" />
             {activeSession ? "Ganti Sesi" : "Buat Sesi"}
           </button>
 
@@ -328,10 +328,10 @@ export default function DashboardPage() {
           >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <CalendarDots size={20} weight="duotone" className="text-[var(--color-primary)]" />
+                <CalendarDots size={20} weight="duotone" className="text-[var(--color-primary-text)]" />
                 <h2 className="text-sm font-bold text-[var(--color-text)]">Jadwal Hari Ini</h2>
               </div>
-              <Link href="/app/schedule" className="text-xs font-semibold text-[var(--color-primary)] hover:underline">
+              <Link href="/app/schedule" className="text-xs font-semibold text-[var(--color-primary-text)] hover:underline">
                 Buka Kalender
               </Link>
             </div>
@@ -342,7 +342,7 @@ export default function DashboardPage() {
                     key={item.id}
                     className="flex items-start gap-3 p-2.5 rounded-xl bg-[var(--color-bg)] border-l-4 border-[var(--color-primary)]"
                   >
-                    <span className="text-xs font-mono font-semibold text-[var(--color-primary)] w-14 shrink-0 pt-0.5">
+                    <span className="text-xs font-mono font-semibold text-[var(--color-primary-text)] w-14 shrink-0 pt-0.5">
                       {item.startTime || "--:--"}
                     </span>
                     <div className="flex-1 min-w-0">
@@ -372,12 +372,12 @@ export default function DashboardPage() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Target size={20} weight="duotone" className="text-[var(--color-primary)]" />
+                <Target size={20} weight="duotone" className="text-[var(--color-primary-text)]" />
                 <h2 className="text-base font-bold text-[var(--color-text)]">Tugas Mendatang</h2>
               </div>
               <Link
                 href="/app/tasks"
-                className="flex items-center gap-1 text-xs font-semibold text-[var(--color-primary)] hover:underline"
+                className="flex items-center gap-1 text-xs font-semibold text-[var(--color-primary-text)] hover:underline"
               >
                 Lihat Semua <ArrowRight size={12} />
               </Link>
@@ -394,7 +394,7 @@ export default function DashboardPage() {
                       <p className="text-sm font-semibold text-[var(--color-text)] truncate">{task.title}</p>
                       <div className="flex items-center gap-3 mt-1 text-xs text-[var(--color-text-muted)]">
                         {task.subject && (
-                          <span className="font-medium text-[var(--color-primary)]">{task.subject}</span>
+                          <span className="font-medium text-[var(--color-primary-text)]">{task.subject}</span>
                         )}
                         <span className="inline-flex items-center gap-1">
                           <Clock size={11} />
@@ -409,7 +409,7 @@ export default function DashboardPage() {
                 ))
               ) : (
                 <div className="py-10 text-center flex flex-col items-center justify-center text-[var(--color-text-muted)]">
-                  <CheckSquare size={40} className="mb-2 opacity-40 text-[var(--color-primary)]" />
+                  <CheckSquare size={40} className="mb-2 opacity-40 text-[var(--color-primary-text)]" />
                   <p className="text-sm font-semibold text-[var(--color-text)]">Semua tugas beres!</p>
                   <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
                     Tidak ada tugas yang menunggu saat ini.
@@ -422,7 +422,7 @@ export default function DashboardPage() {
           <div className="pt-4 mt-4 border-t border-[var(--color-border)] flex justify-end">
             <Link
               href="/app/tasks"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-colors"
             >
               <Plus size={14} weight="bold" />
               <span>Tambah Tugas Baru</span>
@@ -485,10 +485,10 @@ export default function DashboardPage() {
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <CalendarDots size={20} weight="duotone" className="text-[var(--color-primary)]" />
+                <CalendarDots size={20} weight="duotone" className="text-[var(--color-primary-text)]" />
                 <h2 className="text-base font-bold text-[var(--color-text)]">Jadwal Hari Ini</h2>
               </div>
-              <Link href="/app/schedule" className="text-xs font-semibold text-[var(--color-primary)] hover:underline">
+              <Link href="/app/schedule" className="text-xs font-semibold text-[var(--color-primary-text)] hover:underline">
                 Buka Kalender
               </Link>
             </div>
@@ -500,7 +500,7 @@ export default function DashboardPage() {
                     key={item.id}
                     className="flex items-start gap-3 p-2.5 rounded-xl bg-[var(--color-bg)] border-l-4 border-[var(--color-primary)]"
                   >
-                    <span className="text-xs font-mono font-semibold text-[var(--color-primary)] w-14 shrink-0 pt-0.5">
+                    <span className="text-xs font-mono font-semibold text-[var(--color-primary-text)] w-14 shrink-0 pt-0.5">
                       {item.startTime || "--:--"}
                     </span>
                     <div className="flex-1 min-w-0">
@@ -529,12 +529,12 @@ export default function DashboardPage() {
         >
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Notebook size={20} weight="duotone" className="text-[var(--color-primary)]" />
+              <Notebook size={20} weight="duotone" className="text-[var(--color-primary-text)]" />
               <h2 className="text-base font-bold text-[var(--color-text)]">Catatan Terkini</h2>
             </div>
             <Link
               href="/app/notes"
-              className="flex items-center gap-1 text-xs font-semibold text-[var(--color-primary)] hover:underline"
+              className="flex items-center gap-1 text-xs font-semibold text-[var(--color-primary-text)] hover:underline"
             >
               Semua Catatan <ArrowRight size={12} />
             </Link>
@@ -549,7 +549,7 @@ export default function DashboardPage() {
                   className="p-4 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 transition-colors group flex flex-col justify-between"
                 >
                   <div>
-                    <h3 className="text-xs font-bold text-[var(--color-text)] group-hover:text-[var(--color-primary)] transition-colors truncate">
+                    <h3 className="text-xs font-bold text-[var(--color-text)] group-hover:text-[var(--color-primary-text)] transition-colors truncate">
                       {note.title}
                     </h3>
                     <p className="text-[11px] text-[var(--color-text-muted)] line-clamp-2 mt-1.5">
@@ -589,7 +589,7 @@ export default function DashboardPage() {
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-[var(--color-text)] flex items-center gap-2">
-                  <Stack size={20} className="text-[var(--color-primary)]" />
+                  <Stack size={20} className="text-[var(--color-primary-text)]" />
                   Kelola Sesi
                 </h3>
                 <button
@@ -625,7 +625,7 @@ export default function DashboardPage() {
                       </p>
                     </button>
                     {activeSession?.id === session.id && (
-                      <Check size={18} className="text-[var(--color-primary)]" weight="bold" />
+                      <Check size={18} className="text-[var(--color-primary-text)]" weight="bold" />
                     )}
                     <button
                       onClick={() => handleDeleteSession(session.id)}
@@ -693,7 +693,7 @@ export default function DashboardPage() {
                     </button>
                     <button
                       onClick={handleCreateSession}
-                      className="flex-1 px-4 py-2 rounded-xl text-sm font-medium bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
+                      className="flex-1 px-4 py-2 rounded-xl text-sm font-medium bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
                     >
                       Buat Sesi
                     </button>
@@ -702,7 +702,7 @@ export default function DashboardPage() {
               ) : (
                 <button
                   onClick={() => setShowNewSession(true)}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
                 >
                   <Plus size={16} weight="bold" />
                   Buat Sesi Baru

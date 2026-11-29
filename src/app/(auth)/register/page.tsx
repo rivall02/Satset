@@ -92,7 +92,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full py-3.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white rounded-xl font-semibold text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50 shadow-sm"
+          className="w-full py-3.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-on-primary)] rounded-xl font-semibold text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50 shadow-sm"
         >
           {isPending ? "Mendaftarkan Akun..." : "Daftar Akun"}
           {!isPending && <ArrowRight weight="bold" className="group-hover:translate-x-1 transition-transform" />}
@@ -111,13 +111,13 @@ export default function RegisterPage() {
         disabled={isGoogleLoading}
         className="mt-6 w-full py-3 px-4 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl font-semibold text-xs text-[var(--color-text)] flex items-center justify-center gap-3 hover:bg-[var(--color-surface-hover)] transition-colors disabled:opacity-50 shadow-sm"
       >
-        <GoogleLogo weight="bold" className="text-lg text-[var(--color-primary)]" />
+        <GoogleLogo weight="bold" className="text-lg text-[var(--color-primary-text)]" />
         {isGoogleLoading ? "Menghubungkan ke Google..." : "Daftar dengan Akun Google"}
       </button>
 
       <p className="mt-8 text-center text-xs text-[var(--color-text-muted)]">
         Sudah memiliki akun?{" "}
-        <Link href="/login" className="font-semibold text-[var(--color-primary)] hover:underline">
+        <Link href="/login" className="font-semibold text-[var(--color-primary-text)] hover:underline">
           Masuk di sini
         </Link>
       </p>

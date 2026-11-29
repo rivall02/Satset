@@ -29,7 +29,7 @@ export default async function AdminDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="p-6 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm">
             <h3 className="text-sm font-medium text-[var(--color-text-muted)]">Total Users</h3>
-            <p className="text-4xl font-bold text-[var(--color-primary)] mt-2">{userCount}</p>
+            <p className="text-4xl font-bold text-[var(--color-primary-text)] mt-2">{userCount}</p>
           </div>
           <div className="p-6 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm">
             <h3 className="text-sm font-medium text-[var(--color-text-muted)]">Total Tasks</h3>

@@ -113,7 +113,7 @@ export function AlarmClock({ initialAlarms }: { initialAlarms: AlarmConfig[] }) 
           className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[var(--color-surface)] rounded-2xl p-8 w-full max-w-md shadow-2xl z-50 border border-[var(--color-primary)]"
         >
           <div className="text-center">
-            <span className="text-6xl font-bold text-[var(--color-primary)] mb-2">
+            <span className="text-6xl font-bold text-[var(--color-primary-text)] mb-2">
               🔔
             </span>
             <h3 className="text-2xl font-bold mb-2">Alarm!</h3>
@@ -123,13 +123,13 @@ export function AlarmClock({ initialAlarms }: { initialAlarms: AlarmConfig[] }) 
             <div className="flex gap-3">
               <button
                 onClick={snoozeAlarm}
-                className="flex-1 rounded-lg bg-[var(--color-accent-lime)] px-4 py-2 text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-accent-lime-hover)]"
+                className="flex-1 rounded-lg bg-[var(--color-accent-lime)] px-4 py-2 text-sm font-medium text-[var(--color-primary-text)] hover:bg-[var(--color-accent-lime-hover)]"
               >
                 Snooze (5 menit)
               </button>
               <button
                 onClick={dismissAlarm}
-                className="flex-1 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)]"
+                className="flex-1 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
               >
                 Dismiss
               </button>
@@ -158,7 +158,7 @@ export function AlarmClock({ initialAlarms }: { initialAlarms: AlarmConfig[] }) 
                 ]
               )
             }
-            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)] transition-colors"
+            className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors"
           >
             Tambah Alarm
           </button>

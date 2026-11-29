@@ -63,7 +63,7 @@ export default function AIPage() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[var(--color-primary)] to-[var(--color-ai)] text-white flex items-center justify-center mb-3 shadow-[var(--shadow-md)]"
+            className="w-14 h-14 rounded-2xl bg-[var(--color-primary)] text-[var(--color-on-primary)] flex items-center justify-center mb-3 shadow-[var(--shadow-md)]"
           >
             <Sparkle weight="fill" className="text-2xl" />
           </motion.div>
@@ -94,7 +94,7 @@ export default function AIPage() {
                   onClick={() => setSelectedModel(m.id)}
                   className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                     isSelected
-                      ? "bg-[var(--color-primary)] text-white shadow-[var(--shadow-sm)] scale-[1.02]"
+                      ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-sm)] scale-[1.02]"
                       : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                   }`}
                 >
@@ -102,7 +102,7 @@ export default function AIPage() {
                   <span>{m.name}</span>
                   <span
                     className={`text-[9px] px-1.5 py-0.5 rounded-md ${
-                      isSelected ? "bg-white/20 text-white" : "bg-[var(--color-bg)] text-[var(--color-text-muted)]"
+                      isSelected ? "bg-[var(--color-navy)]/10 text-[var(--color-on-primary)]" : "bg-[var(--color-bg)] text-[var(--color-text-muted)]"
                     }`}
                   >
                     {m.badge}
@@ -126,7 +126,7 @@ export default function AIPage() {
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
                     msg.role === "user"
-                      ? "bg-[var(--color-primary)] text-white"
+                      ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
                       : "bg-[var(--color-ai)]/20 text-[var(--color-ai)]"
                   }`}
                 >
@@ -135,7 +135,7 @@ export default function AIPage() {
                 <div
                   className={`p-4 rounded-2xl max-w-[85%] text-xs sm:text-sm leading-relaxed shadow-xs ${
                     msg.role === "user"
-                      ? "bg-[var(--color-primary)] text-white rounded-tr-none"
+                      ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-tr-none"
                       : "bg-[var(--color-surface)] border border-[var(--color-border)] rounded-tl-none text-[var(--color-text)]"
                   }`}
                 >
@@ -183,7 +183,7 @@ export default function AIPage() {
                 onClick={() => handleSend(item.text)}
                 className="p-3.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-surface-hover)] transition-all text-left group shadow-xs"
               >
-                <div className="text-[var(--color-primary)] mb-1.5">{item.icon}</div>
+                <div className="text-[var(--color-primary-text)] mb-1.5">{item.icon}</div>
                 <span className="text-xs font-semibold text-[var(--color-text)] leading-snug">{item.text}</span>
               </motion.button>
             ))}
@@ -193,7 +193,7 @@ export default function AIPage() {
         <div className="relative">
           <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-primary)]/20 via-[var(--color-ai)]/20 to-pink-500/20 blur-xl opacity-40 rounded-full" />
           <div className="relative bg-[var(--color-surface)] rounded-2xl p-1.5 border border-[var(--color-border)] shadow-[var(--shadow-md)] flex items-center pr-2">
-            <div className="pl-3 pr-2 text-[var(--color-primary)]">
+            <div className="pl-3 pr-2 text-[var(--color-primary-text)]">
               <Sparkle weight="fill" size={18} />
             </div>
             <input
@@ -215,7 +215,7 @@ export default function AIPage() {
               disabled={!query.trim() || isTyping}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs ${
                 query.trim() && !isTyping
-                  ? "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] active:scale-95"
+                  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] active:scale-95"
                   : "bg-[var(--color-bg)] text-[var(--color-text-muted)] cursor-not-allowed"
               }`}
             >

@@ -139,7 +139,7 @@ export default function SettingsClient({
           className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
         >
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)]">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
               <User size={20} weight="duotone" />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Profile & Akademik</h2>
@@ -147,7 +147,7 @@ export default function SettingsClient({
 
           <div className="space-y-4">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center font-bold text-xl">
+              <div className="w-16 h-16 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center font-bold text-xl">
                 {displayName ? displayName.substring(0, 2).toUpperCase() : "NL"}
               </div>
               <div>
@@ -197,7 +197,7 @@ export default function SettingsClient({
                 <div className="flex justify-end pt-2">
                   <button
                     onClick={handleSaveProfile}
-                    className="px-4 py-2 bg-[var(--color-primary)] text-white rounded-xl text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
+                    className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-xl text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
                   >
                     Simpan Profil
                   </button>
@@ -267,7 +267,7 @@ export default function SettingsClient({
                       </button>
                     </>
                   ) : (
-                    <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] transition-colors">
+                    <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors">
                       <Plugs size={12} />
                       Hubungkan
                     </button>
@@ -327,7 +327,7 @@ export default function SettingsClient({
           className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
         >
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)]">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
               <Translate size={20} weight="duotone" />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Bahasa & Waktu</h2>
@@ -383,7 +383,7 @@ export default function SettingsClient({
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => handleSaveSettings("Bahasa & Waktu")}
-                className="px-4 py-2 bg-[var(--color-primary)] text-white rounded-xl text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
+                className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-xl text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
               >
                 Simpan
               </button>
@@ -444,7 +444,7 @@ export default function SettingsClient({
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => handleSaveSettings("Notifikasi")}
-                className="px-4 py-2 bg-[var(--color-primary)] text-white rounded-xl text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
+                className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-xl text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
               >
                 Simpan
               </button>
@@ -485,7 +485,7 @@ export default function SettingsClient({
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => handleSaveSettings("Privasi")}
-                className="px-4 py-2 bg-[var(--color-primary)] text-white rounded-xl text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
+                className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-xl text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
               >
                 Simpan
               </button>
@@ -511,7 +511,7 @@ export default function SettingsClient({
             <div className="p-4 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
               <p className="text-sm text-[var(--color-text)]">
                 <span className="font-medium">Paket:</span>{" "}
-                <span className={initialProfile.subscriptionPlan === "PRO" ? "text-[var(--color-primary)] font-semibold" : ""}>
+                <span className={initialProfile.subscriptionPlan === "PRO" ? "text-[var(--color-primary-text)] font-semibold" : ""}>
                   {initialProfile.subscriptionPlan === "PRO" ? "Akademik Pro" : "Paket Dasar (Free)"}
                 </span>
               </p>
@@ -539,7 +539,7 @@ export default function SettingsClient({
           className="bg-[var(--color-surface)] rounded-3xl p-6 md:p-8 border border-[var(--color-border)] shadow-sm"
         >
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)]">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
               <Info size={20} weight="duotone" />
             </div>
             <h2 className="text-xl font-bold text-[var(--color-text)]">Tentang Satset</h2>
@@ -559,11 +559,11 @@ export default function SettingsClient({
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-bg)]">
               <span className="text-sm text-[var(--color-text-muted)]">Ketentuan & Privasi</span>
-              <a href="#" className="text-sm font-medium text-[var(--color-primary)] hover:underline">Lihat Dokumen</a>
+              <a href="#" className="text-sm font-medium text-[var(--color-primary-text)] hover:underline">Lihat Dokumen</a>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-bg)]">
               <span className="text-sm text-[var(--color-text-muted)]">Feedback</span>
-              <a href="#" className="text-sm font-medium text-[var(--color-primary)] hover:underline">Kirim Masukan</a>
+              <a href="#" className="text-sm font-medium text-[var(--color-primary-text)] hover:underline">Kirim Masukan</a>
             </div>
           </div>
         </motion.div>

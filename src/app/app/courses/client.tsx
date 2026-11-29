@@ -419,7 +419,7 @@ export default function CoursesClient({
             animate={{ opacity: 1, y: 0 }}
             className="text-3xl font-bold text-[var(--color-text)] tracking-tight flex items-center gap-3"
           >
-            <GraduationCap weight="fill" className="text-[var(--color-primary)]" />
+            <GraduationCap weight="fill" className="text-[var(--color-primary-text)]" />
             Belajar
           </motion.h1>
           <motion.p
@@ -436,7 +436,7 @@ export default function CoursesClient({
           <button
             onClick={handleSyncClassroom}
             disabled={isSyncing || isLoadingCourses}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary-text)] transition-colors disabled:opacity-50"
           >
             {isSyncing ? (
               <ArrowsClockwise size={14} className="animate-spin" />
@@ -451,7 +451,7 @@ export default function CoursesClient({
               onClick={() => setActiveTab("modul")}
               className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
                 activeTab === "modul"
-                  ? "bg-[var(--color-primary)] text-white"
+                  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
                   : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
               }`}
             >
@@ -464,7 +464,7 @@ export default function CoursesClient({
               onClick={() => setActiveTab("catatan")}
               className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
                 activeTab === "catatan"
-                  ? "bg-[var(--color-primary)] text-white"
+                  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
                   : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
               }`}
             >
@@ -498,7 +498,7 @@ export default function CoursesClient({
                 <button
                   onClick={executeClassroomSync}
                   disabled={selectedClassroomCourses.length === 0 || isSyncing}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[var(--color-primary)] text-white rounded-lg hover:bg-[var(--color-primary-hover)] transition-colors disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-lg hover:bg-[var(--color-primary-hover)] transition-colors disabled:opacity-50"
                 >
                   {isSyncing ? (
                     <ArrowsClockwise size={12} className="animate-spin" />
@@ -528,7 +528,7 @@ export default function CoursesClient({
                     type="checkbox"
                     checked={selectedClassroomCourses.includes(course.id)}
                     onChange={() => toggleClassroomCourse(course.id)}
-                    className="w-4 h-4 rounded border-[var(--color-border)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]"
+                    className="w-4 h-4 rounded border-[var(--color-border)] text-[var(--color-primary-text)] focus:ring-[var(--color-primary)]"
                   />
                   <div className="flex-1">
                     <p className="text-xs font-semibold text-[var(--color-text)]">{course.name}</p>
@@ -575,7 +575,7 @@ export default function CoursesClient({
                 <button
                   onClick={handleCreate}
                   disabled={isCreating}
-                  className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-white rounded-xl hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs self-end disabled:opacity-50 shadow-sm"
+                  className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-xl hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs self-end disabled:opacity-50 shadow-sm"
                 >
                   <Plus weight="bold" />
                   <span>{isCreating ? "Menyimpan..." : "Tambah Modul"}</span>
@@ -596,7 +596,7 @@ export default function CoursesClient({
                 >
                   <div>
                     <div className="flex justify-between items-start mb-4">
-                      <div className="w-12 h-12 rounded-2xl bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-2xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
                         {course.courseId ? (
                           <GoogleLogo size={24} weight="fill" />
                         ) : (
@@ -633,7 +633,7 @@ export default function CoursesClient({
 
               {courses.length === 0 && (
                 <div className="col-span-full py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-8 text-center">
-                  <GraduationCap size={48} className="mb-3 opacity-30 text-[var(--color-primary)]" />
+                  <GraduationCap size={48} className="mb-3 opacity-30 text-[var(--color-primary-text)]" />
                   <p className="text-sm font-semibold text-[var(--color-text)]">Belum ada modul belajar.</p>
                   <p className="text-xs text-[var(--color-text-muted)] mt-1">
                     Tambahkan mata kuliah atau materi yang ingin kamu kuasai semester ini.
@@ -657,7 +657,7 @@ export default function CoursesClient({
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center">
                   {selectedCourse.courseId ? (
                     <GoogleLogo size={20} weight="fill" />
                   ) : (
@@ -689,7 +689,7 @@ export default function CoursesClient({
                     key={doc.id}
                     className="flex items-center gap-3 p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] transition-colors group"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center shrink-0">
                       <FileText size={18} weight="fill" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -721,7 +721,7 @@ export default function CoursesClient({
                           href={doc.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] rounded-lg hover:bg-[var(--color-primary-light)] transition-colors"
+                          className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-primary-text)] rounded-lg hover:bg-[var(--color-primary-light)] transition-colors"
                           title="Buka file"
                         >
                           <LinkIcon size={14} />
@@ -743,7 +743,7 @@ export default function CoursesClient({
 
             {/* Upload Button */}
             <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
-              <label className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary)] font-semibold text-xs cursor-pointer hover:bg-[var(--color-primary)] hover:text-white transition-colors">
+              <label className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] font-semibold text-xs cursor-pointer hover:bg-[var(--color-primary)] hover:text-[var(--color-on-primary)] transition-colors">
                 <CloudArrowUp size={16} />
                 <span>Tambah Materi Manual</span>
                 <input
@@ -800,7 +800,7 @@ export default function CoursesClient({
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={createNewNote}
-                  className="flex items-center justify-center rounded-xl bg-[var(--color-primary)] p-2 text-white shadow-sm hover:bg-[var(--color-primary-hover)] transition-colors"
+                  className="flex items-center justify-center rounded-xl bg-[var(--color-primary)] p-2 text-[var(--color-on-primary)] shadow-sm hover:bg-[var(--color-primary-hover)] transition-colors"
                   aria-label="Catatan baru"
                 >
                   <Plus size={18} weight="bold" />
@@ -844,7 +844,7 @@ export default function CoursesClient({
                       onClick={() => setVisibilityFilter(tab.id as any)}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
                         visibilityFilter === tab.id
-                          ? "bg-[var(--color-primary)] text-white"
+                          ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
                           : "bg-[var(--color-bg)] text-[var(--color-text-muted)]"
                       }`}
                     >
@@ -874,7 +874,7 @@ export default function CoursesClient({
                       <div className="flex items-start justify-between gap-2">
                         <p
                           className={`text-sm font-semibold truncate flex-1 ${
-                            selectedNote?.id === note.id ? "text-[var(--color-primary)]" : "text-[var(--color-text)]"
+                            selectedNote?.id === note.id ? "text-[var(--color-primary-text)]" : "text-[var(--color-text)]"
                           }`}
                         >
                           {note.title}
@@ -887,7 +887,7 @@ export default function CoursesClient({
                             }}
                             className={`h-5 w-5 flex items-center justify-center rounded-md transition-colors ${
                               note.visibility === "public"
-                                ? "text-[var(--color-primary)]"
+                                ? "text-[var(--color-primary-text)]"
                                 : "text-[var(--color-text-muted)]"
                             }`}
                             title={note.visibility === "public" ? "Publik" : "Privat"}
@@ -988,7 +988,7 @@ export default function CoursesClient({
                       <motion.button
                         whileTap={{ scale: 0.95 }}
                         onClick={() => performSave(selectedNote.id, editorTitle, editorContent)}
-                        className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-primary)] text-white text-xs font-semibold"
+                        className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] text-xs font-semibold"
                       >
                         <FloppyDisk size={14} weight="bold" />
                         <span className="hidden sm:inline">Simpan</span>

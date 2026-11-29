@@ -58,7 +58,7 @@ export function LandingNav() {
             </Link>
             <Link
               href="/register"
-              className="rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-sm)] transition-all duration-[var(--duration-micro)] hover:bg-[var(--color-primary-hover)] hover:shadow-[var(--shadow-md)] active:scale-[0.98]"
+              className="rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-on-primary)] shadow-[var(--shadow-sm)] transition-all duration-[var(--duration-micro)] hover:bg-[var(--color-primary-hover)] hover:shadow-[var(--shadow-md)] active:scale-[0.98]"
             >
               Mulai Gratis
             </Link>
@@ -105,7 +105,7 @@ export function LandingNav() {
               </Link>
               <Link
                 href="/register"
-                className="rounded-xl bg-[var(--color-primary)] px-4 py-3 text-center text-sm font-semibold text-white"
+                className="rounded-xl bg-[var(--color-primary)] px-4 py-3 text-center text-sm font-semibold text-[var(--color-on-primary)]"
               >
                 Mulai Gratis
               </Link>

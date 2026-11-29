@@ -113,7 +113,7 @@ export function AIChat() {
                     <div
                       className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
                         msg.role === "user"
-                          ? "bg-[var(--color-primary)] text-white rounded-tr-sm"
+                          ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-tr-sm"
                           : "bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] rounded-tl-sm"
                       }`}
                     >

@@ -129,7 +129,7 @@ export function CommandCenter() {
                         onClick={() => handleNavigate(item.href)}
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[var(--color-surface-hover)] transition-colors text-left text-sm text-[var(--color-text)] font-medium"
                       >
-                        <span className="text-[var(--color-primary)]">{item.icon}</span>
+                        <span className="text-[var(--color-primary-text)]">{item.icon}</span>
                         <span>{item.name}</span>
                       </button>
                     ))}
@@ -148,7 +148,7 @@ export function CommandCenter() {
                         onClick={() => handleNavigate(item.href)}
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[var(--color-surface-hover)] transition-colors text-left text-sm text-[var(--color-text)] font-medium"
                       >
-                        <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center shrink-0 text-xs">
+                        <div className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center shrink-0 text-xs">
                           {item.icon}
                         </div>
                         <span>{item.name}</span>

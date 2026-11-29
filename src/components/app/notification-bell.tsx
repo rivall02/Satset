@@ -45,7 +45,7 @@ export function NotificationBell({ isMobileInline = false }: { isMobileInline?: 
         <Bell
           size={19}
           weight={unreadCount > 0 ? "fill" : "regular"}
-          className={unreadCount > 0 ? "text-[var(--color-primary)]" : ""}
+          className={unreadCount > 0 ? "text-[var(--color-primary-text)]" : ""}
         />
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white ring-2 ring-[var(--color-surface)]">
@@ -66,7 +66,7 @@ export function NotificationBell({ isMobileInline = false }: { isMobileInline?: 
             <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3 bg-[var(--color-bg)]/60 backdrop-blur-sm">
               <h3 className="text-xs font-bold text-[var(--color-text)] tracking-wide">Pemberitahuan</h3>
               {unreadCount > 0 && (
-                <span className="text-[10px] bg-[var(--color-primary)]/10 text-[var(--color-primary)] px-2 py-0.5 rounded-full font-semibold">
+                <span className="text-[10px] bg-[var(--color-primary)]/10 text-[var(--color-primary-text)] px-2 py-0.5 rounded-full font-semibold">
                   {unreadCount} Baru
                 </span>
               )}
@@ -74,7 +74,7 @@ export function NotificationBell({ isMobileInline = false }: { isMobileInline?: 
             <div className="max-h-80 overflow-y-auto p-2">
               {notifications.length === 0 ? (
                 <div className="py-8 text-center text-xs text-[var(--color-text-muted)] flex flex-col items-center gap-2">
-                  <CheckCircle size={24} weight="duotone" className="text-[var(--color-primary)]" />
+                  <CheckCircle size={24} weight="duotone" className="text-[var(--color-primary-text)]" />
                   <span>Semua tugas aman, belum ada notifikasi baru!</span>
                 </div>
               ) : (

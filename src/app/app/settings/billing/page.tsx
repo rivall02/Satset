@@ -77,15 +77,15 @@ export default function BillingPage() {
 
         {/* Pro Tier */}
         <div className="rounded-3xl border-2 border-[var(--color-primary)] bg-[var(--color-surface)] p-6 shadow-md relative overflow-hidden flex flex-col justify-between">
-          <div className="absolute top-0 right-0 bg-[var(--color-primary)] text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
+          <div className="absolute top-0 right-0 bg-[var(--color-primary)] text-[var(--color-on-primary)] text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
             Akademik Pro
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-xl font-bold text-[var(--color-primary)]">Paket Pro</h2>
+              <h2 className="text-xl font-bold text-[var(--color-primary-text)]">Paket Pro</h2>
               {isPro && (
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)]">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)]">
                   Paket Aktif
                 </span>
               )}
@@ -98,19 +98,19 @@ export default function BillingPage() {
 
             <ul className="space-y-3 mb-6">
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary)] shrink-0" weight="fill" />
+                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
                 Semua Fitur Paket Dasar
               </li>
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary)] shrink-0" weight="fill" />
+                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
                 AI Assistant & RAG Insight Tanpa Batas
               </li>
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary)] shrink-0" weight="fill" />
+                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
                 Smart Auto-Scheduling Cerdas
               </li>
               <li className="flex items-center gap-2.5 text-xs text-[var(--color-text)]">
-                <CheckCircle size={18} className="text-[var(--color-primary)] shrink-0" weight="fill" />
+                <CheckCircle size={18} className="text-[var(--color-primary-text)] shrink-0" weight="fill" />
                 Penyimpanan Dokumen Hingga 500MB
               </li>
             </ul>
@@ -119,7 +119,7 @@ export default function BillingPage() {
           <div>
             <button
               onClick={handleUpgradeClick}
-              className="w-full py-2.5 rounded-xl bg-[var(--color-primary)] text-white font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors flex items-center justify-center gap-2 shadow-sm"
+              className="w-full py-2.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors flex items-center justify-center gap-2 shadow-sm"
             >
               <CreditCard size={18} />
               <span>Upgrade ke Pro (Hubungi Admin)</span>

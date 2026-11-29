@@ -380,7 +380,7 @@ export default function ScheduleClient({
             animate={{ opacity: 1, y: 0 }}
             className="text-3xl font-bold text-[var(--color-text)] tracking-tight flex items-center gap-3"
           >
-            <CalendarBlank weight="fill" className="text-[var(--color-primary)]" />
+            <CalendarBlank weight="fill" className="text-[var(--color-primary-text)]" />
             Jadwal & Kalender
           </motion.h1>
           <motion.p
@@ -458,7 +458,7 @@ export default function ScheduleClient({
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={openAddModal}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] rounded-xl text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)]"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] rounded-xl text-xs sm:text-sm font-semibold transition-colors active:scale-95 shadow-[var(--shadow-sm)]"
           >
             <Plus weight="bold" />
             <span>Tambah Jadwal</span>
@@ -531,7 +531,7 @@ export default function ScheduleClient({
                     onClick={() => setSelectedDate(dayNum)}
                     className={`aspect-square flex flex-col items-center justify-center rounded-xl text-xs font-medium transition-all relative ${
                       isSelected
-                        ? "bg-[var(--color-primary)] text-white font-bold shadow-md shadow-[var(--color-primary)]/20"
+                        ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold shadow-md shadow-[var(--color-primary)]/20"
                         : "hover:bg-[var(--color-surface-hover)] text-[var(--color-text)]"
                     }`}
                   >
@@ -592,7 +592,7 @@ export default function ScheduleClient({
             <div>
               {/* Day Title */}
               <div className="flex items-center gap-4 mb-8">
-                <div className="w-14 h-14 rounded-2xl bg-[var(--color-primary-light)] text-[var(--color-primary)] flex flex-col items-center justify-center font-bold">
+                <div className="w-14 h-14 rounded-2xl bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex flex-col items-center justify-center font-bold">
                   <span className="text-[10px] uppercase tracking-wider">
                     {MONTH_NAMES[currentMonth].slice(0, 3)}
                   </span>
@@ -617,7 +617,7 @@ export default function ScheduleClient({
                         key={ev.id}
                         className="flex items-start gap-4 p-4 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] group hover:border-[var(--color-primary)]/40 transition-colors"
                       >
-                        <div className="w-20 shrink-0 text-xs font-bold text-[var(--color-primary)] pt-0.5">
+                        <div className="w-20 shrink-0 text-xs font-bold text-[var(--color-primary-text)] pt-0.5">
                           {ev.startTime || "Sepanjang hari"}
                         </div>
 
@@ -765,7 +765,7 @@ export default function ScheduleClient({
                   <button
                     type="submit"
                     disabled={isSubmitting || !!conflictInfo || !!durationError}
-                    className="px-5 py-2 rounded-xl bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-5 py-2 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? "Menyimpan..." : conflictInfo || durationError ? "Perbaiki Jadwal" : "Simpan Jadwal"}
                   </button>
@@ -1013,7 +1013,7 @@ export default function ScheduleClient({
                       setShowImportModal(false);
                       setExtractedEvents([]);
                     }}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[var(--color-primary)] text-white font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] font-semibold text-sm hover:bg-[var(--color-primary-hover)] transition-colors"
                   >
                     Tambahkan {extractedEvents.length} Jadwal ke Kalender
                   </button>

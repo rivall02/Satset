@@ -144,7 +144,7 @@ export default function GamificationClient({
           animate={{ opacity: 1, y: 0 }}
           className="text-3xl font-bold text-[var(--color-text)] tracking-tight flex items-center gap-3"
         >
-          <GameController weight="fill" className="text-[var(--color-primary)]" />
+          <GameController weight="fill" className="text-[var(--color-primary-text)]" />
           Gamifikasi & Leaderboard
         </motion.h1>
         <motion.p
@@ -166,7 +166,7 @@ export default function GamificationClient({
           className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-6 shadow-sm flex flex-col items-center text-center relative overflow-hidden"
         >
           <div className="absolute top-0 w-full h-2 bg-[var(--color-primary)]" />
-          <div className="w-20 h-20 rounded-2xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)] mb-3 mt-2">
+          <div className="w-20 h-20 rounded-2xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)] mb-3 mt-2">
             <Trophy size={40} weight="duotone" />
           </div>
           <h2 className="text-xl font-bold text-[var(--color-text)] mb-0.5">Level {level}</h2>
@@ -360,18 +360,18 @@ export default function GamificationClient({
                     >
                       {idx + 1}
                     </div>
-                    <div className="w-9 h-9 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center font-bold text-xs">
+                    <div className="w-9 h-9 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center font-bold text-xs">
                       {user.name ? user.name[0].toUpperCase() : "?"}
                     </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="font-semibold text-xs text-[var(--color-text)] truncate">
                         {user.name || "Anonim"}
-                        {user.id === currentUserId && <span className="text-[var(--color-primary)] ml-1">(Kamu)</span>}
+                        {user.id === currentUserId && <span className="text-[var(--color-primary-text)] ml-1">(Kamu)</span>}
                       </h4>
                       <p className="text-[11px] text-[var(--color-text-muted)]">Level {user.level}</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-xs text-[var(--color-primary)]">{user.xp} XP</p>
+                      <p className="font-bold text-xs text-[var(--color-primary-text)]">{user.xp} XP</p>
                     </div>
                   </div>
                 ))}
