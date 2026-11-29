@@ -23,6 +23,10 @@ export function LandingFooter() {
           </ul>
         </nav>
       </div>
+      <nav aria-label="Dokumen legal" className="flex flex-wrap gap-x-6 gap-y-1">
+        <Link href="/privacy" className="t-body inline-flex min-h-11 items-center text-link underline underline-offset-4">Kebijakan Privasi</Link>
+        <Link href="/terms" className="t-body inline-flex min-h-11 items-center text-link underline underline-offset-4">Ketentuan Layanan</Link>
+      </nav>
       <p className="t-label text-text-secondary">&copy; {new Date().getFullYear()} Satset. Hak cipta dilindungi.</p>
     </footer>
   );
