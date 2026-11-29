@@ -4,7 +4,7 @@ import FitnessClient from "./client";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Kesehatan - NeLK",
+  title: "Kesehatan - Satset",
 };
 
 export default async function FitnessPage() {

@@ -4,7 +4,7 @@ import ScheduleClient from "./client";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Jadwal & Kalender - NeLK",
+  title: "Jadwal & Kalender - Satset",
 };
 
 export default async function SchedulePage() {

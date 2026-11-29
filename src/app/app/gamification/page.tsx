@@ -4,7 +4,7 @@ import GamificationClient from "./client";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Gamifikasi - NeLK",
+  title: "Gamifikasi - Satset",
 };
 
 export default async function GamificationPage() {

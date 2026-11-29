@@ -1,7 +1,7 @@
 {
-  "name": "NeLK",
-  "short_name": "NeLK",
-  "description": "AI-powered personal learning & productivity platform untuk mahasiswa.",
+  "name": "Satset",
+  "short_name": "Satset",
+  "description": "Asisten belajar untuk mahasiswa Indonesia. Catatan, tugas, jadwal, dan mata kuliah dalam satu tempat.",
   "start_url": "/app",
   "display": "standalone",
   "background_color": "#0f0f11",

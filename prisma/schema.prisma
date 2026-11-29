@@ -80,7 +80,7 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-// NeLK Models
+// Satset Models
 
 model Task {
   id          String    @id @default(cuid())

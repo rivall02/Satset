@@ -1,5 +1,5 @@
 /**
- * Automated test suite runner for NeLK.
+ * Automated test suite runner for Satset.
  * Executes all unit and integration tests and asserts correctness.
  */
 
@@ -41,7 +41,7 @@ function assertThrows(fn: () => void, testName: string) {
 }
 
 console.log("=========================================");
-console.log("RUNNING NELK TEST SUITE");
+console.log("RUNNING SATSET TEST SUITE");
 console.log("=========================================\n");
 
 // ----------------------------------------------------

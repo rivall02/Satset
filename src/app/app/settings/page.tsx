@@ -4,7 +4,7 @@ import SettingsClient from "./client";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Pengaturan - NeLK",
+  title: "Pengaturan - Satset",
 };
 
 export default async function SettingsPage() {

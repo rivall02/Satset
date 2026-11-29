@@ -43,7 +43,7 @@ export function LandingHero() {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="mt-5 max-w-[50ch] text-base leading-relaxed text-[var(--color-text-secondary)] md:text-lg"
             >
-              NeLK menghubungkan catatan, tugas, jadwal, dan mata kuliah ke
+              Satset menghubungkan catatan, tugas, jadwal, dan mata kuliah ke
               dalam satu sistem cerdas yang memahami konteks akademikmu.
             </motion.p>
             {/* Semester and Level selector for mobile & desktop */}

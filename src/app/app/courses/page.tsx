@@ -4,7 +4,7 @@ import CoursesClient from "./client";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Belajar - NeLK",
+  title: "Belajar - Satset",
 };
 
 export default async function CoursesPage() {

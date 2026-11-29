@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { normalizeTaskStatus, normalizeTaskPriority } from "@/lib/validations";
 
 export const metadata = {
-  title: "Tugas - NeLK",
+  title: "Tugas - Satset",
 };
 
 export default async function TasksPage() {

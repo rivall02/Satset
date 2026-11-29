@@ -27,11 +27,11 @@ export function LandingNav() {
           <Link href="/" className="flex items-center gap-2.5">
             <img
               src="/assets/images/secondry-logo.png"
-              alt="NeLK Logo"
+              alt="Logo Satset"
               className="h-8 w-auto drop-shadow-sm transition-transform hover:scale-105"
             />
             <span className="text-lg font-bold tracking-tight text-[var(--color-text)]">
-              NeLK
+              Satset
             </span>
           </Link>
 

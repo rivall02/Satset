@@ -29,11 +29,11 @@ export function LandingFooter() {
                 N
               </div>
               <span className="text-base font-bold tracking-tight text-[var(--color-text)]">
-                NeLK
+                Satset
               </span>
             </Link>
             <p className="mt-3 max-w-[28ch] text-sm leading-relaxed text-[var(--color-text-muted)]">
-              Learn. Plan. Grow.
+              Tugas dan jadwal, beres satset.
             </p>
           </div>
 
@@ -61,7 +61,7 @@ export function LandingFooter() {
 
         <div className="mt-10 border-t border-[var(--color-border)] pt-6">
           <p className="text-xs text-[var(--color-text-muted)]">
-            &copy; {new Date().getFullYear()} NeLK (NextLink). Hak cipta dilindungi.
+            &copy; {new Date().getFullYear()} Satset. Hak cipta dilindungi.
           </p>
         </div>
       </div>

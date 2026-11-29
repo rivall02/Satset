@@ -366,7 +366,7 @@ export default function GamificationClient({
                     <div className="flex-1 min-w-0">
                       <h4 className="font-semibold text-xs text-[var(--color-text)] truncate">
                         {user.name || "Anonim"}
-                        {user.id === currentUserId && <span className="text-[var(--color-primary)] ml-1">(Anda)</span>}
+                        {user.id === currentUserId && <span className="text-[var(--color-primary)] ml-1">(Kamu)</span>}
                       </h4>
                       <p className="text-[11px] text-[var(--color-text-muted)]">Level {user.level}</p>
                     </div>

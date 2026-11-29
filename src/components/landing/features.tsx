@@ -73,7 +73,7 @@ export function LandingFeatures() {
             Semua yang kamu butuhkan, dalam satu tempat
           </h2>
           <p className="mt-4 text-base leading-relaxed text-[var(--color-text-secondary)] md:text-lg">
-            Berhenti berpindah antar aplikasi. NeLK menyatukan seluruh alat
+            Berhenti berpindah antar aplikasi. Satset menyatukan seluruh alat
             belajarmu ke dalam workspace yang saling terhubung.
           </p>
         </motion.div>

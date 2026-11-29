@@ -26,7 +26,7 @@ export default function LoginPage() {
 
   const handleForgotPassword = (e: React.MouseEvent) => {
     e.preventDefault();
-    toast.info("Fitur reset password mandiri via email sedang dalam konfigurasi SMTP. Silakan hubungi admin kampus jika Anda lupa password.");
+    toast.info("Fitur reset password mandiri via email sedang dalam konfigurasi SMTP. Silakan hubungi admin kampus kalau kamu lupa password.");
   };
 
   return (
@@ -34,7 +34,7 @@ export default function LoginPage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight mb-2 text-[var(--color-text)]">Selamat Datang</h1>
         <p className="text-sm text-[var(--color-text-muted)]">
-          Masuk ke akun NeLK Anda untuk mengakses catatan, tugas, dan kalender.
+          Masuk untuk lanjut ke tugas, jadwal, dan catatanmu.
         </p>
       </div>
 

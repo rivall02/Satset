@@ -84,7 +84,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
     );
 
     if (nextStatus === "DONE") {
-      toast.success("Tugas selesai! +15 XP diperoleh 🚀");
+      toast.success("Selesai. Satu lagi beres. +15 XP");
     }
 
     try {

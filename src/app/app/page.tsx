@@ -176,7 +176,7 @@ export default function DashboardPage() {
       <div className="flex h-64 items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--color-primary)] border-t-transparent" />
-          <p className="text-xs font-semibold text-[var(--color-text-muted)]">Memuat data akademik...</p>
+          <p className="text-xs font-semibold text-[var(--color-text-muted)]">Sebentar, lagi disiapkan...</p>
         </div>
       </div>
     );
@@ -269,7 +269,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Brain size={20} weight="duotone" className="text-[#8B5CF6]" />
-                <h2 className="text-sm font-bold text-[var(--color-text)]">Insight AI NeLK</h2>
+                <h2 className="text-sm font-bold text-[var(--color-text)]">Saran Satset</h2>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#8B5CF6] bg-[#8B5CF6]/15 px-2 py-0.5 rounded-full">
@@ -442,7 +442,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Brain size={20} weight="duotone" className="text-[#8B5CF6]" />
-                <h2 className="text-base font-bold text-[var(--color-text)]">Insight AI NeLK</h2>
+                <h2 className="text-base font-bold text-[var(--color-text)]">Saran Satset</h2>
               </div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#8B5CF6] bg-[#8B5CF6]/15 px-2 py-0.5 rounded-full">
                 Asisten Akademik

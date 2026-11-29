@@ -12,15 +12,15 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "NeLK — Learn. Plan. Grow.",
+  title: "Satset | Asisten belajar mahasiswa",
   description:
-    "AI-powered personal learning & productivity platform untuk mahasiswa. Hubungkan pengetahuan, jadwal, tugas, dan tujuan dalam satu workspace.",
-  keywords: ["NeLK", "NextLink", "learning", "productivity", "AI", "mahasiswa", "student"],
+    "Asisten belajar untuk mahasiswa Indonesia. Catatan, tugas, jadwal, dan mata kuliah dalam satu tempat.",
+  keywords: ["Satset", "Satset Study", "belajar", "produktivitas", "AI", "mahasiswa"],
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "NeLK",
+    title: "Satset",
   },
   icons: {
     apple: "/assets/images/secondry-logo.png",

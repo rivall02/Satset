@@ -128,7 +128,7 @@ export async function uploadToUserDrive(
   } catch (error: any) {
     logger.error("Failed to upload to GDrive", error);
     if (error.message?.includes("insufficient Permissions") || error.message?.includes("invalid_grant")) {
-      throw new Error("Akses Google Drive ditolak. Silakan putuskan dan hubungkan ulang akun Google Anda di Pengaturan.");
+      throw new Error("Akses Google Drive ditolak. Silakan putuskan dan hubungkan ulang akun Google kamu di Pengaturan.");
     }
     throw new Error("Gagal mengunggah file ke Google Drive.");
   }

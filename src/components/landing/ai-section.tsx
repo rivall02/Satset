@@ -45,7 +45,7 @@ export function LandingAI() {
                   />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-[var(--color-text)]">NeLK AI</p>
+                  <p className="text-sm font-semibold text-[var(--color-text)]">Satset AI</p>
                   <p className="text-xs text-[var(--color-text-muted)]">Konteks: Basis Data</p>
                 </div>
               </div>
@@ -98,7 +98,7 @@ export function LandingAI() {
               </span>
             </h2>
             <p className="mt-4 max-w-[50ch] text-base leading-relaxed text-[var(--color-text-secondary)] md:text-lg">
-              Bukan chatbot biasa. NeLK AI membaca catatan, memahami kurikulum,
+              Bukan chatbot biasa. Satset membaca catatan, memahami kurikulum,
               dan memberikan jawaban yang relevan dengan mata kuliahmu.
             </p>
 

@@ -72,7 +72,7 @@ export default function AIPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-2xl md:text-3xl font-extrabold text-[var(--color-text)] tracking-tight"
           >
-            NeLK Multi-Model AI
+            Tanya Satset
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: -10 }}

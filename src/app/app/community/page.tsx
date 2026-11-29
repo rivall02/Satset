@@ -4,7 +4,7 @@ import CommunityClient from "./client";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Komunitas - NeLK",
+  title: "Komunitas - Satset",
 };
 
 export default async function CommunityPage() {

@@ -53,7 +53,7 @@ export function CommandCenter() {
     { name: "Catatan Kuliah", href: "/app/notes", icon: <FileText weight="bold" /> },
     { name: "Daftar Tugas", href: "/app/tasks", icon: <CheckSquare weight="bold" /> },
     { name: "Jadwal & Kalender", href: "/app/schedule", icon: <CalendarBlank weight="bold" /> },
-    { name: "Tanya AI NeLK", href: "/app/ai", icon: <Sparkle weight="bold" /> },
+    { name: "Tanya Satset", href: "/app/ai", icon: <Sparkle weight="bold" /> },
   ];
 
   const actions = [

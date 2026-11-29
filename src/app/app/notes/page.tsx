@@ -4,7 +4,7 @@ import NotesClient from "./client";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Catatan - NeLK",
+  title: "Catatan - Satset",
 };
 
 export default async function NotesPage() {

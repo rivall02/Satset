@@ -4,7 +4,7 @@ import FilesClient from "./client";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Belajar - NeLK",
+  title: "Belajar - Satset",
 };
 
 function formatBytes(bytes?: number | null): string {

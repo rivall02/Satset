@@ -27,7 +27,7 @@ export function LandingCTA() {
               Siap menata perjalanan belajarmu?
             </h2>
             <p className="mt-4 text-base leading-relaxed text-white/80 md:text-lg">
-              Bergabung dengan mahasiswa yang sudah menggunakan NeLK untuk
+              Bergabung dengan mahasiswa yang sudah menggunakan Satset untuk
               menghubungkan semua aspek akademik mereka.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">

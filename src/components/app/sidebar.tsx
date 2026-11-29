@@ -52,10 +52,10 @@ export function Sidebar() {
         <Link href="/app" className="flex items-center gap-2.5">
           <img
             src="/assets/images/primary-logo.png"
-            alt="Next Link Logo"
+            alt="Logo Satset"
             className="h-8 w-auto drop-shadow-sm transition-transform hover:scale-105"
           />
-          <span className="text-base font-bold tracking-tight text-[var(--color-text)]">Next Link</span>
+          <span className="text-base font-bold tracking-tight text-[var(--color-text)]">Satset</span>
         </Link>
         <div className="flex items-center gap-2">
           <NotificationBell isMobileInline={true} />
@@ -148,7 +148,7 @@ export function Sidebar() {
               className="fixed bottom-0 left-0 right-0 z-[70] flex flex-col rounded-t-[32px] bg-[var(--color-surface)] p-6 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-2xl md:hidden max-h-[85vh] border-t border-[var(--color-border)]"
             >
               <div className="mb-6 flex items-center justify-between">
-                <h3 className="text-lg font-bold text-[var(--color-text)]">Semua Menu NeLK</h3>
+                <h3 className="text-lg font-bold text-[var(--color-text)]">Semua Menu</h3>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-bg)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
@@ -202,7 +202,7 @@ export function Sidebar() {
           <Link href="/app" className="flex items-center gap-2.5 overflow-hidden">
             <img
               src="/assets/images/primary-logo.png"
-              alt="Next Link Logo"
+              alt="Logo Satset"
               className="h-8 w-auto shrink-0 drop-shadow-sm transition-transform hover:scale-105"
             />
             <AnimatePresence initial={false}>
@@ -213,7 +213,7 @@ export function Sidebar() {
                   exit={{ opacity: 0, width: 0 }}
                   className="text-lg font-bold tracking-tight text-[var(--color-text)] whitespace-nowrap overflow-hidden"
                 >
-                  Next Link
+                  Satset
                 </motion.span>
               )}
             </AnimatePresence>

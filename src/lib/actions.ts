@@ -25,7 +25,7 @@ import { generateAIChatResponse, generateComplexTaskAI, extractScheduleWithAI, g
 async function requireAuth(): Promise<{ id: string; name?: string | null; email?: string | null }> {
   const session = await auth();
   if (!session?.user?.id) {
-    throw new Error("Unauthorized: Anda harus login untuk melakukan aksi ini.");
+    throw new Error("Unauthorized: kamu harus login untuk melakukan aksi ini.");
   }
   return {
     id: session.user.id,
@@ -579,7 +579,7 @@ export async function autoScheduleStudy(targetDateStr?: string) {
       date: startOfDay,
       startTime: selectedSlot.startTime,
       endTime: selectedSlot.endTime,
-      description: "Blok waktu belajar fokus yang dijadwalkan otomatis oleh NeLK AI.",
+      description: "Blok waktu belajar fokus yang dijadwalkan otomatis oleh Satset.",
       userId: user.id,
     },
   });
@@ -711,7 +711,7 @@ export async function summarizeContent(content: string) {
   try {
     // Uses Groq GPT-OSS 120B for complex content tasks
     return await generateComplexTaskAI(
-      "Kamu adalah asisten akademik NeLK yang ahli merangkum materi kuliah.",
+      "Kamu adalah Satset, asisten belajar mahasiswa Indonesia yang ahli merangkum materi kuliah.",
       `Buatkan ringkasan ringkas dan jelas dalam Bahasa Indonesia berpoin-poin penting dari materi berikut:\n\n${sanitizedContent}`
     );
   } catch (e) {
@@ -811,7 +811,7 @@ export async function getProactiveInsight() {
       .join("\n");
 
     return await generateComplexTaskAI(
-      "Kamu adalah motivator akademik NeLK yang ramah dan singkat.",
+      "Kamu adalah Satset, teman belajar mahasiswa Indonesia yang ramah dan singkat. Sapa dengan 'kamu'.",
       `Berikan 1 kalimat motivasi / insight singkat dan ramah (maksimal 140 karakter) dalam Bahasa Indonesia untuk menyemangati mahasiswa menyelesaikan tugas-tugas ini:\n${contextText}`
     );
   } catch (e) {
@@ -837,7 +837,7 @@ export async function getDashboardInsight() {
   if (noteCount === 0 && taskCount === 0 && eventCount === 0 && courseCount === 0) {
     return {
       title: "Selamat Datang",
-      summary: "NeLK siap membantumu belajar! Mulai dengan membuat catatan, mengatur tugas, atau mengisi jadwal kuliahmu.",
+      summary: "Mulai dari satu hal dulu: catatan, tugas, atau jadwal kuliah.",
       source: "welcome",
     };
   }
@@ -917,11 +917,11 @@ export async function getDashboardInsight() {
 
   try {
     const summary = await generateComplexTaskAI(
-      "Kamu adalah asisten akademik NeLK yang memberikan insight dan saran belajar berdasarkan data aktivitas pengguna.",
-      `Berdasarkan data aktivitas pengguna NeLK berikut, buat 2-3 insight atau saran belajar yang actionable dalam Bahasa Indonesia:\n\n${context.slice(0, 4000)}\n\nInsight harus praktis dan membantu pengguna prioritas belajar.`
+      "Kamu adalah Satset, asisten belajar mahasiswa Indonesia yang memberikan insight dan saran belajar berdasarkan data aktivitas pengguna. Sapa dengan 'kamu', singkat, tidak menggurui. Tawarkan langkah, jangan memutuskan untuk pengguna.",
+      `Berdasarkan data aktivitas pengguna Satset berikut, buat 2-3 insight atau saran belajar yang actionable dalam Bahasa Indonesia:\n\n${context.slice(0, 4000)}\n\nInsight harus praktis dan membantu pengguna prioritas belajar.`
     );
     return {
-      title: "Insight AI NeLK",
+      title: "Saran Satset",
       summary,
       source: "ai",
     };
@@ -969,7 +969,7 @@ export async function getRandomNoteSummary() {
 
   try {
     const summary = await generateComplexTaskAI(
-      "Kamu adalah asisten akademik NeLK yang merangkum catatan kuliah.",
+      "Kamu adalah Satset, asisten belajar mahasiswa Indonesia yang merangkum catatan kuliah.",
       `Buat 2-3 poin pengingat kunci ringkas dalam Bahasa Indonesia dari materi catatan ini:\nJudul: ${randomNote.title}\nKonten: ${randomNote.content.slice(0, 3000)}`
     );
     return {
@@ -1064,7 +1064,7 @@ export async function syncGoogleClassroom(courseIds?: string) {
       success: false,
       connected: false,
       count: 0,
-      message: "Sesi Google Classroom kedaluwarsa. Silakan hubungkan ulang akun Google Anda.",
+      message: "Sesi Google Classroom kedaluwarsa. Silakan hubungkan ulang akun Google kamu.",
     };
   }
 
@@ -1082,7 +1082,7 @@ export async function syncGoogleClassroom(courseIds?: string) {
         success: false,
         connected: true,
         count: 0,
-        message: "Token Google Classroom kedaluwarsa. Silakan hubungkan ulang akun Google Anda.",
+        message: "Token Google Classroom kedaluwarsa. Silakan hubungkan ulang akun Google kamu.",
       };
     }
 
@@ -1296,7 +1296,7 @@ export async function syncStrava() {
         success: false,
         connected: true,
         count: 0,
-        message: "Gagal mengambil data dari Strava. Sesi Strava Anda mungkin telah kedaluwarsa.",
+        message: "Gagal mengambil data dari Strava. Sesi Strava kamu mungkin telah kedaluwarsa.",
       };
     }
 
@@ -1588,7 +1588,7 @@ export async function generateQuizFromContent(content: string) {
   try {
     // Uses Groq GPT-OSS 120B for complex quiz generation
     const text = await generateComplexTaskAI(
-      "Kamu adalah generator soal kuis akademik NeLK. Kamu harus menghasilkan soal pilihan ganda yang akurat.",
+      "Kamu adalah Satset, pembuat soal kuis akademik. Kamu harus menghasilkan soal pilihan ganda yang akurat.",
       `Buatkan 5 soal kuis pilihan ganda dari materi berikut. Setiap soal harus memiliki 4 opsi (A, B, C, D) dan jawaban yang benar.
 Return dalam format JSON array: [{"question":"...","options":["A. ...","B. ...","C. ...","D. ..."],"correctAnswer":"A"}]
 Tanpa markdown atau penjelasan lain.
@@ -1741,7 +1741,7 @@ export async function answerDailyQuiz(quizId: string, answer: string, timeTaken:
   });
 
   if (existing) {
-    throw new Error("Anda sudah menjawab kuis hari ini.");
+    throw new Error("Kamu sudah menjawab kuis hari ini.");
   }
 
   const quiz = await prisma.dailyQuiz.findUnique({ where: { id: quizId } });

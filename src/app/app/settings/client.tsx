@@ -126,7 +126,7 @@ export default function SettingsClient({
           transition={{ delay: 0.1 }}
           className="text-[var(--color-text-muted)] mt-1"
         >
-          Kelola profil, integrasi, dan preferensi akun Anda.
+          Kelola profil, integrasi, dan preferensi akunmu.
         </motion.p>
       </header>
 
@@ -171,7 +171,7 @@ export default function SettingsClient({
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     className="w-full text-sm bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 outline-none focus:border-[var(--color-primary)]"
-                    placeholder="Nama Anda"
+                    placeholder="Namamu"
                   />
                 </div>
                 <div>
@@ -239,7 +239,7 @@ export default function SettingsClient({
           <div className="space-y-3">
             {[
               { name: "Google Classroom", key: "googleClassroom" as const, icon: <Student size={18} />, desc: "Sinkronkan tugas dari Google Classroom" },
-              { name: "Google Drive", key: "googleDrive" as const, icon: <House size={18} />, desc: "Simpan file langsung ke Google Drive Anda" },
+              { name: "Google Drive", key: "googleDrive" as const, icon: <House size={18} />, desc: "Simpan file langsung ke Google Drive kamu" },
               { name: "Strava", key: "strava" as const, icon: <Sneaker size={18} />, desc: "Sinkronkan aktivitas olahraga dan kesehatan" },
             ].map((integration) => (
               <div
@@ -296,7 +296,7 @@ export default function SettingsClient({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-medium text-sm text-[var(--color-text)]">Tema</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Pilih tema warna yang Anda sukai</p>
+                <p className="text-xs text-[var(--color-text-muted)]">Pilih tema warna yang kamu suka</p>
               </div>
               {mounted && (
                 <div className="flex bg-[var(--color-bg)] p-1 rounded-xl border border-[var(--color-border)]">
@@ -367,7 +367,7 @@ export default function SettingsClient({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="font-medium text-sm text-[var(--color-text)]">Zona Waktu</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Zona waktu perangkat Anda</p>
+                <p className="text-xs text-[var(--color-text-muted)]">Zona waktu perangkatmu</p>
               </div>
               <select
                 value={timezone}
@@ -470,7 +470,7 @@ export default function SettingsClient({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="font-medium text-sm text-[var(--color-text)]">Visibilitas Profil</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Siapa yang bisa melihat profil Anda</p>
+                <p className="text-xs text-[var(--color-text-muted)]">Siapa yang bisa melihat profilmu</p>
               </div>
               <select
                 value={privacyProfile}
@@ -542,13 +542,16 @@ export default function SettingsClient({
             <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary)]">
               <Info size={20} weight="duotone" />
             </div>
-            <h2 className="text-xl font-bold text-[var(--color-text)]">Tentang NeLK</h2>
+            <h2 className="text-xl font-bold text-[var(--color-text)]">Tentang Satset</h2>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-bg)]">
               <span className="text-sm text-[var(--color-text-muted)]">Versi Aplikasi</span>
-              <span className="text-sm font-semibold text-[var(--color-text)]">NeLK v0.1.0</span>
+              <span className="text-right">
+                <span className="block text-sm font-semibold text-[var(--color-text)]">Satset v0.1.0</span>
+                <span className="block text-xs text-[var(--color-text-muted)]">Study Assistant: Tasks, Schedule, Exams, Targets</span>
+              </span>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-bg)]">
               <span className="text-sm text-[var(--color-text-muted)]">Built with</span>

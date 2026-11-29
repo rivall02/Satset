@@ -18,7 +18,7 @@ export function AIChat() {
     {
       role: "assistant",
       content:
-        "Halo! Saya asisten akademik NeLK. Ada yang bisa saya bantu terkait tugas, ringkasan materi, atau jadwal belajarmu?",
+        "Halo! Aku Satset, asisten belajarmu. Mau dibantu soal tugas, ringkasan materi, atau jadwal belajar?",
     },
   ]);
   const [isTyping, setIsTyping] = useState(false);
@@ -85,7 +85,7 @@ export function AIChat() {
                     <Sparkle weight="fill" size={16} />
                   </div>
                   <div>
-                    <h3 className="font-bold text-sm text-[var(--color-text)]">NeLK AI Assistant</h3>
+                    <h3 className="font-bold text-sm text-[var(--color-text)]">Tanya Satset</h3>
                     <div className="flex items-center gap-1.5 text-[11px] text-[var(--color-text-muted)]">
                       <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                       Online
@@ -126,7 +126,7 @@ export function AIChat() {
                   <div className="flex justify-start">
                     <div className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-2xl rounded-tl-sm px-4 py-3 flex gap-1.5 items-center text-xs text-[var(--color-text-muted)]">
                       <SpinnerGap size={16} className="animate-spin text-[#8B5CF6]" />
-                      <span>NeLK AI sedang berpikir...</span>
+                      <span>Satset sedang menyusun jawaban...</span>
                     </div>
                   </div>
                 )}

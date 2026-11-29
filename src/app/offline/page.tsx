@@ -20,7 +20,7 @@ export default function OfflinePage() {
       >
         <img
           src="/assets/images/secondry-logo.png"
-          alt="NeLK"
+          alt="Satset"
           style={{ width: 72, height: 72, marginBottom: "1.5rem", objectFit: "contain" }}
         />
         <h1 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "0.5rem" }}>

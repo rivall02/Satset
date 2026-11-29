@@ -56,7 +56,7 @@ export default function CommunityClient({
       category,
       userId: currentUserId,
       createdAt: new Date(),
-      user: { name: "Anda", email: "" },
+      user: { name: "Kamu", email: "" },
     };
 
     setPosts([newPost, ...posts]);

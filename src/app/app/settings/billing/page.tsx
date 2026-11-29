@@ -30,7 +30,7 @@ export default function BillingPage() {
           Paket Langganan & Akses
         </h1>
         <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-          Kelola paket langganan NeLK Anda dan nikmati fitur akademik tingkat lanjut.
+          Kelola paket langganan Satset kamu.
         </p>
       </div>
 
