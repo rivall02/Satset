@@ -17,32 +17,31 @@ import {
   deleteStudySession,
   getDashboardInsight,
 } from "@/lib/actions";
-import {
-  Lightning,
-  CheckSquare,
-  CalendarDots,
-  Notebook,
-  Brain,
-  ArrowRight,
-  Clock,
-  Trophy,
-  Plus,
-  CaretDown,
-  CaretUp,
-  Stack,
-  Trash,
-  Check,
-  GraduationCap,
-} from "@phosphor-icons/react";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { Sticker } from "@/components/ui/decor";
 import { Modal } from "@/components/ui/dialog";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { ArrowBadge, FolderCard } from "@/components/ui/folder-card";
 import { Checkbox, Input } from "@/components/ui/form";
-import { DisplayHeading, KeyWord } from "@/components/ui/heading";
+import { HighlightPill, SectionHeader } from "@/components/ui/heading";
+import {
+  IconCalendarBlank,
+  IconCaretDown,
+  IconCaretRight,
+  IconCaretUp,
+  IconChalkboardTeacher,
+  IconCheckSquare,
+  IconGlobe,
+  IconLightning,
+  IconLock,
+  IconNotePencil,
+  IconSpinner,
+  IconTrash,
+  IconTrophy,
+} from "@/components/ui/icons";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { ScheduleRow, TaskRow } from "@/components/ui/rows";
+import { PriorityBadge, ScheduleRow, TaskRow, rowCard } from "@/components/ui/rows";
 
 export default function DashboardPage() {
   const greeting = getGreeting();
@@ -182,349 +181,423 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="space-y-6" role="status">
-        <p className="sr-only">Sebentar, lagi disiapkan...</p>
-        <Skeleton className="h-28" />
-        <Skeleton className="h-52" />
-        <Skeleton className="h-24" />
-        <Skeleton className="h-40" />
+        <p className="flex items-center gap-2 text-base font-bold text-[var(--color-text)]">
+          <IconSpinner size={20} className="animate-spin" />
+          Sebentar, lagi disiapkan...
+        </p>
+        <Skeleton className="h-[76px] w-2/3" />
+        <Skeleton className="h-[180px]" />
+        <Skeleton className="h-[74px]" />
+        <Skeleton className="h-[74px]" />
+        <Skeleton className="h-[74px]" />
       </div>
     );
   }
 
   const nextTask = tasks[0];
   const firstName = displayName.split(" ")[0];
-  const formatDue = (due: string | Date | null) =>
-    due ? new Date(due).toLocaleDateString("id-ID") : "Fleksibel";
+  const hasTasks = tasks.length > 0;
+  const isNewUser = !hasTasks && schedule.length === 0 && notes.length === 0;
+  const headline = hasTasks
+    ? { lead: "Ada " + (tasks.length >= 5 ? "5+" : tasks.length), word: "Tugas." }
+    : isNewUser
+    ? { lead: "Ayo", word: "Mulai." }
+    : { lead: "Semua", word: "Beres." };
+  const subtitle = hasTasks
+    ? describeNearest(nextTask.dueDate)
+    : isNewUser
+    ? "Mulai dari satu hal dulu: catatan, tugas, atau jadwal kuliah."
+    : schedule.length === 0
+    ? "Hari ini kosong. Pas untuk mencicil tugas minggu ini."
+    : "Tidak ada tugas yang menunggu saat ini.";
+
+  const sessionBlock = (
+    <div className="flex items-center justify-between gap-4 lg:justify-start">
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-[var(--color-text-secondary)]">Sesi aktif</p>
+        <p className="truncate text-base font-bold text-[var(--color-text)]">
+          {activeSession ? activeSession.name : "Belum ada sesi"}
+        </p>
+      </div>
+      <Button variant="secondary" onClick={() => setShowSessionModal(true)}>
+        {activeSession ? "Ganti Sesi" : "Buat Sesi"}
+      </Button>
+    </div>
+  );
+
+  const levelCard = (
+    <Link href="/app/gamification" className={cn(rowCard, "flex items-center gap-3 p-3.5")}>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-green)] text-[var(--color-navy)]">
+        <IconTrophy />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="text-base font-bold text-[var(--color-text)]">Level {level}</span>
+        <ProgressBar value={xpProgress} label="Kemajuan XP" className="text-[var(--color-text)]" />
+        <span className="text-xs font-semibold tabular-nums text-[var(--color-text-secondary)]">
+          {xp % xpForNextLevel}/{xpForNextLevel} XP
+        </span>
+      </span>
+      <IconCaretRight className="shrink-0 text-[var(--color-text)]" />
+    </Link>
+  );
+
+  const mainCard = hasTasks && (
+    <FolderCard tone="green" tab="Lanjutkan tugas">
+      <span className="flex h-full flex-col gap-4">
+        <span className="type-headline break-words">{nextTask.title}</span>
+        <span className="text-[15px] font-medium leading-[1.55]">
+          {[nextTask.subject, describeDue(nextTask.dueDate)].filter(Boolean).join(" · ")}
+        </span>
+        <span className="mt-auto flex items-center justify-between gap-3">
+          <ButtonLink href="/app/tasks" variant="dark">
+            Kerjakan sekarang
+          </ButtonLink>
+          <Link href="/app/tasks" aria-label="Buka halaman Tugas">
+            <ArrowBadge />
+          </Link>
+        </span>
+      </span>
+    </FolderCard>
+  );
+
+  const shortcuts = [
+    { href: "/app/tasks", tone: "green" as const, icon: IconCheckSquare, title: "Tugas", info: isNewUser ? "Tambah tugas" : (tasks.length >= 5 ? "5+" : tasks.length) + " aktif" },
+    { href: "/app/schedule", tone: "blue" as const, icon: IconCalendarBlank, title: "Jadwal", info: isNewUser ? "Isi jadwal" : schedule.length ? schedule.length + " hari ini" : "Kosong" },
+    { href: "/app/notes", tone: "mint" as const, icon: IconNotePencil, title: "Catatan", info: isNewUser ? "Tulis catatan" : notes.length ? notes.length + " terbaru" : "0 catatan" },
+  ];
+  const shortcutRow = (
+    <nav aria-label="Pintasan" className="grid grid-cols-3 gap-3">
+      {shortcuts.map(({ href, tone, icon: Icon, title, info }) => (
+        <FolderCard key={href} tone={tone} size="sm" href={href}>
+          <span className="flex size-10 items-center justify-center rounded-[12px] border-2 border-[var(--color-navy)] bg-[var(--color-white)] text-[var(--color-navy)]">
+            <Icon />
+          </span>
+          <span className="mt-2 block text-base font-bold leading-[1.3]">{title}</span>
+          <span className="mt-2 block text-xs font-semibold">{info}</span>
+        </FolderCard>
+      ))}
+    </nav>
+  );
+
+  const sectionLink = (href: string, label: string) => (
+    <Link href={href} className="flex min-h-11 shrink-0 items-center gap-1 text-xs font-semibold text-[var(--color-link)]">
+      {label}
+      <IconCaretRight size={16} className="text-[var(--color-text)]" />
+    </Link>
+  );
+
+  const scheduleSection = (
+    <section className="flex flex-col gap-3">
+      <SectionHeader title="Jadwal hari ini" action={sectionLink("/app/schedule", "Buka Kalender")} />
+      {schedule.length > 0 ? (
+        <ul className="space-y-3">
+          {schedule.map((item, i) => (
+            <li key={item.id}>
+              <ScheduleRow
+                time={clock(item.startTime) || "--.--"}
+                tone={(["blue", "green", "mint"] as const)[i % 3]}
+                title={item.title}
+                detail={item.startTime && item.endTime ? clock(item.startTime) + " sampai " + clock(item.endTime) : "Hari ini"}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          icon={<IconCalendarBlank />}
+          title="Belum ada jadwal hari ini."
+          description="Tambah jadwal kuliah atau impor dari PDF."
+          action={<ButtonLink href="/app/schedule" variant="secondary">Tambah Jadwal</ButtonLink>}
+        />
+      )}
+    </section>
+  );
 
   const insightCard = (
-    <section className="rounded-[22px] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-base font-bold text-[var(--color-text)]">
-          <Brain size={20} weight="bold" />
-          Saran Satset
-        </h2>
+    <section className={cn(rowCard, "flex flex-col gap-3 !rounded-[22px] p-4")}>
+      <div className="flex min-h-11 items-center gap-2.5 text-[var(--color-text)]">
+        <IconLightning />
+        <h2 className="flex-1 text-base font-bold">Saran Satset</h2>
         <button
           type="button"
           onClick={() => setAiInsightExpanded(!aiInsightExpanded)}
-          className="flex size-9 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text)]"
+          className="flex size-11 items-center justify-center rounded-full hover:bg-[var(--color-surface-hover)]"
           aria-label={aiInsightExpanded ? "Ciutkan saran" : "Tampilkan saran"}
           aria-expanded={aiInsightExpanded}
         >
-          {aiInsightExpanded ? <CaretUp size={16} weight="bold" /> : <CaretDown size={16} weight="bold" />}
+          {aiInsightExpanded ? <IconCaretUp /> : <IconCaretDown />}
         </button>
       </div>
       {aiInsightExpanded && (
         <>
-          {aiInsight && aiInsight.title && (
-            <p className="mt-3 text-sm font-bold text-[var(--color-text)]">{aiInsight.title}</p>
-          )}
-          <p className="mt-1.5 max-h-48 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-[var(--color-text-secondary)]">
-            {aiInsight ? aiInsight.summary : "Menganalisis jadwal dan catatan belajarmu..."}
-          </p>
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--color-line)] pt-3">
-            <ButtonLink href="/app/ai" variant="secondary" size="sm">
-              <Lightning size={14} weight="fill" />
-              Tanya Satset
-            </ButtonLink>
-            <Link href="/app/notes" className="text-xs font-semibold text-[var(--color-link)] hover:underline">
-              Lihat Catatan
-            </Link>
+          <div className="flex flex-col gap-2">
+            {aiInsight?.title && <p className="text-base font-bold leading-[1.3] text-[var(--color-text)]">{aiInsight.title}</p>}
+            <p className="max-h-52 overflow-y-auto whitespace-pre-wrap text-[15px] font-medium leading-[1.55] text-[var(--color-text-secondary)]">
+              {aiInsight ? aiInsight.summary : "Menganalisis jadwal dan catatan belajarmu..."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="/app/ai" variant="secondary">Tanya Satset</ButtonLink>
+            <ButtonLink href="/app/notes" variant="ghost">Lihat Catatan</ButtonLink>
           </div>
         </>
       )}
     </section>
   );
 
-  const sectionHeader = (title: string, href: string, linkLabel: string) => (
-    <div className="mb-4 flex items-end justify-between gap-3">
-      <h2 className="type-headline text-[var(--color-text)]">{title}</h2>
-      <Link href={href} className="flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--color-link)] hover:underline">
-        {linkLabel} <ArrowRight size={12} weight="bold" />
-      </Link>
-    </div>
+  const tasksSection = (
+    <section className="flex flex-col gap-3">
+      <SectionHeader title="Tugas mendatang" action={sectionLink("/app/tasks", "Lihat Semua")} />
+      {hasTasks ? (
+        <>
+          <ul className="space-y-3">
+            {tasks.map((task) => (
+              <li key={task.id}>
+                <TaskRow
+                  title={task.title}
+                  meta={[task.subject, formatWhen(task.dueDate)].filter(Boolean).join(" · ")}
+                  badges={
+                    <>
+                      <PriorityBadge priority={task.priority} />
+                      {task.sourceUrl && (
+                        <a href={task.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-link)]">
+                          <IconChalkboardTeacher size={14} />
+                          Dari Classroom
+                        </a>
+                      )}
+                    </>
+                  }
+                  toggleHref="/app/tasks"
+                  action={<ButtonLink href="/app/tasks" variant="secondary">Kerjakan</ButtonLink>}
+                  deleteHref="/app/tasks"
+                />
+              </li>
+            ))}
+          </ul>
+          <ButtonLink href="/app/tasks" variant="secondary" className="w-full">Tambah Tugas</ButtonLink>
+        </>
+      ) : (
+        <EmptyState
+          icon={<IconCheckSquare />}
+          title="Semua tugas beres."
+          description="Tambah tugas baru kalau ada yang masuk."
+          action={<ButtonLink href="/app/tasks" variant="secondary">Tambah Tugas</ButtonLink>}
+        />
+      )}
+    </section>
+  );
+
+  const notesSection = (
+    <section className="flex flex-col gap-3">
+      <SectionHeader title="Catatan terkini" action={sectionLink("/app/notes", "Lihat Catatan")} />
+      {notes.length > 0 ? (
+        <ul className="space-y-3">
+          {notes.map((note) => (
+            <li key={note.id}>
+              <Link href="/app/notes" className={cn(rowCard, "flex flex-col gap-1.5 p-3.5 transition-transform active:scale-[0.98]")}>
+                <span className="truncate text-base font-bold text-[var(--color-text)]">{note.title}</span>
+                <span className="line-clamp-2 text-[15px] font-medium leading-[1.55] text-[var(--color-text-secondary)]">
+                  {note.content || "Belum ada konten."}
+                </span>
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-secondary)]">
+                  {note.visibility === "public" ? <IconGlobe size={14} /> : <IconLock size={14} />}
+                  {note.visibility === "public" ? "Publik, dibagikan ke Komunitas" : "Privat"} · {relativeDay(note.updatedAt)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          icon={<IconNotePencil />}
+          title="Belum ada catatan."
+          description="Tulis rangkuman kuliah pertamamu."
+          action={<ButtonLink href="/app/notes" variant="secondary">Tulis Catatan</ButtonLink>}
+        />
+      )}
+    </section>
   );
 
   return (
-    <div className="space-y-8 md:space-y-12">
+    <div className="flex flex-col gap-6 md:gap-8">
       {/* Sapaan */}
       <motion.header
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="relative"
+        className="relative flex flex-col gap-2 md:gap-3 md:pr-28"
       >
-        <span aria-hidden="true" className="absolute right-0 top-1 md:right-16">
-          <Sticker shape="star" size={26} />
-        </span>
-        <DisplayHeading className="max-w-3xl pr-8 text-[var(--color-text)]">
-          {greeting}, <KeyWord>{firstName}</KeyWord>
-        </DisplayHeading>
-        <p className="mt-3 text-sm text-[var(--color-text-secondary)]">
-          {activeSession
-            ? `Sesi aktif: ${activeSession.name}${activeSession.isAllTime ? " (Aktif selamanya)" : activeSession.startDate ? ` (Berlaku sejak ${new Date(activeSession.startDate).toLocaleDateString("id-ID")})` : ""}`
-            : `Kamu punya ${tasks.length} tugas aktif dan ${schedule.length} jadwal hari ini.`}
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button variant="secondary" size="sm" onClick={() => setShowSessionModal(true)}>
-            <Stack size={14} weight="bold" />
-            {activeSession ? activeSession.name : "Buat Sesi"}
-          </Button>
-          <Link
-            href="/app/gamification"
-            className="flex min-h-9 items-center gap-2 rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-1.5"
-          >
-            <Trophy size={16} weight="fill" className="text-[var(--color-primary-text)]" />
-            <span className="text-xs font-bold text-[var(--color-text)]">Level {level}</span>
-            <ProgressBar value={xpProgress} label="Kemajuan XP" showValue={false} className="w-20 [&>div]:h-2" />
-            <span className="text-[11px] font-semibold tabular-nums text-[var(--color-text-secondary)]">
-              {xp % xpForNextLevel}/{xpForNextLevel} XP
-            </span>
-          </Link>
-        </div>
+        <h1 className="type-display relative w-fit max-w-full !text-[44px] !leading-[0.95] text-[var(--color-text)] lg:!text-[64px]">
+          <span className="block lg:inline">
+            {greeting}, {firstName}.
+          </span>{" "}
+          <span className="mt-1 inline-flex flex-wrap items-center gap-x-2.5 lg:mt-0 lg:gap-x-4">
+            {headline.lead} <HighlightPill>{headline.word}</HighlightPill>
+          </span>
+          <span aria-hidden="true" className="absolute -right-8 top-1 lg:-right-14">
+            <Sticker shape="star" size={28} />
+          </span>
+          <span aria-hidden="true" className="absolute -right-[72px] top-11 hidden min-[390px]:block lg:-right-[108px] lg:top-9">
+            <Sticker shape="planet" size={60} />
+          </span>
+        </h1>
+        <p className="max-w-[40ch] text-[15px] font-medium leading-[1.55] text-[var(--color-text-secondary)]">{subtitle}</p>
       </motion.header>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-6">
-        <div className="space-y-8 lg:col-span-2 lg:space-y-10">
-          {/* Kartu map utama: tugas terdekat */}
-          <FolderCard tone="green" tab={nextTask ? "Lanjutkan tugas" : "Tugas"}>
-            <p className="type-headline break-words">{nextTask ? nextTask.title : "Semua tugas beres"}</p>
-            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
-              {nextTask ? (
-                <>
-                  {nextTask.subject && <span>{nextTask.subject}</span>}
-                  <span className="inline-flex items-center gap-1">
-                    <Clock size={14} weight="bold" />
-                    {formatDue(nextTask.dueDate)}
-                  </span>
-                </>
-              ) : (
-                <span>Tidak ada tugas yang menunggu saat ini.</span>
-              )}
-            </p>
-            <div className="mt-5 flex items-center justify-between gap-3">
-              <ButtonLink href="/app/tasks" variant="dark">
-                {nextTask ? "Kerjakan sekarang" : "Tambah tugas"}
-              </ButtonLink>
-              <Link href="/app/tasks" aria-label="Buka halaman Tugas">
-                <ArrowBadge />
-              </Link>
-            </div>
-          </FolderCard>
+      {/* Mobile dan tablet: satu kolom sesuai urutan frame mobile */}
+      <div className="flex flex-col gap-6 lg:hidden">
+        {sessionBlock}
+        {levelCard}
+        {mainCard}
+        {shortcutRow}
+        {!isNewUser && (
+          <>
+            {scheduleSection}
+            {insightCard}
+            {tasksSection}
+            {notesSection}
+          </>
+        )}
+      </div>
 
-          {/* Pintasan */}
-          <nav aria-label="Pintasan" className="grid grid-cols-3 gap-3 sm:gap-4">
-            <FolderCard tone="blue" size="sm" href="/app/notes">
-              <Notebook size={24} weight="bold" />
-              <span className="mt-3 block text-sm font-bold">Catatan</span>
-              <span className="block text-xs">{notes.length > 0 ? "Buka catatan" : "Buat catatan"}</span>
-            </FolderCard>
-            <FolderCard tone="mint" size="sm" href="/app/courses">
-              <GraduationCap size={24} weight="bold" />
-              <span className="mt-3 block text-sm font-bold">Belajar</span>
-              <span className="block text-xs">Mata kuliah</span>
-            </FolderCard>
-            <FolderCard tone="green" size="sm" href="/app/ai">
-              <Brain size={24} weight="bold" />
-              <span className="mt-3 block text-sm font-bold">Tanya</span>
-              <span className="block text-xs">Satset</span>
-            </FolderCard>
-          </nav>
-
-          {/* Jadwal di mobile berada sebelum daftar tugas */}
-          <section className="lg:hidden">
-            {sectionHeader("Jadwal hari ini", "/app/schedule", "Buka Kalender")}
-            <ScheduleList schedule={schedule} />
-          </section>
-
-          <section>
-            {sectionHeader("Tugas kamu", "/app/tasks", "Lihat Semua")}
-            {tasks.length > 0 ? (
-              <ul className="space-y-3">
-                {tasks.map((task) => (
-                  <li key={task.id}>
-                    <TaskRow
-                      title={task.title}
-                      meta={
-                        <>
-                          {task.subject && <span className="font-semibold text-[var(--color-primary-text)]">{task.subject}</span>}
-                          <span className="inline-flex items-center gap-1">
-                            <Clock size={11} />
-                            {formatDue(task.dueDate)}
-                          </span>
-                        </>
-                      }
-                      trailing={
-                        <span className="shrink-0 rounded-full border border-[var(--color-line)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)]">
-                          {PRIORITY_LABEL[task.priority] ?? "Sedang"}
-                        </span>
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState
-                icon={<CheckSquare size={36} weight="bold" />}
-                title="Semua tugas beres!"
-                description="Tidak ada tugas yang menunggu saat ini."
-              />
-            )}
-            <div className="mt-4">
-              <ButtonLink href="/app/tasks" variant="secondary" size="sm">
-                <Plus size={14} weight="bold" />
-                Tambah Tugas Baru
-              </ButtonLink>
-            </div>
-          </section>
-        </div>
-
-        <div className="space-y-8">
-          <section className="hidden lg:block">
-            {sectionHeader("Jadwal hari ini", "/app/schedule", "Buka Kalender")}
-            <ScheduleList schedule={schedule} />
-          </section>
-          {insightCard}
-        </div>
-
-        <section className="lg:col-span-3">
-          {sectionHeader("Catatan terkini", "/app/notes", "Semua Catatan")}
-          {notes.length > 0 ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {notes.map((note) => (
-                <Link
-                  key={note.id}
-                  href="/app/notes"
-                  className="flex flex-col justify-between rounded-[18px] border border-[var(--color-line)] bg-[var(--color-surface)] p-4 transition-transform active:scale-[0.98]"
-                >
-                  <div>
-                    <h3 className="truncate text-sm font-bold text-[var(--color-text)]">{note.title}</h3>
-                    <p className="mt-1.5 line-clamp-2 text-xs text-[var(--color-text-secondary)]">
-                      {note.content || "Belum ada konten."}
-                    </p>
-                  </div>
-                  <span className="mt-3 block text-[11px] text-[var(--color-text-secondary)]">
-                    Diperbarui {new Date(note.updatedAt).toLocaleDateString("id-ID")}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <EmptyState icon={<Notebook size={36} weight="bold" />} title="Belum ada catatan materi kuliah." />
+      {/* Desktop: kolom utama dan kolom kanan 380 px */}
+      <div className="hidden items-start gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {sessionBlock}
+          <div className={cn("grid items-start gap-6", hasTasks && "xl:grid-cols-[288px_minmax(0,1fr)]")}>
+            {mainCard}
+            {shortcutRow}
+          </div>
+          {!isNewUser && (
+            <>
+              {insightCard}
+              <div className="grid items-start gap-6 xl:grid-cols-2">
+                {tasksSection}
+                {notesSection}
+              </div>
+            </>
           )}
-        </section>
+        </div>
+        <div className="flex flex-col gap-6">
+          {levelCard}
+          {!isNewUser && scheduleSection}
+        </div>
       </div>
 
       {/* Kelola Sesi */}
       <Modal open={showSessionModal} onClose={() => setShowSessionModal(false)} title="Kelola Sesi">
-        <ul className="mb-4 space-y-2">
-          {sessions.map((session) => (
-            <li
-              key={session.id}
-              className={`flex items-center gap-3 rounded-[18px] border p-3 ${
-                activeSession?.id === session.id ? "border-[var(--color-green)]" : "border-[var(--color-line)]"
-              }`}
-            >
-              <button type="button" onClick={() => handleSwitchSession(session.id)} className="flex-1 text-left">
-                <span className="block text-sm font-semibold text-[var(--color-text)]">{session.name}</span>
-                <span className="block text-xs text-[var(--color-text-secondary)]">
-                  {session.isAllTime
-                    ? "Aktif selamanya"
-                    : session.startDate
-                    ? `Dari ${new Date(session.startDate).toLocaleDateString("id-ID")}`
-                    : "Tanpa batas waktu"}
-                </span>
-              </button>
-              {activeSession?.id === session.id && (
-                <Check size={18} className="text-[var(--color-primary-text)]" weight="bold" />
-              )}
-              <button
-                type="button"
-                onClick={() => handleDeleteSession(session.id)}
-                aria-label={`Hapus sesi ${session.name}`}
-                className="flex size-9 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-error)]"
+        <ul className="space-y-3">
+          {sessions.map((session) => {
+            const isActive = activeSession?.id === session.id;
+            const range = session.isAllTime
+              ? "Aktif selamanya"
+              : session.startDate
+              ? shortDate(session.startDate) + (session.endDate ? " sampai " + shortDate(session.endDate) : "")
+              : "Tanpa batas waktu";
+            return (
+              <li
+                key={session.id}
+                className={cn(
+                  "flex items-center gap-2 rounded-[14px] border-[1.5px] bg-[var(--color-bg)] py-2.5 pl-3.5 pr-1.5",
+                  isActive ? "border-[var(--color-green)]" : "border-transparent"
+                )}
               >
-                <Trash size={16} />
-              </button>
-            </li>
-          ))}
+                <button type="button" onClick={() => handleSwitchSession(session.id)} className="min-w-0 flex-1 text-left">
+                  <span className="block truncate text-base font-bold text-[var(--color-text)]">{session.name}</span>
+                  <span className={cn("block text-xs font-semibold", isActive ? "text-[var(--color-success-text)]" : "text-[var(--color-text-secondary)]")}>
+                    {isActive ? "Aktif · " + range : range + " · ketuk untuk memilih"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteSession(session.id)}
+                  aria-label={"Hapus sesi " + session.name}
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
+                >
+                  <IconTrash />
+                </button>
+              </li>
+            );
+          })}
           {sessions.length === 0 && (
-            <li className="py-4 text-center text-sm text-[var(--color-text-secondary)]">
-              Belum ada sesi. Buat sesi pertama kamu.
-            </li>
+            <li className="py-4 text-center text-sm text-[var(--color-text-secondary)]">Belum ada sesi. Buat sesi pertama kamu.</li>
           )}
         </ul>
+        {sessions.length > 0 && (
+          <p className="mt-3 text-xs font-semibold text-[var(--color-text-secondary)]">
+            Menghapus sesi ikut menghapus tugas, catatan, jadwal, dan mata kuliah di dalamnya.
+          </p>
+        )}
 
         {showNewSession ? (
-          <div className="space-y-3 rounded-[18px] border border-[var(--color-line)] bg-[var(--color-bg)] p-4">
-            <Input
-              label="Nama sesi"
-              placeholder="Contoh: Semester 5"
-              value={newSessionName}
-              onChange={(e) => setNewSessionName(e.target.value)}
-              autoFocus
-            />
+          <div className="mt-4 space-y-3">
+            <Input label="Nama sesi" placeholder="Contoh: Semester Genap 2026" value={newSessionName} onChange={(e) => setNewSessionName(e.target.value)} autoFocus />
             <div className="grid grid-cols-2 gap-2">
               <Input label="Dari Tanggal" type="date" value={newSessionStart} onChange={(e) => setNewSessionStart(e.target.value)} />
-              <Input
-                label="Sampai Tanggal"
-                type="date"
-                value={newSessionEnd}
-                onChange={(e) => setNewSessionEnd(e.target.value)}
-                disabled={newSessionAllTime}
-              />
+              <Input label="Sampai Tanggal" type="date" value={newSessionEnd} onChange={(e) => setNewSessionEnd(e.target.value)} disabled={newSessionAllTime} />
             </div>
-            <Checkbox
-              label="Aktif selamanya (tanpa batas akhir)"
-              checked={newSessionAllTime}
-              onChange={(e) => setNewSessionAllTime(e.target.checked)}
-            />
-            <div className="flex gap-2">
-              <Button variant="ghost" className="flex-1" onClick={() => setShowNewSession(false)}>
-                Batal
-              </Button>
-              <Button className="flex-1" onClick={handleCreateSession}>
-                Buat Sesi
-              </Button>
+            <Checkbox label="Aktif selamanya (tanpa batas akhir)" checked={newSessionAllTime} onChange={(e) => setNewSessionAllTime(e.target.checked)} />
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setShowNewSession(false)}>Batal</Button>
+              <Button onClick={handleCreateSession}>Buat Sesi</Button>
             </div>
           </div>
         ) : (
-          <Button className="w-full" onClick={() => setShowNewSession(true)}>
-            <Plus size={16} weight="bold" />
-            Buat Sesi Baru
-          </Button>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setShowSessionModal(false)}>Tutup</Button>
+            <Button onClick={() => setShowNewSession(true)}>Buat Sesi Baru</Button>
+          </div>
         )}
       </Modal>
     </div>
   );
 }
 
-const PRIORITY_LABEL: Record<string, string> = { HIGH: "Tinggi", MEDIUM: "Sedang", LOW: "Rendah" };
+/** "08:00" menjadi "08.00" */
+function clock(value?: string | null): string {
+  return value ? value.replace(":", ".") : "";
+}
 
-function ScheduleList({ schedule }: { schedule: any[] }) {
-  if (schedule.length === 0) {
-    return (
-      <EmptyState
-        icon={<CalendarDots size={36} weight="bold" />}
-        title="Hari ini kosong"
-        description="Pas untuk mencicil tugas minggu ini."
-      />
-    );
-  }
-  const tones = ["blue", "green", "mint"] as const;
-  return (
-    <ul className="space-y-3">
-      {schedule.map((item, i) => (
-        <li key={item.id}>
-          <ScheduleRow
-            time={item.startTime || "--:--"}
-            tone={tones[i % tones.length]}
-            title={item.title}
-            detail={item.startTime && item.endTime ? `${item.startTime} - ${item.endTime}` : "Hari ini"}
-          />
-        </li>
-      ))}
-    </ul>
-  );
+function daysFromToday(date: string | Date): number {
+  const a = new Date(date);
+  const b = new Date();
+  a.setHours(0, 0, 0, 0);
+  b.setHours(0, 0, 0, 0);
+  return Math.round((a.getTime() - b.getTime()) / 86400000);
+}
+
+function shortDate(date: string | Date): string {
+  return new Date(date).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function relativeDay(date: string | Date): string {
+  const d = daysFromToday(date);
+  if (d === 0) return "Hari ini";
+  if (d === -1) return "Kemarin";
+  if (d === 1) return "Besok";
+  if (d < 0 && d > -7) return -d + " hari lalu";
+  if (d > 1 && d < 7) return new Date(date).toLocaleDateString("id-ID", { weekday: "long" });
+  return new Date(date).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+}
+
+function dueTime(date: string | Date): string {
+  const d = new Date(date);
+  return String(d.getHours()).padStart(2, "0") + "." + String(d.getMinutes()).padStart(2, "0");
+}
+
+function formatWhen(due?: string | Date | null): string {
+  return due ? relativeDay(due) + ", " + dueTime(due) : "Fleksibel";
+}
+
+function describeDue(due?: string | Date | null): string {
+  return due ? "Kumpul " + relativeDay(due).toLowerCase() + " pukul " + dueTime(due) : "Tanpa tenggat";
+}
+
+function describeNearest(due?: string | Date | null): string {
+  if (!due) return "Pilih satu untuk mulai dikerjakan.";
+  const d = daysFromToday(due);
+  if (d < 0) return "Ada yang sudah lewat tenggat.";
+  return "Yang paling dekat deadline-nya " + relativeDay(due).toLowerCase() + ".";
 }
 
 function getGreeting(): string {
