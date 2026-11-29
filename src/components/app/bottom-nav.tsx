@@ -8,7 +8,7 @@ import { bottomTabs, tabFallbackPaths } from "./nav-items";
 /** Pill mengambang 64 px, 16 px dari bawah. Hanya di mobile. */
 export function BottomNav() {
   const pathname = usePathname();
-  const current = tabFallbackPaths.includes(pathname) ? "/app" : pathname;
+  const current = tabFallbackPaths.includes(pathname) ? "/app" : pathname.startsWith("/app/settings") ? "/app/settings" : pathname;
   return (
     <nav
       aria-label="Navigasi utama"

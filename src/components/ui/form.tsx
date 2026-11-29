@@ -2,6 +2,7 @@
 
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "./cn";
+import { IconCaretDown } from "./icons";
 
 /* Batas input memakai warna teks sekunder: kontras minimal 3:1 */
 export const controlClass =
@@ -57,9 +58,12 @@ export function Select({ label, error, hint, className, id, children, ...props }
   const fieldId = id ?? auto;
   return (
     <Field id={fieldId} label={label} error={error} hint={hint}>
-      <select id={fieldId} aria-invalid={error ? true : undefined} className={cn(controlClass, className)} {...props}>
-        {children}
-      </select>
+      <span className="relative block">
+        <select id={fieldId} aria-invalid={error ? true : undefined} className={cn(controlClass, "appearance-none pr-11", className)} {...props}>
+          {children}
+        </select>
+        <IconCaretDown size={20} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text)]" />
+      </span>
     </Field>
   );
 }

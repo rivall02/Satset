@@ -1,11 +1,16 @@
 "use client";
 
-import { motion } from "motion/react";
-import { ChatCircle, ShareNetwork } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { createCommunityPost, deleteCommunityPost } from "@/lib/actions";
 import { toast } from "sonner";
-import { IconCaretUp, IconNotePencil, IconPlus, IconShieldCheck, IconTrash, IconUsersThree } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/feedback";
+import { ChipFilter } from "@/components/ui/filters";
+import { Input, Select, Textarea } from "@/components/ui/form";
+import { IconInfo, IconNotePencil, IconTrash, IconUsersThree } from "@/components/ui/icons";
+import { PageShell } from "@/components/ui/page-shell";
 
 type Post = {
   id: string;
@@ -37,6 +42,7 @@ export default function CommunityClient({
   const [content, setContent] = useState("");
   const [category, setCategory] = useState("Diskusi Umum");
   const [filter, setFilter] = useState("Semua");
+  const [composing, setComposing] = useState(false);
 
   const categories = ["Diskusi Umum", "Tanya PR", "Cari Teman Belajar", "Info Kampus", "Berbagi Catatan"];
 
@@ -89,170 +95,97 @@ export default function CommunityClient({
     }
   };
 
+  const submitPost = () => {
+    if (title.trim() && content.trim()) setComposing(false);
+    handleCreate();
+  };
+  const initialsOf = (name?: string | null) =>
+    (name || "Mahasiswa").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
   return (
-    <div className="max-w-none w-full ">
-      <header className="mb-6">
-        <motion.h1
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="type-headline text-[var(--color-text)]"
-        >
-          Komunitas {university ? `Kampus (${university})` : "Mahasiswa"}
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="text-[var(--color-text-muted)] mt-1 text-sm"
-        >
-          {university
-            ? `Berbagi informasi seputar ${university}${major ? ` (Jurusan ${major})` : ""}, diskusikan PR, dan cari teman belajar.`
-            : "Forum diskusi santai seputar tugas kuliah, info kampus, dan kelompok belajar."}
-        </motion.p>
-      </header>
-
-      {/* Community Rules Banner */}
-      <div className="mb-6 bg-[var(--color-surface)] border border-[var(--color-border)] p-4 rounded-[18px] flex items-start gap-3">
-        <IconShieldCheck size={20} className="text-[var(--color-primary-text)] shrink-0 mt-0.5" />
-        <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
-          <strong>Etika Komunitas:</strong> Jaga sopan santun, dilarang menyebarkan materi bajakan berbayar atau melakukan ujaran kebencian. Postingan yang melanggar akan dimoderasi oleh sistem.
-        </p>
-      </div>
-
-      {/* Filter Tabs */}
-      <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
-        <button
-          onClick={() => setFilter("Semua")}
-          className={`px-4 min-h-11 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
-            filter === "Semua"
-              ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
-              : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
-          }`}
-        >
-          Semua Topik
-        </button>
-        {categories.map((c) => (
-          <button
-            key={c}
-            onClick={() => setFilter(c)}
-            className={`px-4 min-h-11 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
-              filter === c
-                ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
-                : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
-            }`}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
-
-      {/* Create Post Form */}
-      <div className="mb-8 bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-[22px] w-full space-y-3">
-        <h3 className="text-sm font-bold text-[var(--color-text)]">Buat Diskusi Baru</h3>
-        <input
-          type="text"
-          placeholder="Judul topik diskusi..."
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-4 py-2.5 text-xs sm:text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-        />
-        <textarea
-          placeholder="Tuliskan pertanyaan, materi yang membingungkan, atau info penting..."
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          rows={3}
-          className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-4 py-2.5 text-xs sm:text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)] resize-none"
-        />
-        <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-1">
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-xs text-[var(--color-text)] outline-none"
-          >
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
+    <PageShell
+      title="Komunitas Kampus"
+      desc={university ? `${university}${major ? " · " + major : ""} · diskusi sesama mahasiswa.` : "Diskusi sesama mahasiswa."}
+    >
+      <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[1fr_340px]">
+        <div className="order-3 flex flex-col gap-4 lg:order-none lg:col-start-1 lg:row-span-3 lg:row-start-1">
+          <Button className="hidden w-full lg:inline-flex" onClick={() => setComposing(true)}>Diskusi Baru</Button>
+          <AnimatePresence initial={false}>
+            {filteredPosts.map((post, i) => (
+              <motion.article
+                key={post.id}
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, x: 40 }}
+                transition={{ delay: Math.min(i, 8) * 0.04 }}
+                className="flex flex-col gap-2 rounded-md border border-line bg-surface p-4"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-xs font-bold text-navy">
+                    {initialsOf(post.user?.name)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="t-title truncate">{post.user?.name || "Mahasiswa"}</p>
+                    <p className="t-label text-text-secondary">
+                      {new Date(post.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                      {" · "}
+                      {post.category === "Berbagi Catatan" && <IconNotePencil size={12} className="mr-1 inline align-[-2px]" />}
+                      {post.category}
+                    </p>
+                  </div>
+                  {post.userId === currentUserId && (
+                    <button type="button" aria-label="Hapus postingan" onClick={() => handleDelete(post.id)} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface-hover">
+                      <IconTrash size={20} />
+                    </button>
+                  )}
+                </div>
+                <h3 className="t-title">{post.title}</h3>
+                <p className="t-body line-clamp-3 whitespace-pre-wrap text-text-secondary">{post.content}</p>
+              </motion.article>
             ))}
-          </select>
-          <button
-            onClick={handleCreate}
-            disabled={isCreating}
-            className="flex items-center justify-center gap-2 px-5 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full hover:bg-[var(--color-primary-hover)] transition-colors font-semibold text-xs disabled:opacity-50 shadow-sm"
-          >
-            <IconPlus size="1em" />
-            <span>{isCreating ? "Menerbitkan..." : "Terbitkan Diskusi"}</span>
-          </button>
+          </AnimatePresence>
+          {filteredPosts.length === 0 && (
+            <EmptyState
+              icon={<IconUsersThree />}
+              title={filter === "Semua" ? "Belum ada diskusi." : `Belum ada diskusi di ${filter}.`}
+              description="Bagikan info kampus pertama untuk teman-temanmu."
+              action={<Button variant="secondary" onClick={() => setComposing(true)}>Diskusi Baru</Button>}
+            />
+          )}
         </div>
+
+        <div className="order-1 flex gap-2.5 self-start rounded-sm border border-line p-3 lg:order-none lg:col-start-2 lg:row-start-1">
+          <IconInfo size={20} className="shrink-0" />
+          <p className="t-label text-text-secondary">Jaga sopan santun. Dilarang menyebarkan materi bajakan atau ujaran kebencian.</p>
+        </div>
+        <Button className="order-2 w-full lg:hidden" onClick={() => setComposing(true)}>Diskusi Baru</Button>
+        <ChipFilter
+          label="Kategori"
+          className="order-2 flex-wrap overflow-visible lg:order-none lg:col-start-2 lg:row-start-2"
+          value={filter}
+          onChange={setFilter}
+          options={[{ value: "Semua", label: "Semua Topik" }, ...categories.map((c) => ({ value: c, label: c }))]}
+        />
       </div>
 
-      {/* Feed */}
-      <div className="space-y-4">
-        {filteredPosts.map((post, i) => (
-          <motion.div
-            key={post.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: Math.min(i, 8) * 0.04 }}
-            className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-5 group"
-          >
-            <div className="flex justify-between items-start mb-2">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center font-bold text-xs">
-                  {(post.user?.name || "A")[0].toUpperCase()}
-                </div>
-                <div>
-                  <h4 className="font-bold text-xs text-[var(--color-text)]">
-                    {post.user?.name || "Mahasiswa"}
-                  </h4>
-                  <p className="text-[10px] text-[var(--color-text-muted)]">
-                    {new Date(post.createdAt).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </p>
-                </div>
-              </div>
-              {post.userId === currentUserId && (
-                <button
-                  onClick={() => handleDelete(post.id)}
-                  className="text-[var(--color-text-muted)] hover:text-[var(--color-error)] p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  aria-label="Hapus postingan"
-                >
-                  <IconTrash size={16} />
-                </button>
-              )}
-            </div>
-
-            <div className="mt-3">
-              <span className={`inline-block px-2.5 py-0.5 border text-[10px] font-semibold rounded-md mb-1.5 ${
-                post.category === "Berbagi Catatan"
-                  ? "bg-[var(--color-surface-hover)] border-[var(--color-line)] text-[var(--color-text)]"
-                  : "bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-primary-text)]"
-              }`}>
-                {post.category === "Berbagi Catatan" && <IconNotePencil size={12} className="mr-1 inline align-[-2px]" />}
-                {post.category}
-              </span>
-              <h3 className="font-bold text-base text-[var(--color-text)] mb-1">{post.title}</h3>
-              <p className="text-xs text-[var(--color-text)] whitespace-pre-wrap leading-relaxed opacity-90">
-                {post.content}
-              </p>
-            </div>
-          </motion.div>
-        ))}
-
-        {filteredPosts.length === 0 && (
-          <div className="py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-8 text-center">
-            <IconUsersThree size={48} className="mb-3 opacity-30 text-[var(--color-primary-text)]" />
-            <p className="text-sm font-semibold text-[var(--color-text)]">Belum ada diskusi untuk topik ini.</p>
-            <p className="text-xs text-[var(--color-text-muted)] mt-1">
-              Jadilah yang pertama memulai diskusi atau bertanya tugas!
-            </p>
-          </div>
-        )}
-      </div>
-    </div>
+      <Modal open={composing} onClose={() => setComposing(false)} title="Diskusi Baru">
+        <div className="space-y-3">
+          <Input label="Judul" placeholder="Contoh: Cari teman belajar Statistika" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+          <Select label="Kategori" value={category} onChange={(e) => setCategory(e.target.value)}>
+            {categories.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </Select>
+          <Textarea label="Isi" placeholder="Tulis pertanyaan atau ajakanmu" value={content} onChange={(e) => setContent(e.target.value)} />
+        </div>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => setComposing(false)}>Batal</Button>
+          <Button onClick={submitPost} disabled={isCreating || !title.trim() || !content.trim()}>
+            {isCreating ? "Menerbitkan..." : "Terbitkan Diskusi"}
+          </Button>
+        </div>
+      </Modal>
+    </PageShell>
   );
 }

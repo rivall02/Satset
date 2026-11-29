@@ -33,4 +33,4 @@ export const bottomTabs = [
 ];
 
 /** Halaman tanpa tab sendiri membuat tab Beranda tetap aktif (catatan di sampul desain) */
-export const tabFallbackPaths = ["/app/courses", "/app/notes", "/app/files"];
+export const tabFallbackPaths = ["/app/courses", "/app/notes", "/app/files", "/app/community", "/app/ai", "/app/fitness", "/app/gamification"];

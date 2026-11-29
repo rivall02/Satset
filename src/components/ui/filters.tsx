@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "./cn";
+import { IconCheck } from "./icons";
 
 type Option<T extends string> = { value: T; label: string; count?: number };
 type Props<T extends string> = {
@@ -23,12 +24,13 @@ export function ChipFilter<T extends string>({ options, value, onChange, label, 
             aria-pressed={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "min-h-9 shrink-0 rounded-full border px-4 text-xs font-semibold transition-colors",
+              "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] px-4 text-xs font-semibold transition-colors",
               active
                 ? "border-[var(--color-green)] bg-[var(--color-green)] text-[var(--color-navy)]"
-                : "border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text)]"
+                : "border-[var(--color-text-secondary)] text-[var(--color-text)] hover:border-[var(--color-text)]"
             )}
           >
+            {active && <IconCheck size={14} />}
             {o.label}
             {o.count !== undefined && <span className="ml-1.5 tabular-nums">{o.count}</span>}
           </button>

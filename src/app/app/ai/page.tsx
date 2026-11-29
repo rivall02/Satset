@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "motion/react";
-import { CalendarDots } from "@phosphor-icons/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { askAI, getAIModelsList } from "@/lib/actions";
 import type { AIModelId, AIModelOption } from "@/lib/ai";
-import { IconBrain, IconCheckSquare, IconFileText, IconLightning, IconSparkle, IconUser } from "@/components/ui/icons";
+import { Select } from "@/components/ui/form";
+import { IconInfo, IconPaperPlaneRight, IconSparkle } from "@/components/ui/icons";
+import { PageShell } from "@/components/ui/page-shell";
 
 type Message = { role: "user" | "ai"; content: string; modelName?: string };
 
@@ -29,202 +30,121 @@ export default function AIPage() {
   }, []);
 
   const suggestions = [
-    { text: "Rangkum materi Struktur Data & Algoritma", icon: <IconFileText size={18} /> },
-    { text: "Bantu breakdown tugas proyek pemrograman ke to-do list", icon: <IconCheckSquare size={18} /> },
-    { text: "Carikan jadwal belajar 2 jam fokus hari ini", icon: <CalendarDots size={18} /> },
+    "Rangkum materi Struktur Data & Algoritma",
+    "Bantu breakdown tugas proyek pemrograman ke to-do list",
+    "Carikan jadwal belajar 2 jam fokus hari ini",
   ];
+  const endRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (messages.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, isTyping]);
 
   const modelTabs = [
     {
       id: "groq-gpt-oss-20b" as AIModelId,
       name: "GPT-OSS 20B",
       badge: "Super Cepat",
-      icon: IconLightning,
     },
     {
       id: "gemini-2.5-flash" as AIModelId,
       name: "Gemini 2.5 Flash",
       badge: "Multimodal",
-      icon: IconFileText,
     },
     {
       id: "mimo-v2.5" as AIModelId,
       name: "Mimo v2.5",
       badge: "Deep Reasoning",
-      icon: IconBrain,
     },
   ];
 
+  const aiOff = models.length > 0 && models.every((m) => !m.isAvailable);
+
   return (
-    <div className="max-w-none w-full  flex flex-col justify-between">
-      {/* Top Header */}
-      <div>
-        <header className="mb-6 text-center flex flex-col items-center">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="w-14 h-14 rounded-[18px] bg-[var(--color-primary)] text-[var(--color-on-primary)] flex items-center justify-center mb-3 shadow-[var(--shadow-md)]"
-          >
-            <IconSparkle size="1em" className="text-2xl" />
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="type-headline text-[var(--color-text)]"
-          >
-            Tanya Satset
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-[var(--color-text-muted)] mt-1 max-w-md text-xs sm:text-sm"
-          >
-            Tanya soal tugas dan catatanmu.
-          </motion.p>
+    <PageShell title="Tanya Satset" desc="Tanya soal tugas dan catatanmu." narrow>
+      <Select label="Model" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value as AIModelId)}>
+        {modelTabs.map((m) => (
+          <option key={m.id} value={m.id}>{m.name} ({m.badge})</option>
+        ))}
+      </Select>
 
-          {/* Model Selector Bar */}
-          <div className="mt-4 flex items-center justify-center gap-2 flex-wrap">
-            {modelTabs.map((m) => {
-              const Icon = m.icon;
-              const isSelected = selectedModel === m.id;
-              return (
-                <button
-                  key={m.id}
-                  onClick={() => setSelectedModel(m.id)}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                    isSelected
-                      ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--shadow-sm)] scale-[1.02]"
-                      : "bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                  }`}
-                >
-                  <Icon size={14} />
-                  <span>{m.name}</span>
-                  <span
-                    className={`text-[9px] px-1.5 py-0.5 rounded-md ${
-                      isSelected ? "bg-[var(--color-navy)]/10 text-[var(--color-on-primary)]" : "bg-[var(--color-bg)] text-[var(--color-text-muted)]"
-                    }`}
-                  >
-                    {m.badge}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </header>
-
-        {/* Chat Messages */}
-        {messages.length > 0 && (
-          <div className="flex-1 overflow-y-auto mb-6 space-y-4 px-2 max-h-[55vh]">
-            {messages.map((msg, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : ""}`}
-              >
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
-                    msg.role === "user"
-                      ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                      : "bg-[var(--color-ai)]/20 text-[var(--color-ai)]"
-                  }`}
-                >
-                  {msg.role === "user" ? <IconUser size="1em" /> : <IconSparkle size="1em" />}
-                </div>
-                <div
-                  className={`p-4 rounded-[18px] max-w-[85%] text-xs sm:text-sm leading-relaxed shadow-xs ${
-                    msg.role === "user"
-                      ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-tr-none"
-                      : "bg-[var(--color-surface)] border border-[var(--color-border)] rounded-tl-none text-[var(--color-text)]"
-                  }`}
-                >
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
-                  {msg.modelName && (
-                    <span className="text-[9px] opacity-60 mt-2 block font-mono">Model: {msg.modelName}</span>
-                  )}
-                </div>
-              </motion.div>
-            ))}
-            {isTyping && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-[var(--color-ai)]/20 text-[var(--color-ai)] flex items-center justify-center shrink-0">
-                  <IconSparkle size="1em" />
-                </div>
-                <div className="p-4 rounded-[18px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-tl-none">
-                  <div className="flex gap-1.5 items-center">
-                    <span className="w-2 h-2 rounded-full bg-[var(--color-ai)] animate-bounce" />
-                    <span
-                      className="w-2 h-2 rounded-full bg-[var(--color-ai)] animate-bounce"
-                      style={{ animationDelay: "0.2s" }}
-                    />
-                    <span
-                      className="w-2 h-2 rounded-full bg-[var(--color-ai)] animate-bounce"
-                      style={{ animationDelay: "0.4s" }}
-                    />
-                  </div>
-                </div>
-              </motion.div>
-            )}
+      <div className="flex flex-col gap-3" aria-live="polite">
+        {aiOff && (
+          <div className="flex flex-col items-center gap-2 rounded-md border border-line bg-surface p-5 text-center">
+            <IconInfo size={28} />
+            <p className="t-title">Asisten AI belum tersedia saat ini.</p>
+            <p className="t-body text-text-secondary">Tugas, jadwal, dan catatan tetap bisa dipakai seperti biasa.</p>
           </div>
         )}
-      </div>
-
-      {/* Footer Input & Suggestions */}
-      <div className="w-full pt-4">
         {messages.length === 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
-            {suggestions.map((item, idx) => (
+          <div className="flex flex-col gap-3">
+            <p className="t-label text-text-secondary">Coba mulai dari sini</p>
+            {suggestions.map((item, i) => (
               <motion.button
-                key={item.text}
-                initial={{ opacity: 0, y: 15 }}
+                key={item}
+                type="button"
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 + idx * 0.08 }}
-                onClick={() => handleSend(item.text)}
-                className="p-3.5 rounded-[18px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-surface-hover)] transition-all text-left group"
+                transition={{ delay: 0.1 + i * 0.07 }}
+                onClick={() => handleSend(item)}
+                className="flex items-center gap-2.5 rounded-md border border-line bg-surface p-3.5 text-left font-semibold transition-colors hover:border-text-secondary"
               >
-                <div className="text-[var(--color-primary-text)] mb-1.5">{item.icon}</div>
-                <span className="text-xs font-semibold text-[var(--color-text)] leading-snug">{item.text}</span>
+                <IconSparkle size={20} className="shrink-0" />
+                {item}
               </motion.button>
             ))}
           </div>
         )}
-
-        <div className="relative">
-          <div className="relative bg-[var(--color-surface)] rounded-[18px] p-1.5 border border-[var(--color-border)] shadow-[var(--shadow-md)] flex items-center pr-2">
-            <div className="pl-3 pr-2 text-[var(--color-primary-text)]">
-              <IconSparkle size={18} />
-            </div>
-            <input
-              type="text"
-              placeholder={`Tanya tugas, jadwal, atau minta penjelasan konsep (${
-                selectedModel === "groq-gpt-oss-20b"
-                  ? "GPT-OSS 20B"
-                  : selectedModel === "gemini-2.5-flash"
-                  ? "Gemini 2.5 Flash"
-                  : "Mimo v2.5"
-              })...`}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend(query)}
-              className="flex-1 bg-transparent border-none outline-none py-2.5 text-xs sm:text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]"
-            />
-            <button
-              onClick={() => handleSend(query)}
-              disabled={!query.trim() || isTyping}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs ${
-                query.trim() && !isTyping
-                  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] active:scale-95"
-                  : "bg-[var(--color-bg)] text-[var(--color-text-muted)] cursor-not-allowed"
-              }`}
-            >
-              Kirim
-            </button>
+        {messages.map((msg, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={
+              msg.role === "user"
+                ? "ml-auto max-w-[85%] rounded-[18px_18px_4px_18px] bg-accent px-4 py-3 text-on-accent"
+                : "mr-auto max-w-[88%] rounded-[18px_18px_18px_4px] bg-surface px-4 py-3"
+            }
+          >
+            <p className="t-body whitespace-pre-wrap">{msg.content}</p>
+            {msg.modelName && <p className="t-label mt-2 text-text-secondary">Satset · {msg.modelName}</p>}
+          </motion.div>
+        ))}
+        {isTyping && (
+          <div className="flex w-fit items-center gap-2 rounded-[18px_18px_18px_4px] bg-surface px-4 py-3">
+            {[0, 1, 2].map((d) => (
+              <span key={d} className="size-2 animate-bounce rounded-full bg-text-secondary" style={{ animationDelay: `${d * 150}ms` }} />
+            ))}
+            <span className="t-label text-text-secondary">Satset sedang mengetik...</span>
           </div>
-        </div>
+        )}
+        <div ref={endRef} />
       </div>
-    </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSend(query);
+        }}
+        className="sticky bottom-24 flex items-center gap-2 rounded-full border-[1.5px] border-text-secondary bg-surface p-1 pl-4 md:bottom-6"
+      >
+        <input
+          type="text"
+          aria-label="Pertanyaan"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Tanya apa saja soal belajarmu..."
+          className="h-12 min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:text-text-secondary"
+        />
+        <button
+          type="submit"
+          aria-label="Kirim"
+          disabled={!query.trim() || isTyping}
+          className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition-transform active:scale-95 disabled:opacity-40"
+        >
+          <IconPaperPlaneRight size={22} />
+        </button>
+      </form>
+    </PageShell>
   );
 
   async function handleSend(text: string) {

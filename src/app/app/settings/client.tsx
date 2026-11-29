@@ -1,12 +1,15 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Palette, Student, ArrowClockwise, Sneaker, Plugs, PlugsConnected } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { logout, updateUserProfile, updateUserSettings } from "@/lib/actions";
 import { toast } from "sonner";
-import { IconBell, IconClock, IconGlobe, IconHouse, IconInfo, IconLightning, IconShieldCheck, IconSignOut, IconTranslate, IconUser } from "@/components/ui/icons";
+import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { Tabs } from "@/components/ui/filters";
+import { Input, Select, Toggle } from "@/components/ui/form";
+import { PageShell } from "@/components/ui/page-shell";
 
 interface SettingsProfile {
   id: string;
@@ -94,464 +97,145 @@ export default function SettingsClient({
     }
   };
 
-  return (
-    <div className="max-w-none w-full ">
-      <header className="mb-8">
-        <motion.h1
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="type-headline text-[var(--color-text)]"
-        >
-          Pengaturan
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="text-[var(--color-text-muted)] mt-1"
-        >
-          Profil, integrasi, tampilan, dan akun.
-        </motion.p>
-      </header>
-
-      <div className="space-y-6">
-        {/* Section 1: Profile & Akademik */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
-              <IconUser size={20} />
-            </div>
-            <h2 className="text-xl font-bold text-[var(--color-text)]">Profil & Akademik</h2>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center font-bold text-xl">
-                {displayName ? displayName.substring(0, 2).toUpperCase() : "ST"}
-              </div>
-              <div>
-                <h3 className="font-semibold text-lg text-[var(--color-text)]">{displayName || "Pengguna"}</h3>
-                <p className="text-sm text-[var(--color-text-muted)]">{initialProfile?.email}</p>
-              </div>
-              <button
-                onClick={() => setIsEditingProfile(!isEditingProfile)}
-                className="ml-auto px-4 min-h-11 py-2 bg-transparent rounded-full text-sm font-medium hover:bg-[var(--color-surface-hover)] transition-colors border border-[1.5px] border-[var(--color-text)]"
-              >
-                {isEditingProfile ? "Batal" : "Edit"}
-              </button>
-            </div>
-
-            {isEditingProfile ? (
-              <div className="mt-4 p-4 rounded-xl border border-[var(--color-border)] space-y-3">
-                <div>
-                  <label className="text-xs font-semibold mb-1 block text-[var(--color-text-muted)]">Nama Tampilan</label>
-                  <input
-                    type="text"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full text-sm bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 outline-none focus:border-[var(--color-primary)]"
-                    placeholder="Namamu"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold mb-1 block text-[var(--color-text-muted)]">Universitas / Sekolah</label>
-                  <input
-                    type="text"
-                    value={university}
-                    onChange={(e) => setUniversity(e.target.value)}
-                    className="w-full text-sm bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 outline-none focus:border-[var(--color-primary)]"
-                    placeholder="Misal: Universitas Indonesia"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold mb-1 block text-[var(--color-text-muted)]">Jurusan</label>
-                  <input
-                    type="text"
-                    value={major}
-                    onChange={(e) => setMajor(e.target.value)}
-                    className="w-full text-sm bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 outline-none focus:border-[var(--color-primary)]"
-                    placeholder="Misal: Ilmu Komputer"
-                  />
-                </div>
-                <div className="flex justify-end pt-2">
-                  <button
-                    onClick={handleSaveProfile}
-                    className="px-4 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
-                  >
-                    Simpan Profil
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="mt-4 p-4 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <Student size={16} className="text-[var(--color-text-muted)]" />
-                  <span className="text-sm text-[var(--color-text)]">
-                    Universitas: <span className="font-medium">{university || "Belum diatur"}</span>
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <IconGlobe size={16} className="text-[var(--color-text-muted)]" />
-                  <span className="text-sm text-[var(--color-text)]">
-                    Jurusan: <span className="font-medium">{major || "Belum diatur"}</span>
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Section 2: Integrations */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
-              <Plugs size={20} weight="duotone" />
-            </div>
-            <h2 className="text-xl font-bold text-[var(--color-text)]">Integrasi</h2>
-          </div>
-
-          <div className="space-y-3">
-            {[
-              { name: "Google Classroom", key: "googleClassroom" as const, icon: <Student size={18} />, desc: "Sinkronkan tugas dari Google Classroom" },
-              { name: "Google Drive", key: "googleDrive" as const, icon: <IconHouse size={18} />, desc: "Simpan file langsung ke Google Drive kamu" },
-              { name: "Strava", key: "strava" as const, icon: <Sneaker size={18} />, desc: "Sinkronkan aktivitas olahraga dan kesehatan" },
-            ].map((integration) => (
-              <div
-                key={integration.key}
-                className="flex items-center justify-between p-4 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text)] border border-[var(--color-border)]">
-                    {integration.icon}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-[var(--color-text)]">{integration.name}</p>
-                    <p className="text-xs text-[var(--color-text-muted)]">{integration.desc}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  {integrations[integration.key] ? (
-                    <>
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-primary-text)] ">
-                        <span className="w-2 h-2 rounded-full bg-[var(--color-green)]" />
-                        Terhubung
-                      </span>
-                      <button className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-error)] hover:bg-[var(--color-error)]/10 transition-colors border border-[var(--color-error)]/30 ">
-                        Putuskan
-                      </button>
-                    </>
-                  ) : (
-                    <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors">
-                      <Plugs size={12} />
-                      Hubungkan
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Section 3: Appearance */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-ai-light)] flex items-center justify-center text-[var(--color-ai)]">
-              <Palette size={20} weight="duotone" />
-            </div>
-            <h2 className="text-xl font-bold text-[var(--color-text)]">Tampilan</h2>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-medium text-sm text-[var(--color-text)]">Tema</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Pilih tema warna yang kamu suka</p>
-              </div>
-              {mounted && (
-                <div className="flex bg-[var(--color-bg)] p-1 rounded-xl border border-[var(--color-border)]">
-                  {["light", "dark", "system"].map((t) => (
-                    <button
-                      key={t}
-                      onClick={() => setTheme(t)}
-                      className={`px-4 py-1.5 rounded-lg text-sm font-medium capitalize transition-colors ${
-                        theme === t
-                          ? "bg-[var(--color-surface)] shadow-sm text-[var(--color-text)] border border-[var(--color-border)]"
-                          : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-                      }`}
-                    >
-                      {t === "light" ? "Terang" : t === "dark" ? "Gelap" : "Sistem"}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Section 4: Language & Time */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25 }}
-          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
-              <IconTranslate size={20} />
-            </div>
-            <h2 className="text-xl font-bold text-[var(--color-text)]">Bahasa & Waktu</h2>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="font-medium text-sm text-[var(--color-text)]">Bahasa</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Pilih bahasa tampilan aplikasi</p>
-              </div>
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
-              >
-                <option value="id">🇮🇩 Indonesia</option>
-                <option value="en">🇺🇸 English</option>
-              </select>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="font-medium text-sm text-[var(--color-text)]">Format Jam</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Pilih format penampilan waktu</p>
-              </div>
-              <select
-                value={timeFormat}
-                onChange={(e) => setTimeFormat(e.target.value)}
-                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
-              >
-                <option value="24h">24 Jam (14:30)</option>
-                <option value="12h">12 Jam (2:30 PM)</option>
-              </select>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="font-medium text-sm text-[var(--color-text)]">Zona Waktu</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Zona waktu perangkatmu</p>
-              </div>
-              <select
-                value={timezone}
-                onChange={(e) => setTimezone(e.target.value)}
-                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
-              >
-                <option value="Asia/Jakarta">WIB (Jakarta)</option>
-                <option value="Asia/Makassar">WITA (Makassar)</option>
-                <option value="Asia/Jayapura">WIT (Jayapura)</option>
-              </select>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <button
-                onClick={() => handleSaveSettings("Bahasa & Waktu")}
-                className="px-4 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
-              >
-                Simpan
-              </button>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Section 5: Notifications */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-link)]/10 flex items-center justify-center text-[var(--color-link)]">
-              <IconBell size={20} />
-            </div>
-            <h2 className="text-xl font-bold text-[var(--color-text)]">Notifikasi</h2>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-medium text-sm text-[var(--color-text)]">Push Notification</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Aktifkan notifikasi push untuk pengingat tugas</p>
-              </div>
-              <button
-                onClick={() => setNotificationsEnabled(!notificationsEnabled)}
-                className={`relative w-12 h-7 rounded-full transition-colors ${
-                  notificationsEnabled ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]"
-                }`}
-              >
-                <span
-                  className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
-                    notificationsEnabled ? "translate-x-6" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="font-medium text-sm text-[var(--color-text)]">Email Digest</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Ringkasan aktivitas via email</p>
-              </div>
-              <select
-                value={emailDigest}
-                onChange={(e) => setEmailDigest(e.target.value)}
-                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
-              >
-                <option value="off">Mati</option>
-                <option value="daily">Harian</option>
-                <option value="weekly">Mingguan</option>
-              </select>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <button
-                onClick={() => handleSaveSettings("Notifikasi")}
-                className="px-4 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
-              >
-                Simpan
-              </button>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Section 6: Privacy */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35 }}
-          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-error)]/10 flex items-center justify-center text-[var(--color-error)]">
-              <IconShieldCheck size={20} />
-            </div>
-            <h2 className="text-xl font-bold text-[var(--color-text)]">Privasi</h2>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="font-medium text-sm text-[var(--color-text)]">Visibilitas Profil</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">Siapa yang bisa melihat profilmu</p>
-              </div>
-              <select
-                value={privacyProfile}
-                onChange={(e) => setPrivacyProfile(e.target.value)}
-                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[12px] px-3 py-2 text-sm text-[var(--color-text)] outline-none"
-              >
-                <option value="private">Privat</option>
-                <option value="public">Publik</option>
-              </select>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <button
-                onClick={() => handleSaveSettings("Privasi")}
-                className="px-4 min-h-11 py-2 bg-[var(--color-primary)] text-[var(--color-on-primary)] rounded-full text-sm font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
-              >
-                Simpan
-              </button>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Section 7: Account */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-bg)] flex items-center justify-center text-[var(--color-text)]">
-              <IconUser size={20} />
-            </div>
-            <h2 className="text-xl font-bold text-[var(--color-text)]">Akun</h2>
-          </div>
-
-          <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
-              <p className="text-sm text-[var(--color-text)]">
-                <span className="font-medium">Paket:</span>{" "}
-                <span className={initialProfile.subscriptionPlan === "PRO" ? "text-[var(--color-primary-text)] font-semibold" : ""}>
-                  {initialProfile.subscriptionPlan === "PRO" ? "Akademik Pro" : "Paket Dasar (Free)"}
-                </span>
-              </p>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <form action={logout}>
-                <button
-                  type="submit"
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-error)]/5 text-[var(--color-error)] hover:bg-[var(--color-error)]/20 font-medium text-sm transition-colors"
-                >
-                  <IconSignOut size="1em" />
-                  Keluar dari Semua Perangkat
-                </button>
-              </form>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Section 8: About */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.45 }}
-          className="bg-[var(--color-surface)] rounded-[22px] p-6 md:p-6 border border-[var(--color-border)]"
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)]">
-              <IconInfo size={20} />
-            </div>
-            <h2 className="text-xl font-bold text-[var(--color-text)]">Tentang Satset</h2>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-bg)]">
-              <span className="text-sm text-[var(--color-text-muted)]">Versi Aplikasi</span>
-              <span className="text-right">
-                <span className="block text-sm font-semibold text-[var(--color-text)]">Satset v0.1.0</span>
-                <span className="block text-xs text-[var(--color-text-muted)]">Study Assistant: Tasks, Schedule, Exams, Targets</span>
-              </span>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-bg)]">
-              <span className="text-sm text-[var(--color-text-muted)]">Built with</span>
-              <span className="text-sm font-medium text-[var(--color-text)]">Next.js 16 + Prisma + Gemini AI</span>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-bg)]">
-              <span className="text-sm text-[var(--color-text-muted)]">Ketentuan & Privasi</span>
-              <a href="#" className="text-sm font-medium text-[var(--color-primary-text)] hover:underline">Lihat Dokumen</a>
-            </div>
-            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-bg)]">
-              <span className="text-sm text-[var(--color-text-muted)]">Feedback</span>
-              <a href="#" className="text-sm font-medium text-[var(--color-primary-text)] hover:underline">Kirim Masukan</a>
-            </div>
-          </div>
-        </motion.div>
-      </div>
+  const kv = (k: string, v: string) => (
+    <div className="flex items-baseline justify-between gap-3">
+      <span className="t-label text-text-secondary">{k}</span>
+      <span className="t-title min-w-0 break-words text-right">{v}</span>
     </div>
+  );
+  const links = [
+    { key: "googleClassroom" as const, name: "Google Classroom" },
+    { key: "googleDrive" as const, name: "Google Drive" },
+    { key: "strava" as const, name: "Strava" },
+  ];
+
+  return (
+    <PageShell title="Pengaturan" desc="Profil, integrasi, tampilan, dan akun.">
+      <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
+        <Section title="Profil & Akademik">
+          {isEditingProfile ? (
+            <>
+              <Input label="Nama tampilan" placeholder="Namamu" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+              <Input label="Universitas atau sekolah" placeholder="Misal: Universitas Indonesia" value={university} onChange={(e) => setUniversity(e.target.value)} />
+              <Input label="Jurusan" placeholder="Misal: Ilmu Komputer" value={major} onChange={(e) => setMajor(e.target.value)} />
+              <div className="flex justify-end gap-2">
+                <Button variant="secondary" onClick={() => setIsEditingProfile(false)}>Batal</Button>
+                <Button onClick={handleSaveProfile}>Simpan</Button>
+              </div>
+            </>
+          ) : (
+            <>
+              {kv("Nama tampilan", displayName || "Pengguna")}
+              {kv("Email", initialProfile?.email || "-")}
+              {kv("Universitas", university || "Belum diatur")}
+              {kv("Jurusan", major || "Belum diatur")}
+              <Button variant="secondary" className="w-full" onClick={() => setIsEditingProfile(true)}>Edit Profil</Button>
+            </>
+          )}
+        </Section>
+
+        <Section title="Integrasi">
+          {links.map((item) => {
+            const connected = integrations[item.key];
+            return (
+              <div key={item.key} className="flex items-center gap-3 rounded-sm bg-bg p-3">
+                <div className="min-w-0 flex-1">
+                  <p className="t-title">{item.name}</p>
+                  <p className={cn("t-label", connected ? "text-success-text" : "text-text-secondary")}>{connected ? "Terhubung" : "Belum terhubung"}</p>
+                </div>
+                <Button variant={connected ? "ghost" : "secondary"}>{connected ? "Putuskan" : "Hubungkan"}</Button>
+              </div>
+            );
+          })}
+        </Section>
+
+        <Section title="Tampilan">
+          {mounted && (
+            <Tabs
+              label="Tema"
+              className="w-full [&>button]:flex-1"
+              value={(theme as "light" | "dark" | "system") || "system"}
+              onChange={(t) => setTheme(t)}
+              options={[{ value: "light", label: "Terang" }, { value: "dark", label: "Gelap" }, { value: "system", label: "Sistem" }]}
+            />
+          )}
+          <p className="t-label text-text-secondary">Pilihan Sistem mengikuti tema perangkatmu.</p>
+        </Section>
+
+        <Section title="Bahasa & Waktu">
+          <Select label="Bahasa" value={language} onChange={(e) => setLanguage(e.target.value)}>
+            <option value="id">Indonesia</option>
+            <option value="en">English</option>
+          </Select>
+          <Select label="Format jam" value={timeFormat} onChange={(e) => setTimeFormat(e.target.value)}>
+            <option value="24h">24 jam</option>
+            <option value="12h">12 jam</option>
+          </Select>
+          <Select label="Zona waktu" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
+            <option value="Asia/Jakarta">WIB (Jakarta)</option>
+            <option value="Asia/Makassar">WITA (Makassar)</option>
+            <option value="Asia/Jayapura">WIT (Jayapura)</option>
+          </Select>
+          <Button variant="secondary" className="w-full" onClick={() => handleSaveSettings("Bahasa & Waktu")}>Simpan</Button>
+        </Section>
+
+        <Section title="Notifikasi">
+          <div className="flex items-center justify-between gap-3">
+            <span className="t-title">Notifikasi push</span>
+            <Toggle checked={notificationsEnabled} onChange={setNotificationsEnabled} label="Notifikasi push" />
+          </div>
+          <Select label="Email digest" value={emailDigest} onChange={(e) => setEmailDigest(e.target.value)}>
+            <option value="off">Mati</option>
+            <option value="daily">Harian</option>
+            <option value="weekly">Mingguan</option>
+          </Select>
+          <Button variant="secondary" className="w-full" onClick={() => handleSaveSettings("Notifikasi")}>Simpan</Button>
+        </Section>
+
+        <Section title="Privasi">
+          <Select label="Visibilitas profil" value={privacyProfile} onChange={(e) => setPrivacyProfile(e.target.value)}>
+            <option value="private">Privat</option>
+            <option value="public">Publik</option>
+          </Select>
+          <Button variant="secondary" className="w-full" onClick={() => handleSaveSettings("Privasi")}>Simpan</Button>
+        </Section>
+
+        <Section title="Akun">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="t-label text-text-secondary">Paket aktif</p>
+              <p className="t-title">{initialProfile?.subscriptionPlan === "PRO" ? "Pro" : "Dasar"}</p>
+            </div>
+            <ButtonLink href="/app/settings/billing" variant="ghost">Lihat Paket</ButtonLink>
+          </div>
+          <form action={logout}>
+            <Button type="submit" variant="danger" className="w-full">Keluar dari Semua Perangkat</Button>
+          </form>
+        </Section>
+
+        <Section title="Tentang Satset">
+          <p className="t-title">Satset v0.1.0</p>
+          <p className="t-label text-text-secondary">Study Assistant: Tasks, Schedule, Exams, Targets</p>
+          <div className="flex flex-wrap gap-2">
+            <a href="#" className={buttonClass("ghost")}>Ketentuan & Privasi</a>
+            <a href="#" className={buttonClass("ghost")}>Kirim Masukan</a>
+            {initialProfile?.role === "ADMIN" && <ButtonLink href="/admin" variant="ghost">Admin</ButtonLink>}
+          </div>
+        </Section>
+      </div>
+    </PageShell>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5"
+    >
+      <h2 className="t-headline">{title}</h2>
+      {children}
+    </motion.section>
   );
 }

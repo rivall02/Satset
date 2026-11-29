@@ -1,12 +1,14 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Sneaker, ArrowClockwise, Flame } from "@phosphor-icons/react";
 import { useState } from "react";
 import { syncStrava } from "@/lib/actions";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
-import { IconHeartbeat, IconTimer } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/feedback";
+import { IconFire, IconHeartbeat, IconPersonSimpleRun, IconTimer } from "@/components/ui/icons";
+import { PageShell } from "@/components/ui/page-shell";
 
 type Activity = {
   id: string;
@@ -49,127 +51,65 @@ export default function FitnessClient({
     }
   };
 
+  const totalCalories = activities.reduce((acc, curr) => acc + (curr.calories || 0), 0);
+  const totalDuration = activities.reduce((acc, curr) => acc + (curr.duration || 0), 0);
+  const stats = [
+    { icon: IconFire, value: totalCalories.toLocaleString("id-ID"), label: "Kalori Terbakar" },
+    { icon: IconTimer, value: totalDuration >= 60 ? `${Math.floor(totalDuration / 60)} j ${totalDuration % 60} m` : `${totalDuration} m`, label: "Total Durasi" },
+    { icon: IconPersonSimpleRun, value: String(activities.length), label: "Total Aktivitas" },
+  ];
+
   return (
-    <div className="max-w-none w-full ">
-      <header className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="type-headline text-[var(--color-text)]"
-          >
-            Kebugaran & Olahraga
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-[var(--color-text-muted)] mt-1 text-sm"
-          >
-            Aktivitas dari Strava dan rekap kalori.
-          </motion.p>
-        </div>
+    <PageShell title="Kebugaran & Olahraga" desc="Aktivitas dari Strava dan rekap kalori.">
+      <p className="t-label flex items-center gap-2 text-text-secondary">
+        <span className="size-4 rounded-[4px] bg-strava" />
+        {hasStrava ? "Strava terhubung" : "Strava belum terhubung"}
+      </p>
+      <Button variant="secondary" loading={isSyncing} onClick={handleSync} className="lg:w-fit">
+        {isSyncing ? "Menyinkronkan..." : hasStrava ? "Sync Strava" : "Hubungkan Strava"}
+      </Button>
 
-        <motion.button
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          onClick={handleSync}
-          disabled={isSyncing}
-          className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-strava)] text-[var(--color-navy-deep)] rounded-xl hover:opacity-90 transition-colors font-semibold text-sm shadow-sm disabled:opacity-50"
-        >
-          <ArrowClockwise weight="bold" className={isSyncing ? "animate-spin" : ""} />
-          <span>{isSyncing ? "Menyinkronkan..." : hasStrava ? "Sync Strava" : "Hubungkan Strava"}</span>
-        </motion.button>
-      </header>
-
-      {/* Stats Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-[22px] flex items-center gap-4">
-          <div className="w-12 h-12 rounded-[18px] bg-[var(--color-link)]/10 text-[var(--color-link)] flex items-center justify-center">
-            <Flame size={24} weight="fill" />
+      {activities.length === 0 ? (
+        <EmptyState
+          icon={<IconHeartbeat />}
+          title="Belum ada aktivitas."
+          description="Hubungkan Strava untuk mencatat lari, sepeda, dan olahraga lain."
+        />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
+          <div className="grid grid-cols-3 content-start gap-2">
+            {stats.map(({ icon: Icon, value, label }) => (
+              <div key={label} className="flex flex-col gap-1.5 rounded-md border border-line bg-surface p-4">
+                <Icon size={22} />
+                <p className="t-headline">{value}</p>
+                <p className="t-label text-text-secondary">{label}</p>
+              </div>
+            ))}
           </div>
-          <div>
-            <p className="text-xs text-[var(--color-text-muted)] font-medium">Kalori Terbakar</p>
-            <p className="text-xl font-bold text-[var(--color-text)]">
-              {activities.reduce((acc, curr) => acc + (curr.calories || 0), 0)} kcal
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-[22px] flex items-center gap-4">
-          <div className="w-12 h-12 rounded-[18px] bg-[var(--color-link)]/10 text-[var(--color-link)] flex items-center justify-center">
-            <IconTimer size={24} />
-          </div>
-          <div>
-            <p className="text-xs text-[var(--color-text-muted)] font-medium">Total Durasi</p>
-            <p className="text-xl font-bold text-[var(--color-text)]">
-              {activities.reduce((acc, curr) => acc + (curr.duration || 0), 0)} menit
-            </p>
+          <div className="flex flex-col gap-3">
+            <h2 className="t-headline">Riwayat</h2>
+            {activities.map((act, i) => (
+              <motion.div
+                key={act.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(i, 8) * 0.05 }}
+                className="flex items-center gap-3 rounded-md border border-line bg-surface px-4 py-3"
+              >
+                <IconPersonSimpleRun size={22} />
+                <div className="min-w-0">
+                  <p className="t-title truncate">{act.title}</p>
+                  <p className="t-label text-text-secondary">
+                    {new Date(act.createdAt).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" })}
+                    {act.duration ? ` · ${act.duration} menit` : ""}
+                    {act.calories ? ` · ${act.calories} kkal` : ""}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
-
-        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-5 rounded-[22px] flex items-center gap-4">
-          <div className="w-12 h-12 rounded-[18px] bg-[var(--color-error)]/10 text-[var(--color-error)] flex items-center justify-center">
-            <IconHeartbeat size={24} />
-          </div>
-          <div>
-            <p className="text-xs text-[var(--color-text-muted)] font-medium">Total Aktivitas</p>
-            <p className="text-xl font-bold text-[var(--color-text)]">{activities.length} Sesi</p>
-          </div>
-        </div>
-      </div>
-
-      <h3 className="text-base font-bold text-[var(--color-text)] mb-4">Riwayat Aktivitas Fisik</h3>
-
-      {/* Activity List */}
-      <div className="space-y-3">
-        {activities.map((act, i) => (
-          <motion.div
-            key={act.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: Math.min(i, 8) * 0.04 }}
-            className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[18px] p-4 flex items-center justify-between"
-          >
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-xl bg-[var(--color-link)]/10 text-[var(--color-strava)] flex items-center justify-center">
-                <Sneaker size={20} weight="fill" />
-              </div>
-              <div>
-                <h4 className="font-bold text-sm text-[var(--color-text)]">{act.title}</h4>
-                <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                  {new Date(act.createdAt).toLocaleDateString("id-ID", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-5 text-xs font-semibold">
-              <div className="text-right">
-                <span className="text-[var(--color-text-muted)] text-[10px] block">Durasi</span>
-                <span>{act.duration} m</span>
-              </div>
-              <div className="text-right">
-                <span className="text-[var(--color-text-muted)] text-[10px] block">Kalori</span>
-                <span className="text-[var(--color-link)]">{act.calories} kcal</span>
-              </div>
-            </div>
-          </motion.div>
-        ))}
-
-        {activities.length === 0 && (
-          <div className="py-16 flex flex-col items-center justify-center text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-8">
-            <Sneaker size={48} className="mb-3 opacity-30 text-[var(--color-strava)]" />
-            <p className="text-sm font-semibold text-[var(--color-text)]">Belum ada data aktivitas olahraga.</p>
-            <p className="text-xs text-[var(--color-text-muted)] mt-1">
-              Hubungkan akun Strava untuk menyinkronkan lari, bersepeda, dan latihan fisikmu secara otomatis.
-            </p>
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </PageShell>
   );
 }

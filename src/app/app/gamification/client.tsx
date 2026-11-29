@@ -1,11 +1,14 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Question, XCircle } from "@phosphor-icons/react";
 import { useState, useEffect } from "react";
 import { recordFocusSessionXP, getDailyQuiz, answerDailyQuiz } from "@/lib/actions";
 import { toast } from "sonner";
-import { IconCheckCircle, IconClock, IconGameController, IconLightning, IconMedal, IconTimer, IconTrophy } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { IconCheck, IconSpinner, IconTimer, IconTrophy, IconWarningCircle } from "@/components/ui/icons";
+import { PageShell } from "@/components/ui/page-shell";
+import { ProgressBar } from "@/components/ui/progress-bar";
 
 export default function GamificationClient({
   initialUsers,
@@ -137,250 +140,127 @@ export default function GamificationClient({
     bahasa: "Bahasa",
   };
 
+  const cardClass = "flex flex-col gap-3 rounded-lg border border-line bg-surface p-5";
+  const options: string[] = Array.isArray(dailyQuiz?.options) ? dailyQuiz.options : [];
+
   return (
-    <div className="max-w-none w-full ">
-      <header className="mb-8">
-        <motion.h1
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="type-headline text-[var(--color-text)]"
-        >
-          Gamifikasi & Peringkat
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="text-[var(--color-text-muted)] mt-1 text-sm"
-        >
-          Kumpulkan XP dari tugas, kuis, dan latihan fokus.
-        </motion.p>
-      </header>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Your Stats Card */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] p-6 flex flex-col items-center text-center relative overflow-hidden"
-        >
-          <div className="absolute top-0 w-full h-2 bg-[var(--color-primary)]" />
-          <div className="w-20 h-20 rounded-[18px] bg-[var(--color-primary-light)] flex items-center justify-center text-[var(--color-primary-text)] mb-3 mt-2">
-            <IconTrophy size={40} />
-          </div>
-          <h2 className="text-xl font-bold text-[var(--color-text)] mb-0.5">Level {level}</h2>
-          <p className="text-xs text-[var(--color-text-muted)] mb-4">{xp} Total XP Diperoleh</p>
-
-          <div className="w-full bg-[var(--color-bg)] rounded-full h-2.5 mb-1.5 overflow-hidden border border-[var(--color-border)]">
-            <div
-              className="bg-[var(--color-primary)] h-2.5 rounded-full transition-all duration-500"
-              style={{ width: `${xpProgress}%` }}
-            />
-          </div>
-          <p className="text-[11px] font-semibold text-[var(--color-text-muted)] w-full text-right">
-            {xp % xpForNextLevel} / {xpForNextLevel} XP menuju Level {level + 1}
-          </p>
-        </motion.div>
-
-        {/* Daily Quiz Card */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.25 }}
-          className="bg-[var(--color-folder-2)] rounded-[22px] p-6 text-[var(--color-on-folder-2)] flex flex-col justify-between md:col-span-2"
-        >
-          <div>
-            <div className="flex justify-between items-start mb-3">
-              <h2 className="text-xl font-bold flex items-center gap-2">
-                <Question weight="fill" className="text-[var(--color-green)]" />
-                Kuis Harian
-                <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                  quizDifficulty === "ADVANCED"
-                    ? "bg-[var(--color-cloud)] text-[var(--color-navy)]"
-                    : "bg-[var(--color-green)] text-[var(--color-navy)]"
-                }`}>
-                  {quizDifficulty === "ADVANCED" ? "ADVANCED" : "HARD"}
-                </span>
-              </h2>
-              {!quizLoading && !quizAttempted && dailyQuiz && (
-                <div className="bg-[var(--color-cloud)]/10 px-3 py-1 rounded-xl font-mono text-sm font-bold backdrop-blur-sm">
-                  <IconTimer size={14} className="mr-1 inline align-[-2px]" />
-                  {quizTimeTaken}s
-                </div>
-              )}
-              {quizAttempted && (
-                <div className={`px-3 py-1 rounded-xl text-xs font-bold backdrop-blur-sm ${quizResult?.isCorrect ? "bg-[var(--color-green)] text-[var(--color-navy)]" : "bg-[var(--color-cloud)]/20 text-[var(--color-cloud)]"}`}>
-                  {quizResult?.isCorrect ? "Benar!" : "Salah"}
-                </div>
-              )}
+    <PageShell title="Gamifikasi & Peringkat" desc="Kumpulkan XP dari tugas, kuis, dan latihan fokus.">
+      <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-3 rounded-md border border-line bg-surface p-3.5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-sm bg-accent text-on-accent">
+              <IconTrophy />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="t-title">Level {level}</p>
+              <ProgressBar value={xpProgress} label="Kemajuan XP" />
+              <p className="t-label text-text-secondary">{xp % xpForNextLevel}/{xpForNextLevel} XP</p>
             </div>
+          </div>
 
+          <section className={cardClass}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="t-headline">Kuis Harian</h2>
+              <span className="inline-flex min-h-9 items-center rounded-full border-[1.5px] border-text-secondary px-4 text-xs font-semibold">
+                {quizDifficulty === "ADVANCED" ? "ADVANCED" : "HARD"}
+              </span>
+            </div>
             {quizLoading ? (
-              <div className="py-4 text-center">
-                <div className="h-6 w-6 animate-spin rounded-full border-4 border-[var(--color-cloud)] border-t-transparent mx-auto" />
+              <div className="grid place-items-center py-6" role="status" aria-label="Memuat kuis">
+                <IconSpinner className="animate-spin" />
               </div>
             ) : dailyQuiz ? (
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs font-medium text-[var(--color-cloud)]/85 capitalize">{topicLabels[dailyQuiz.topic] || dailyQuiz.topic}</span>
-                </div>
-                <p className="text-base font-semibold mb-4">{dailyQuiz.question}</p>
-
-                {dailyQuiz.options && (
-                  <div className="grid grid-cols-2 gap-2">
-                    {(Array.isArray(dailyQuiz.options) ? dailyQuiz.options : []).map((opt: string, idx: number) => {
-                      const optionLetter = opt.charAt(0);
-                      const isCorrectOption = optionLetter === dailyQuiz.correctAnswer;
-                      const isSelected = selectedQuizAnswer === optionLetter;
-
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => handleQuizAnswer(optionLetter)}
-                          disabled={quizAttempted}
-                          className={`text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                            quizAttempted && isCorrectOption
-                              ? "bg-[var(--color-green)] border border-[var(--color-green)] text-[var(--color-navy)]"
-                              : quizAttempted && isSelected && !isCorrectOption
-                              ? "bg-[var(--color-error-light)] border border-[var(--color-cloud)]/50 text-[var(--color-white)]"
-                              : "bg-[var(--color-cloud)]/10 hover:bg-[var(--color-cloud)]/20 border border-[var(--color-cloud)]/30 text-[var(--color-cloud)]"
-                          }`}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {quizAttempted && quizResult && (
-                  <div className="mt-3 text-xs text-[var(--color-cloud)]/85">
-                    {quizResult.isCorrect
-                      ? `Benar! +${quizResult.gainedXp} XP diperoleh.`
-                      : `Jawaban yang benar: ${dailyQuiz.correctAnswer}. Coba lagi besok!`}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <p className="text-sm text-[var(--color-cloud)]/85">Tidak ada kuis hari ini.</p>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Mini Focus Game */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3 }}
-          className="bg-[var(--color-folder-3)] rounded-[22px] p-6 text-[var(--color-on-folder-3)] flex flex-col justify-between md:col-span-2"
-        >
-          <div>
-            <div className="flex justify-between items-start mb-3">
-              <h2 className="text-xl font-bold flex items-center gap-2">
-                <IconLightning size="1em" className="text-current" />
-                Latihan Refleks & Fokus Belajar
-              </h2>
-              {isPlaying && (
-                <div className="border border-current px-3 py-1 rounded-full font-mono text-sm font-bold backdrop-blur-sm">
-                  {timeLeft} detik
-                </div>
-              )}
-            </div>
-            <p className="text-xs mb-4 max-w-md leading-relaxed">
-              Istirahatkan pikiran sejenak dari materi berat! Klik tombol fokus dalam 15 detik untuk melatih ketangkasan dan memperoleh bonus XP fokus.
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center py-2">
-            {!isPlaying && timeLeft === 15 ? (
-              <button
-                onClick={startGame}
-                className="bg-[var(--color-green)] text-[var(--color-navy)] px-6 py-3 rounded-full font-bold text-sm active:scale-[0.98] transition-transform"
-              >
-                Mulai Sesi Fokus
-              </button>
-            ) : isPlaying ? (
-              <button
-                onClick={handleClick}
-                className="bg-[var(--color-green)] text-[var(--color-navy)] w-28 h-28 rounded-[22px] font-black text-3xl flex items-center justify-center active:scale-90 transition-transform"
-              >
-                {clickCount}
-              </button>
-            ) : (
-              <div className="text-center">
-                <p className="text-base font-bold mb-2">Skor Ketangkasan: {clickCount}</p>
-                <button
-                  onClick={startGame}
-                  className="bg-[var(--color-green)] text-[var(--color-navy)] px-5 min-h-11 py-2 rounded-full font-semibold text-xs transition-transform active:scale-[0.98]"
-                >
-                  Coba Lagi
-                </button>
-              </div>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Leaderboard Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="md:col-span-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[22px] overflow-hidden shadow-sm mt-2"
-        >
-          <div className="p-5 px-6 border-b border-[var(--color-border)] flex items-center justify-between bg-[var(--color-bg)]/50">
-            <h2 className="text-base font-bold flex items-center gap-2 text-[var(--color-text)]">
-              <IconMedal size="1em" className="text-[var(--color-primary-text)]" />
-              Peringkat Mahasiswa Teraktif
-            </h2>
-            <span className="text-xs text-[var(--color-text-muted)]">Top 10 Pengguna</span>
-          </div>
-
-          <div>
-            {initialUsers.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[var(--color-text-muted)]">
-                Belum ada data peringkat pengguna.
-              </div>
-            ) : (
-              <div className="divide-y divide-[var(--color-border)]">
-                {initialUsers.slice(0, 10).map((user, idx) => (
-                  <div
-                    key={user.id}
-                    className={`p-4 px-6 flex items-center gap-4 hover:bg-[var(--color-surface-hover)] transition-colors ${user.id === currentUserId ? "bg-[var(--color-primary-light)]/50" : ""}`}
-                  >
-                    <div
-                      className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs ${
-                        idx === 0
-                          ? "bg-[var(--color-green)] text-[var(--color-navy)]"
-                          : idx === 1
-                          ? "bg-[var(--color-blue)] text-[var(--color-cloud)]"
-                          : idx === 2
-                          ? "bg-[var(--color-folder-3)] text-[var(--color-on-folder-3)]"
-                          : "bg-[var(--color-bg)] text-[var(--color-text-muted)]"
-                      }`}
+              <>
+                <p className="t-label flex items-center gap-1.5 text-text-secondary">
+                  <IconTimer size={16} />
+                  Topik: {topicLabels[dailyQuiz.topic] || dailyQuiz.topic}
+                  {!quizAttempted ? ` · ${quizTimeTaken} dtk` : ""} · +{quizBaseXp} XP
+                </p>
+                <p className="t-title">{dailyQuiz.question}</p>
+                {options.map((opt) => {
+                  const letter = opt.charAt(0);
+                  const right = quizAttempted && letter === dailyQuiz.correctAnswer;
+                  const wrong = quizAttempted && selectedQuizAnswer === letter && !right;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => handleQuizAnswer(letter)}
+                      disabled={quizAttempted}
+                      className={cn(
+                        "flex min-h-[52px] items-center gap-3 rounded-[14px] border-[1.5px] px-3.5 py-2 text-left font-medium transition-colors",
+                        right ? "border-accent bg-accent text-on-accent" : wrong ? "border-error text-error" : "border-text-secondary enabled:hover:border-text"
+                      )}
                     >
-                      {idx + 1}
-                    </div>
-                    <div className="w-9 h-9 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-text)] flex items-center justify-center font-bold text-xs">
-                      {user.name ? user.name[0].toUpperCase() : "?"}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-xs text-[var(--color-text)] truncate">
-                        {user.name || "Anonim"}
-                        {user.id === currentUserId && <span className="text-[var(--color-primary-text)] ml-1">(Kamu)</span>}
-                      </h4>
-                      <p className="text-[11px] text-[var(--color-text-muted)]">Level {user.level}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-xs text-[var(--color-primary-text)]">{user.xp} XP</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                      <b className="w-4 shrink-0">{letter}</b>
+                      <span>{opt.replace(/^[A-D][.)]\s*/, "")}{right ? " · Benar" : wrong ? " · Salah" : ""}</span>
+                    </button>
+                  );
+                })}
+                {quizAttempted && quizResult && (
+                  <p className={cn("t-title flex items-center gap-2 rounded-sm border-[1.5px] p-3", quizResult.isCorrect ? "border-accent text-success-text" : "border-error text-error")}>
+                    {quizResult.isCorrect ? <IconCheck size={20} /> : <IconWarningCircle size={20} />}
+                    {quizResult.isCorrect ? `Benar! +${quizResult.gainedXp} XP` : `Belum tepat. Jawabannya ${quizResult.correctAnswer}. Besok ada kuis baru.`}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="t-body text-text-secondary">Tidak ada kuis hari ini.</p>
             )}
-          </div>
-        </motion.div>
+          </section>
+
+          <section className={cardClass}>
+            <h2 className="t-headline">Latihan Refleks & Fokus</h2>
+            {!isPlaying && timeLeft === 15 ? (
+              <>
+                <p className="t-body text-text-secondary">Klik tombol sebanyak mungkin dalam 15 detik. Minimal 10 klik untuk dapat XP.</p>
+                <Button className="w-full" onClick={startGame}>Mulai Sesi Fokus</Button>
+              </>
+            ) : isPlaying ? (
+              <>
+                <div className="flex items-center justify-between">
+                  <span className="t-display !text-[3rem]">{timeLeft}</span>
+                  <span className="t-title">Klik: {clickCount}</span>
+                </div>
+                <button type="button" onClick={handleClick} className="grid h-36 place-items-center rounded-full bg-accent text-on-accent transition-transform active:scale-[0.97]">
+                  <span className="t-headline">KLIK!</span>
+                </button>
+                <p className="t-label text-text-secondary">Minimal 10 klik untuk dapat XP.</p>
+              </>
+            ) : (
+              <>
+                <p className={cn("t-title flex items-center gap-2 rounded-sm border-[1.5px] p-3", clickCount >= 10 ? "border-accent text-success-text" : "border-line")}>
+                  <IconCheck size={20} />
+                  Selesai. {clickCount} klik.
+                </p>
+                <Button variant="secondary" className="w-full" onClick={startGame}>Coba Lagi</Button>
+              </>
+            )}
+          </section>
+        </div>
+
+        <section className="flex flex-col content-start gap-3">
+          <h2 className="t-headline">Peringkat Mahasiswa</h2>
+          <p className="t-label text-text-secondary">Top 10 pengguna</p>
+          {initialUsers.length === 0 && <p className="t-body text-text-secondary">Belum ada data peringkat.</p>}
+          {initialUsers.map((user: any, i: number) => {
+            const mine = user.id === currentUserId;
+            return (
+              <motion.div
+                key={user.id}
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 + i * 0.05 }}
+                className={cn("flex items-center gap-3 rounded-[14px] bg-surface px-3.5 py-2.5", mine ? "ring-[1.5px] ring-accent" : "border border-line")}
+              >
+                <span className="w-5 text-text-secondary">{i + 1}</span>
+                <span className="t-title min-w-0 flex-1 truncate">{user.name || "Anonim"}{mine ? " (Kamu)" : ""}</span>
+                <span className="t-label text-text-secondary">Lv {user.level} · {(mine ? xp : user.xp).toLocaleString("id-ID")} XP</span>
+              </motion.div>
+            );
+          })}
+        </section>
       </div>
-    </div>
+    </PageShell>
   );
 }
