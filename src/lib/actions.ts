@@ -15,7 +15,9 @@ import {
   validateProfileInput,
   normalizeTaskStatus,
 } from "./validations";
-import { storageService } from "./storage";
+import { storageService, validateDocumentType } from "./storage";
+import { validateDocumentSize } from "./document-upload";
+import { extractPdfText } from "./pdf-text";
 import { enforceRateLimit } from "./rate-limit";
 import { env, hasGeminiConfigured, hasGroqConfigured, hasMimoConfigured } from "./env";
 import { logger } from "./logger";
@@ -607,9 +609,25 @@ export async function uploadDocument(formData: FormData) {
     throw new Error("File dokumen tidak ditemukan dalam permintaan.");
   }
 
+  validateDocumentSize(file.size);
+  validateDocumentType(file.name, file.type);
+
   const courseId = formData.get("courseId") as string | null;
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
+
+  let content = "";
+  if (file.type === "application/pdf") {
+    try {
+      content = await extractPdfText(buffer);
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("PDF tidak memiliki teks")) throw error;
+      logger.warn("PDF parsing failed", { filename: file.name });
+      throw new Error("PDF tidak dapat dibaca. Periksa file lalu coba lagi.");
+    }
+  } else if (file.type.startsWith("text/")) {
+    content = buffer.toString("utf-8").slice(0, 30000);
+  }
 
   // 1. Secure storage (Try Google Drive first, fallback to local)
   let storageKey = "";
@@ -628,21 +646,6 @@ export async function uploadDocument(formData: FormData) {
     storageKey = stored.storageKey;
     sizeBytes = stored.sizeBytes;
     storedMimeType = stored.mimeType;
-  }
-
-  // 2. Extract text content if applicable
-  let content = "";
-  if (file.type === "application/pdf") {
-    try {
-      const pdfParse =
-        (await import("pdf-parse") as any).default || (await import("pdf-parse"));
-      const data = await pdfParse(buffer);
-      content = data.text ? data.text.slice(0, 30000) : "";
-    } catch (e) {
-      logger.warn("PDF parsing non-critical failure", { filename: file.name });
-    }
-  } else if (file.type.startsWith("text/")) {
-    content = buffer.toString("utf-8").slice(0, 30000);
   }
 
   const doc = await prisma.document.create({

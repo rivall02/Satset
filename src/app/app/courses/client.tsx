@@ -13,6 +13,7 @@ import {
   summarizeContent,
 } from "@/lib/actions";
 import { toast } from "sonner";
+import { validateDocumentSize } from "@/lib/document-upload";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Modal } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/feedback";
@@ -584,6 +585,13 @@ export default function CoursesClient({
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
                   if (!file || !selectedCourse) return;
+                  try {
+                    validateDocumentSize(file.size);
+                  } catch (error) {
+                    toast.error((error as Error).message);
+                    e.target.value = "";
+                    return;
+                  }
                   const fd = new FormData();
                   fd.append("file", file);
                   fd.append("courseId", selectedCourse.id);
