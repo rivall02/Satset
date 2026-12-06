@@ -34,7 +34,6 @@ export const env = {
 
   // Storage
   STORAGE_DIR: process.env.STORAGE_DIR || "storage/documents",
-  MAX_FILE_SIZE_BYTES: parseInt(process.env.MAX_FILE_SIZE_BYTES || "10485760", 10), // 10MB default
 };
 
 /** 
