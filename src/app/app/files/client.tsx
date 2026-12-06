@@ -3,6 +3,7 @@
 import { SpinnerGap } from "@phosphor-icons/react";
 import { useState, useRef, type ReactNode } from "react";
 import { toast } from "sonner";
+import { validateDocumentSize } from "@/lib/document-upload";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/feedback";
@@ -93,8 +94,11 @@ export default function FilesClient({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 50 * 1024 * 1024) {
-      toast.error("Ukuran file maksimal 50MB (disimpan ke Google Drive).");
+    try {
+      validateDocumentSize(file.size);
+    } catch (error) {
+      toast.error((error as Error).message);
+      e.target.value = "";
       return;
     }
 

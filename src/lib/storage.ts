@@ -2,8 +2,8 @@ import { writeFile, unlink, readFile, mkdir } from "fs/promises";
 import { existsSync } from "fs";
 import { join, extname } from "path";
 import { randomUUID, createHash } from "crypto";
-import { env } from "./env";
 import { logger } from "./logger";
+import { validateDocumentSize } from "./document-upload";
 
 export interface StoredFileMetadata {
   storageKey: string;
@@ -37,6 +37,18 @@ const ALLOWED_MIME_TYPES: Record<string, string[]> = {
   "image/tiff": [".tiff", ".tif"],
 };
 
+export function validateDocumentType(originalName: string, mimeType: string) {
+  const normalizedMime = mimeType.toLowerCase();
+  const allowedExts = ALLOWED_MIME_TYPES[normalizedMime];
+  if (!allowedExts) {
+    throw new Error(`Tipe file "${mimeType}" tidak didukung. Format yang didukung: PDF, TXT, MD, DOCX, PNG, JPG, WEBP.`);
+  }
+  const rawExt = extname(originalName).toLowerCase();
+  if (!allowedExts.includes(rawExt)) {
+    throw new Error(`Ekstensi file "${rawExt}" tidak sesuai dengan tipe file (${mimeType}).`);
+  }
+}
+
 export class LocalSecureStorageProvider implements StorageProvider {
   private baseDir: string;
 
@@ -60,31 +72,12 @@ export class LocalSecureStorageProvider implements StorageProvider {
   async saveFile(buffer: Buffer, originalName: string, mimeType: string): Promise<StoredFileMetadata> {
     await this.ensureDir();
 
-    // 1. Check size limit
-    if (buffer.byteLength > env.MAX_FILE_SIZE_BYTES) {
-      throw new Error(
-        `Ukuran file melebihi batas maksimum (${Math.round(env.MAX_FILE_SIZE_BYTES / (1024 * 1024))}MB).`
-      );
-    }
-
-    // 2. Validate MIME type
+    validateDocumentSize(buffer.byteLength);
+    validateDocumentType(originalName, mimeType);
     const normalizedMime = mimeType.toLowerCase();
-    const allowedExts = ALLOWED_MIME_TYPES[normalizedMime];
-    if (!allowedExts) {
-      throw new Error(
-        `Tipe file "${mimeType}" tidak didukung. Format yang didukung: PDF, TXT, MD, DOCX, PNG, JPG, WEBP.`
-      );
-    }
-
-    // 3. Validate file extension matches MIME type
     const rawExt = extname(originalName).toLowerCase();
-    if (!allowedExts.includes(rawExt)) {
-      throw new Error(
-        `Ekstensi file "${rawExt}" tidak sesuai dengan tipe file (${mimeType}).`
-      );
-    }
 
-    // 4. Generate unpredictable cryptographic random key
+    // Generate unpredictable cryptographic random key
     const randomKey = randomUUID();
     const contentHash = createHash("sha256").update(buffer).digest("hex").slice(0, 12);
     const storageKey = `${randomKey}-${contentHash}${rawExt}`;
@@ -154,31 +147,11 @@ export class VercelBlobStorageProvider implements StorageProvider {
       throw new Error("BLOB_READ_WRITE_TOKEN environment variable is not set.");
     }
 
-    // 1. Check size limit
-    if (buffer.byteLength > env.MAX_FILE_SIZE_BYTES) {
-      throw new Error(
-        `Ukuran file melebihi batas maksimum (${Math.round(env.MAX_FILE_SIZE_BYTES / (1024 * 1024))}MB).`
-      );
-    }
-
-    // 2. Validate MIME type
+    validateDocumentSize(buffer.byteLength);
+    validateDocumentType(originalName, mimeType);
     const normalizedMime = mimeType.toLowerCase();
-    const allowedExts = ALLOWED_MIME_TYPES[normalizedMime];
-    if (!allowedExts) {
-      throw new Error(
-        `Tipe file "${mimeType}" tidak didukung. Format yang didukung: PDF, TXT, MD, DOCX, PNG, JPG, WEBP.`
-      );
-    }
 
-    // 3. Validate file extension
-    const rawExt = extname(originalName).toLowerCase();
-    if (!allowedExts.includes(rawExt)) {
-      throw new Error(
-        `Ekstensi file "${rawExt}" tidak sesuai dengan tipe file (${mimeType}).`
-      );
-    }
-
-    // 4. Generate unique filename
+    // Generate unique filename
     const randomKey = randomUUID();
     const contentHash = createHash("sha256").update(buffer).digest("hex").slice(0, 12);
     const safeName = originalName.replace(/[^a-zA-Z0-9.\-_]/g, "_");
