@@ -15,6 +15,7 @@ import {
 } from "../src/lib/validations";
 import { checkRateLimit } from "../src/lib/rate-limit";
 import { LocalSecureStorageProvider } from "../src/lib/storage";
+import "./auto-study.test";
 
 let passedCount = 0;
 let failedCount = 0;

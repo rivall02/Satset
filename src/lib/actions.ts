@@ -21,6 +21,7 @@ import { extractPdfText } from "./pdf-text";
 import { enforceRateLimit } from "./rate-limit";
 import { env, hasGeminiConfigured, hasGroqConfigured, hasMimoConfigured } from "./env";
 import { logger } from "./logger";
+import { AUTO_STUDY_TITLE, chooseAutoStudySlot } from "./scheduling/auto-study";
 import { generateAIChatResponse, generateComplexTaskAI, extractScheduleWithAI, getAvailableAIModels, AIModelId } from "./ai";
 
 // Helper to require active user session
@@ -521,6 +522,7 @@ export async function deleteEvent(id: string) {
 
 export async function autoScheduleStudy(targetDateStr?: string) {
   const user = await requireAuth();
+  const activeSessionId = await getUserActiveSessionId(user.id);
 
   const targetDate = targetDateStr ? new Date(targetDateStr) : new Date();
   const startOfDay = new Date(targetDate);
@@ -533,6 +535,7 @@ export async function autoScheduleStudy(targetDateStr?: string) {
   const existingEvents = await prisma.event.findMany({
     where: {
       userId: user.id,
+      ...(activeSessionId ? { sessionId: activeSessionId } : {}),
       date: {
         gte: startOfDay,
         lte: endOfDay,
@@ -541,9 +544,7 @@ export async function autoScheduleStudy(targetDateStr?: string) {
   });
 
   // 2. Check if an AI study session already exists on this day (idempotent protection)
-  const alreadyScheduled = existingEvents.some(
-    (ev) => ev.title.includes("Sesi Belajar") || ev.title.includes("Focus Study")
-  );
+  const alreadyScheduled = existingEvents.some((event) => event.title === AUTO_STUDY_TITLE);
 
   if (alreadyScheduled) {
     return {
@@ -553,36 +554,25 @@ export async function autoScheduleStudy(targetDateStr?: string) {
     };
   }
 
-  // 3. Find non-conflicting time slot (prefer 19:00 - 21:00 or 21:00 - 22:30 or 16:00 - 18:00)
-  const candidateSlots = [
-    { startTime: "19:00", endTime: "21:00" },
-    { startTime: "21:00", endTime: "22:30" },
-    { startTime: "16:00", endTime: "18:00" },
-    { startTime: "08:00", endTime: "10:00" },
-  ];
-
-  let selectedSlot = candidateSlots[0];
-  for (const slot of candidateSlots) {
-    const hasConflict = existingEvents.some((ev) => {
-      if (!ev.startTime || !ev.endTime) return false;
-      // Overlap condition: startA < endB && startB < endA
-      return ev.startTime < slot.endTime && slot.startTime < ev.endTime;
-    });
-
-    if (!hasConflict) {
-      selectedSlot = slot;
-      break;
-    }
+  // 3. Never save an event when every supported slot overlaps.
+  const selectedSlot = chooseAutoStudySlot(existingEvents);
+  if (!selectedSlot) {
+    return {
+      success: false,
+      count: 0,
+      message: "Semua slot belajar otomatis pada tanggal ini terisi. Pilih tanggal lain atau kosongkan salah satu jadwal, lalu coba lagi.",
+    };
   }
 
   const created = await prisma.event.create({
     data: {
-      title: "Sesi Belajar Mandiri (AI Scheduled)",
+      title: AUTO_STUDY_TITLE,
       date: startOfDay,
       startTime: selectedSlot.startTime,
       endTime: selectedSlot.endTime,
       description: "Blok waktu belajar fokus yang dijadwalkan otomatis oleh Satset.",
       userId: user.id,
+      sessionId: activeSessionId,
     },
   });
 

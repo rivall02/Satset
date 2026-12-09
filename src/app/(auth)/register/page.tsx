@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import { registerUser } from "@/lib/actions";
 import { signIn } from "next-auth/react";
@@ -9,12 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [errorMessage, formAction, isPending] = useActionState(
     async (prevState: string | undefined, formData: FormData) => {
       const result = await registerUser(formData);
       if (result !== "Success") {
         return result;
       }
+      router.replace("/app");
       return undefined;
     },
     undefined
