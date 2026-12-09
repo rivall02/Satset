@@ -3,6 +3,7 @@ import {
   IconCalendarBlank,
   IconChatCircleText,
   IconCheckSquare,
+  IconFolder,
   IconGear,
   IconHeartbeat,
   IconHouse,
@@ -11,12 +12,13 @@ import {
   IconUsersThree,
 } from "@/components/ui/icons";
 
-/** Sembilan menu: dipakai sidebar desktop dan lembar menu mobile */
+/** Menu bersama untuk sidebar desktop dan lembar menu mobile. */
 export const menuItems = [
   { label: "Beranda", href: "/app", icon: IconHouse },
   { label: "Tugas", href: "/app/tasks", icon: IconCheckSquare },
   { label: "Jadwal", href: "/app/schedule", icon: IconCalendarBlank },
   { label: "Belajar", href: "/app/courses", icon: IconBookOpen },
+  { label: "Dokumen", href: "/app/files", icon: IconFolder },
   { label: "Komunitas", href: "/app/community", icon: IconUsersThree },
   { label: "Kesehatan", href: "/app/fitness", icon: IconHeartbeat },
   { label: "Tanya Satset", href: "/app/ai", icon: IconChatCircleText },

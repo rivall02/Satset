@@ -8,6 +8,7 @@ import { SatsetMark } from "@/components/brand/logo";
 import { cn } from "@/components/ui/cn";
 import { IconMagnifyingGlass, IconSidebarSimple } from "@/components/ui/icons";
 import { BottomNav } from "./bottom-nav";
+import { OPEN_COMMAND_CENTER_EVENT } from "./command-center";
 import { isMenuItemActive, menuItems } from "./nav-items";
 import { TopBar } from "./top-bar";
 
@@ -58,6 +59,9 @@ export function Sidebar() {
         <button
           type="button"
           aria-label="Cari cepat"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K Meta+K"
+          onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_CENTER_EVENT))}
           className={cn(
             "flex h-11 shrink-0 items-center gap-2 text-[var(--color-text)]",
             collapsed ? "w-11 justify-center rounded-full" : "rounded-[12px] border border-[var(--color-text-secondary)] bg-[var(--color-bg)] pl-3 pr-2"
