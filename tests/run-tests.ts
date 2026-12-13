@@ -16,6 +16,8 @@ import {
 import { checkRateLimit } from "../src/lib/rate-limit";
 import { LocalSecureStorageProvider } from "../src/lib/storage";
 import "./auto-study.test";
+import "./classroom-tasks.test";
+import { testDocumentCleanup } from "./document-cleanup.test";
 
 let passedCount = 0;
 let failedCount = 0;
@@ -205,7 +207,8 @@ async function testStorage() {
   assert(threwOversized, "Oversized file (>10MB) rejected");
 }
 
-testStorage().then(() => {
+testStorage().then(async () => {
+  await testDocumentCleanup();
   // ----------------------------------------------------
   // 7. Gamification & XP Logic Tests
   // ----------------------------------------------------

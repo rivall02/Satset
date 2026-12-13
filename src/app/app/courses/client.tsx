@@ -6,6 +6,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import {
   createCourse,
   deleteCourse,
+  getCourseDeletionImpact,
   createNote,
   updateNote,
   deleteNote as deleteNoteAction,
@@ -87,6 +88,9 @@ export default function CoursesClient({
   const [isCreating, setIsCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
+  const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
+  const [courseImpact, setCourseImpact] = useState<Awaited<ReturnType<typeof getCourseDeletionImpact>> | null>(null);
+  const [isDeletingCourse, setIsDeletingCourse] = useState(false);
 
   // Note state
   const [notes, setNotes] = useState(initialNotes);
@@ -328,17 +332,34 @@ export default function CoursesClient({
     }
   };
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
+  const handleDelete = async (course: Course, e: React.MouseEvent) => {
     e.stopPropagation();
-    const previous = [...courses];
-    setCourses(courses.filter((c) => c.id !== id));
-
+    setCourseToDelete(course);
+    setCourseImpact(null);
     try {
-      await deleteCourse(id);
-      toast.success("Modul belajar berhasil dihapus.");
-    } catch (e: any) {
-      setCourses(previous);
-      toast.error(e.message || "Gagal menghapus modul belajar.");
+      setCourseImpact(await getCourseDeletionImpact(course.id));
+    } catch (error) {
+      setCourseToDelete(null);
+      toast.error(error instanceof Error ? error.message : "Gagal memuat dampak penghapusan modul.");
+    }
+  };
+
+  const confirmDeleteCourse = async () => {
+    if (!courseToDelete || !courseImpact) return;
+    setIsDeletingCourse(true);
+    try {
+      const result = await deleteCourse(courseToDelete.id);
+      setCourses((current) => current.filter((course) => course.id !== courseToDelete.id));
+      setCourseToDelete(null);
+      if (result.cleanupFailed) {
+        toast.warning(`Modul dihapus, tetapi ${result.cleanupFailed} file belum terhapus dari penyimpanan. Hubungi dukungan.`);
+      } else {
+        toast.success("Modul dan file terkait berhasil dihapus.");
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal menghapus modul belajar.");
+    } finally {
+      setIsDeletingCourse(false);
     }
   };
 
@@ -527,7 +548,7 @@ export default function CoursesClient({
                   </button>
                   <button
                     type="button"
-                    onClick={(event) => handleDelete(course.id, event)}
+                    onClick={(event) => handleDelete(course, event)}
                     className="absolute right-9 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full hover:bg-bg"
                     aria-label={`Hapus modul ${course.title}`}
                   >
@@ -553,6 +574,20 @@ export default function CoursesClient({
             </Button>
           </div>
         </div>
+      </Modal>
+
+      <Modal title="Hapus Modul?" open={Boolean(courseToDelete)} onClose={() => { if (!isDeletingCourse) setCourseToDelete(null); }}>
+        {courseImpact ? (
+          <div className="space-y-4">
+            <p className="t-body">Modul <strong>{courseImpact.title}</strong> akan dihapus bersama {courseImpact.documents} dokumen dan {courseImpact.flashcards} kartu belajar.</p>
+            <p className="text-sm text-text-secondary">{courseImpact.tasks} tugas, {courseImpact.notes} catatan, dan {courseImpact.events} jadwal yang terhubung ke modul tetap ada, tetapi tidak lagi terhubung ke modul ini.</p>
+            <p className="text-sm text-text-secondary">Tindakan ini tidak dapat dibatalkan.</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" disabled={isDeletingCourse} onClick={() => setCourseToDelete(null)}>Batal</Button>
+              <Button variant="danger" loading={isDeletingCourse} onClick={confirmDeleteCourse}>Hapus Modul</Button>
+            </div>
+          </div>
+        ) : <p role="status" className="t-body">Menghitung data yang akan dihapus...</p>}
       </Modal>
 
       {selectedCourse && (

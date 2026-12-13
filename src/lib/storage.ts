@@ -3,6 +3,7 @@ import { existsSync } from "fs";
 import { join, extname } from "path";
 import { randomUUID, createHash } from "crypto";
 import { logger } from "./logger";
+import { BlobNotFoundError, del } from "@vercel/blob";
 import { validateDocumentSize } from "./document-upload";
 
 export interface StoredFileMetadata {
@@ -121,6 +122,7 @@ export class LocalSecureStorageProvider implements StorageProvider {
       }
     } catch (err) {
       logger.error("Failed to delete file from storage", err, { storageKey });
+      throw err;
     }
   }
 
@@ -225,21 +227,14 @@ export class VercelBlobStorageProvider implements StorageProvider {
     }
 
     try {
-      let url = storageKey;
-      if (!storageKey.startsWith("http")) {
-        url = `${this.getBlobUrl()}/${storageKey}`;
-      }
-
-      await fetch(url, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${this.blobToken}`,
-        },
-      });
+      const url = storageKey.startsWith("http") ? storageKey : `${this.getBlobUrl()}/${storageKey}`;
+      await del(url, { token: this.blobToken });
 
       logger.info("File deleted from Vercel Blob", { storageKey });
     } catch (err) {
+      if (err instanceof BlobNotFoundError) return;
       logger.error("Failed to delete from Vercel Blob", err, { storageKey });
+      throw err;
     }
   }
 

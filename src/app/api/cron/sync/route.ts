@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { syncClassroomTask } from "@/lib/classroom-tasks";
 
 /**
  * GET /api/cron/sync
@@ -113,6 +114,7 @@ export async function GET(request: NextRequest) {
 
 async function syncTasksForUser(userId: string, accessToken: string): Promise<number> {
   let syncedCount = 0;
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { activeSessionId: true } });
 
   const coursesRes = await fetch(
     "https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE",
@@ -146,47 +148,8 @@ async function syncTasksForUser(userId: string, accessToken: string): Promise<nu
         }
       } catch {}
 
-      let dueDate: Date | null = null;
-      if (item.dueDate) {
-        dueDate = new Date(
-          item.dueDate.year,
-          (item.dueDate.month || 1) - 1,
-          item.dueDate.day || 1
-        );
-      }
-
-      const existing = await prisma.task.findFirst({
-        where: { userId, title: item.title },
-      });
-
-      if (!existing) {
-        await prisma.task.create({
-          data: {
-            title: item.title,
-            description: item.description?.slice(0, 1000),
-            subject: course.name,
-            status: isDone ? "DONE" : "TODO",
-            priority: "MEDIUM",
-            dueDate,
-            sourceUrl: item.alternateLink,
-            userId,
-          },
-        });
-        syncedCount++;
-      } else {
-        if (isDone && existing.status !== "DONE") {
-          await prisma.task.update({
-            where: { id: existing.id },
-            data: { status: "DONE", sourceUrl: item.alternateLink || existing.sourceUrl },
-          });
-          syncedCount++;
-        } else if (!existing.sourceUrl && item.alternateLink) {
-          await prisma.task.update({
-            where: { id: existing.id },
-            data: { sourceUrl: item.alternateLink },
-          });
-        }
-      }
+      await syncClassroomTask({ userId, sessionId: user?.activeSessionId ?? null, course, item, isDone });
+      syncedCount++;
     }
   }
 
