@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { syncClassroomTask } from "@/lib/classroom-tasks";
+import { syncMaterialsForUser } from "@/lib/classroom-materials";
 
 /**
  * GET /api/cron/sync
@@ -88,7 +89,7 @@ export async function GET(request: NextRequest) {
 
         // Sync classroom materials
         const materialsSynced = await syncMaterialsForUser(account.userId, accessToken);
-        totalMaterials += materialsSynced;
+        totalMaterials += materialsSynced.documents;
 
         syncedUsers++;
       } catch (err: any) {
@@ -156,61 +157,3 @@ async function syncTasksForUser(userId: string, accessToken: string): Promise<nu
   return syncedCount;
 }
 
-async function syncMaterialsForUser(userId: string, accessToken: string): Promise<number> {
-  let syncedCount = 0;
-
-  const coursesRes = await fetch(
-    "https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE",
-    { headers: { Authorization: `Bearer ${accessToken}` } }
-  );
-  if (!coursesRes.ok) return 0;
-
-  const coursesData = await coursesRes.json();
-  const courses = coursesData.courses || [];
-
-  for (const course of courses.slice(0, 10)) {
-    const matRes = await fetch(
-      `https://classroom.googleapis.com/v1/courses/${course.id}/courseWorkMaterials`,
-      { headers: { Authorization: `Bearer ${accessToken}` } }
-    );
-    if (!matRes.ok) continue;
-
-    const matData = await matRes.json();
-    for (const materialItem of (matData.courseWorkMaterial || []).slice(0, 10)) {
-      if (!materialItem.materials || materialItem.materials.length === 0) continue;
-
-      for (const mat of materialItem.materials) {
-        let title = "";
-        let fileUrl = "";
-
-        if (mat.driveFile?.driveFile) {
-          title = mat.driveFile.driveFile.title;
-          fileUrl = mat.driveFile.driveFile.alternateLink;
-        } else if (mat.link) {
-          title = mat.link.title;
-          fileUrl = mat.link.url;
-        } else if (mat.youtubeVideo) {
-          title = mat.youtubeVideo.title;
-          fileUrl = mat.youtubeVideo.alternateLink;
-        }
-
-        if (!title || !fileUrl) continue;
-
-        const existing = await prisma.document.findFirst({ where: { userId, title } });
-        if (!existing) {
-          await prisma.document.create({
-            data: {
-              title,
-              content: `Materi dari Google Classroom: ${course.name}`,
-              fileUrl,
-              userId,
-            },
-          });
-          syncedCount++;
-        }
-      }
-    }
-  }
-
-  return syncedCount;
-}
