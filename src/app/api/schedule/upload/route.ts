@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { env, hasGeminiConfigured } from "@/lib/env";
+import { hasGeminiConfigured } from "@/lib/env";
 import { storageService } from "@/lib/storage";
 import { extractScheduleWithAI } from "@/lib/ai";
-import { normalizeExtractedSchedule, type ExtractedSchedule } from "@/lib/scheduling/normalization";
-import { validateExtractedSchedule } from "@/lib/scheduling/validator";
 import { logger } from "@/lib/logger";
 import { auth } from "@/auth";
 
@@ -18,9 +16,9 @@ export async function POST(request: Request) {
   try {
     // Parse multipart form data
     const formData = await request.formData();
-    const file = formData.get("file") as File;
+    const file = formData.get("file");
 
-    if (!file) {
+    if (!(file instanceof File)) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
@@ -78,12 +76,6 @@ export async function POST(request: Request) {
 
     // Convert file to base64 for Gemini Vision (works for PDF, images, etc.)
     const base64Content = buffer.toString("base64");
-    console.log("[Upload] File info:", { 
-      fileName: file.name, 
-      mimeType: file.type, 
-      size: file.size,
-      base64Length: base64Content.length 
-    });
     
     // Fix mimeType for images (image/jpg -> image/jpeg)
     let mimeType = file.type;
@@ -116,54 +108,7 @@ export async function POST(request: Request) {
         fileType: file.type 
       });
       
-      // For images, try with different approaches
-      if (file.type.startsWith("image/")) {
-        // Try gemini-3.6-flash first (recommended by Google)
-        try {
-          rawEvents = await extractScheduleWithAI({
-            base64: base64Content,
-            mimeType,
-            textFallback: "",
-          });
-        } catch (visionError: unknown) {
-          const errMsg = visionError instanceof Error ? visionError.message : String(visionError);
-          logger.warn("Gemini Vision (with schema) failed, trying without schema:", { errorMessage: errMsg });
-          
-          // Fallback: try without strict schema
-          const { GoogleGenerativeAI } = await import("@google/generative-ai");
-          const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY || process.env.GEMINI_API_KEY || "");
-          const model = genAI.getGenerativeModel({
-            model: "gemini-3.6-flash",
-            generationConfig: {
-              responseMimeType: "application/json",
-            },
-          });
-          
-          // Format content correctly for Gemini Vision
-          const contents = [
-            {
-              inlineData: {
-                data: base64Content,
-                mimeType: mimeType,
-              },
-            } as any,
-            "Analisis foto jadwal berikut dan kembalikan JSON array. Lektur format JSON array yang valid.",
-          ] as any;
-          
-          const result = await model.generateContent(contents);
-          
-          const text = result.response.text();
-          const jsonMatch = text.match(/\[[\s\S]*\]/);
-          rawEvents = jsonMatch ? JSON.parse(jsonMatch[0]) : [];
-        }
-      } else {
-        // For PDF, use standard extraction
-        rawEvents = await extractScheduleWithAI({
-          base64: base64Content,
-          mimeType,
-          textFallback,
-        });
-      }
+      rawEvents = await extractScheduleWithAI({ base64: base64Content, mimeType, textFallback });
       
       // Check if extraction returned anything
       if (!rawEvents || rawEvents.length === 0) {
@@ -178,7 +123,7 @@ export async function POST(request: Request) {
         });
       }
       
-      logger.info("AI extraction returned", { rawCount: rawEvents.length, sample: rawEvents[0] });
+      logger.info("AI extraction returned", { rawCount: rawEvents.length });
 
       // Map AI output directly to extractedEvents
       // AI returns: { title, date, startTime, endTime, day?, description? }
@@ -215,15 +160,15 @@ export async function POST(request: Request) {
         needsReview: false,
       });
     } catch (aiError) {
-      logger.error("AI extraction failed for schedule", aiError);
+      logger.error("AI extraction failed for schedule", aiError instanceof Error ? { name: aiError.name } : {});
       // Still return the stored file but with extraction error
       return NextResponse.json({
-        message: "File berhasil diupload, tetapi gagal mengekstrak jadwal. Error: " + (aiError instanceof Error ? aiError.message : String(aiError)),
+        message: "Gagal mengekstrak jadwal. Coba lagi beberapa saat atau gunakan file yang lebih jelas.",
         storedKey: stored.storageKey,
         extractionError: true,
         extractedEvents: [],
         needsReview: true,
-      });
+      }, { status: 503 });
     }
 
   } catch (error) {

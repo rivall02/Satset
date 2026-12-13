@@ -1,5 +1,7 @@
 "use server";
 
+import { syncMaterialsForUser } from "@/lib/classroom-materials";
+
 import { signIn, signOut, auth } from "@/auth";
 import { AuthError } from "next-auth";
 import { prisma } from "./prisma";
@@ -454,6 +456,14 @@ export async function createEvent(data: {
         },
       },
     });
+
+    if (existingEvents.some((event) =>
+      event.title === validated.title &&
+      event.startTime === validated.startTime &&
+      event.endTime === validated.endTime
+    )) {
+      throw new Error("Jadwal ini sudah ada pada tanggal tersebut.");
+    }
 
     const [newStartH, newStartM] = validated.startTime.split(":").map(Number);
     const [newEndH, newEndM] = validated.endTime.split(":").map(Number);
@@ -1161,68 +1171,12 @@ export async function syncClassroomMaterials() {
   }
 
   try {
-    const res = await fetch("https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE", {
-      headers: { Authorization: `Bearer ${validAccessToken}` },
-    });
-
-    if (!res.ok) return { success: false, count: 0, message: "Token Google Classroom kedaluwarsa." };
-
-    const data = await res.json();
-    const courses = data.courses || [];
-    let syncedCount = 0;
-
-    for (const course of courses.slice(0, 5)) {
-      const matRes = await fetch(
-        `https://classroom.googleapis.com/v1/courses/${course.id}/courseWorkMaterials`,
-        { headers: { Authorization: `Bearer ${validAccessToken}` } }
-      );
-
-      if (matRes.ok) {
-        const matData = await matRes.json();
-        for (const materialItem of (matData.courseWorkMaterial || []).slice(0, 5)) {
-          if (!materialItem.materials || materialItem.materials.length === 0) continue;
-
-          for (const mat of materialItem.materials) {
-            let title = "";
-            let fileUrl = "";
-
-            if (mat.driveFile?.driveFile) {
-              title = mat.driveFile.driveFile.title;
-              fileUrl = mat.driveFile.driveFile.alternateLink;
-            } else if (mat.link) {
-              title = mat.link.title;
-              fileUrl = mat.link.url;
-            } else if (mat.youtubeVideo) {
-              title = mat.youtubeVideo.title;
-              fileUrl = mat.youtubeVideo.alternateLink;
-            }
-
-            if (!title || !fileUrl) continue;
-
-            const existing = await prisma.document.findFirst({
-              where: { userId: user.id, title },
-            });
-
-            if (!existing) {
-              await prisma.document.create({
-                data: {
-                  title,
-                  content: `Materi dari Google Classroom: ${course.name}`,
-                  fileUrl,
-                  userId: user.id,
-                },
-              });
-              syncedCount++;
-            }
-          }
-        }
-      }
-    }
-
+    const { documents } = await syncMaterialsForUser(user.id, validAccessToken);
     revalidatePath("/app/files");
-    return { success: true, count: syncedCount, message: `Berhasil menyinkronkan ${syncedCount} materi.` };
+    revalidatePath("/app/courses");
+    return { success: true, count: documents, message: `Berhasil menyinkronkan ${documents} materi.` };
   } catch (err) {
-    logger.error("Classroom materials sync error", err);
+    logger.error("Classroom materials sync error", err instanceof Error ? { name: err.name } : {});
     return { success: false, count: 0, message: "Gagal menyinkronkan materi Google Classroom." };
   }
 }
