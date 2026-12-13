@@ -39,6 +39,7 @@ export default async function TasksPage() {
     priority: normalizeTaskPriority(t.priority),
     status: normalizeTaskStatus(t.status),
     subject: t.subject || undefined,
+    sourceUrl: t.sourceUrl || undefined,
   }));
 
   return <TasksClient initialTasks={mappedTasks} />;

@@ -21,6 +21,7 @@ import { extractPdfText } from "./pdf-text";
 import { enforceRateLimit } from "./rate-limit";
 import { env, hasGeminiConfigured, hasGroqConfigured, hasMimoConfigured } from "./env";
 import { logger } from "./logger";
+import { syncClassroomTask } from "./classroom-tasks";
 import { AUTO_STUDY_TITLE, chooseAutoStudySlot } from "./scheduling/auto-study";
 import { generateAIChatResponse, generateComplexTaskAI, extractScheduleWithAI, getAvailableAIModels, AIModelId } from "./ai";
 
@@ -1090,7 +1091,7 @@ export async function syncGoogleClassroom(courseIds?: string) {
 
     let syncedCount = 0;
 
-    for (const course of courses.slice(0, 5)) {
+    for (const course of courses.slice(0, 10)) {
       const courseWorkRes = await fetch(
         `https://classroom.googleapis.com/v1/courses/${course.id}/courseWork`,
         { headers: { Authorization: `Bearer ${validAccessToken}` } }
@@ -1098,7 +1099,7 @@ export async function syncGoogleClassroom(courseIds?: string) {
 
       if (courseWorkRes.ok) {
         const cwData = await courseWorkRes.json();
-        for (const item of (cwData.courseWork || []).slice(0, 5)) {
+        for (const item of (cwData.courseWork || []).slice(0, 10)) {
           let isDone = false;
           try {
             const subRes = await fetch(
@@ -1118,45 +1119,8 @@ export async function syncGoogleClassroom(courseIds?: string) {
             // Ignore submission fetch errors
           }
 
-          const existing = await prisma.task.findFirst({
-            where: { userId: user.id, title: item.title },
-          });
-
-          let dueDate: Date | null = null;
-          if (item.dueDate) {
-            dueDate = new Date(item.dueDate.year, (item.dueDate.month || 1) - 1, item.dueDate.day || 1);
-          }
-
-          if (!existing) {
-            await prisma.task.create({
-              data: {
-                title: item.title,
-                description: item.description?.slice(0, 1000),
-                subject: course.name,
-                status: isDone ? "DONE" : "TODO",
-                priority: "MEDIUM",
-                dueDate,
-                sourceUrl: item.alternateLink,
-                userId: user.id,
-                sessionId: activeSessionId,
-              },
-            });
-            syncedCount++;
-          } else {
-            // Update existing if status changed
-            if (isDone && existing.status !== "DONE") {
-              await prisma.task.update({
-                where: { id: existing.id },
-                data: { status: "DONE", sourceUrl: item.alternateLink || existing.sourceUrl },
-              });
-              syncedCount++;
-            } else if (!existing.sourceUrl && item.alternateLink) {
-              await prisma.task.update({
-                where: { id: existing.id },
-                data: { sourceUrl: item.alternateLink },
-              });
-            }
-          }
+          await syncClassroomTask({ userId: user.id, sessionId: activeSessionId, course, item, isDone });
+          syncedCount++;
         }
       }
     }
