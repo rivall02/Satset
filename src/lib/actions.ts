@@ -1022,6 +1022,7 @@ export async function getUserProfile() {
       university: true,
       major: true,
       subscriptionPlan: true,
+      activeSessionId: true,
     },
   });
 }

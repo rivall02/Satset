@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   getRandomNoteSummary,
@@ -44,6 +45,7 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { PriorityBadge, ScheduleRow, TaskRow, rowCard } from "@/components/ui/rows";
 
 export default function DashboardPage() {
+  const router = useRouter();
   const greeting = getGreeting();
   const reduceMotion = useReducedMotion();
   const [aiInsight, setAiInsight] = useState<{ title: string; summary: string; source?: string } | null>(null);
@@ -60,6 +62,7 @@ export default function DashboardPage() {
   const [schedule, setSchedule] = useState<any[]>([]);
   const [notes, setNotes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [choosingSession, setChoosingSession] = useState(false);
   const [aiInsightExpanded, setAiInsightExpanded] = useState(true);
   // Study Session State
   const [sessions, setSessions] = useState<any[]>([]);
@@ -86,11 +89,11 @@ export default function DashboardPage() {
         setAiInsight(insight as any);
         if (profile) {
           setUserProfile(profile as any);
-          // Find active session
-          const activeId = (profile as any).activeSessionId;
-          if (activeId && studySessions) {
-            const active = studySessions.find((s: any) => s.id === activeId);
-            setActiveSessionState(active || null);
+          const active = studySessions?.find((s) => s.id === profile.activeSessionId) ?? null;
+          setActiveSessionState(active);
+          if (!active) {
+            setChoosingSession(true);
+            router.replace("/app/sessions");
           }
         }
         setTasks(upcoming || []);
@@ -104,7 +107,7 @@ export default function DashboardPage() {
       }
     }
     loadData();
-  }, []);
+  }, [router]);
 
   const level = userProfile?.level || 1;
   const xp = userProfile?.xp || 0;
@@ -179,7 +182,7 @@ export default function DashboardPage() {
     }
   };
 
-  if (loading) {
+  if (loading || choosingSession) {
     return (
       <div className="space-y-6" role="status">
         <p className="flex items-center gap-2 text-base font-bold text-[var(--color-text)]">
