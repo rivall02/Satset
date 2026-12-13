@@ -1,5 +1,6 @@
-import { syncMaterialsForUser } from "@/lib/classroom-materials";
 "use server";
+
+import { syncMaterialsForUser } from "@/lib/classroom-materials";
 
 import { signIn, signOut, auth } from "@/auth";
 import { AuthError } from "next-auth";
