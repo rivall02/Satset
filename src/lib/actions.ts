@@ -21,6 +21,7 @@ import { extractPdfText } from "./pdf-text";
 import { enforceRateLimit } from "./rate-limit";
 import { env, hasGeminiConfigured, hasGroqConfigured, hasMimoConfigured } from "./env";
 import { logger } from "./logger";
+import { cleanupStoredDocuments } from "./document-cleanup";
 import { syncClassroomTask } from "./classroom-tasks";
 import { AUTO_STUDY_TITLE, chooseAutoStudySlot } from "./scheduling/auto-study";
 import { generateAIChatResponse, generateComplexTaskAI, extractScheduleWithAI, getAvailableAIModels, AIModelId } from "./ai";
@@ -1788,12 +1789,34 @@ export async function createCourse(title: string, description?: string) {
 
 export async function deleteCourse(id: string) {
   const user = await requireAuth();
-
-  await prisma.course.delete({
-    where: { id, userId: user.id },
+  const documents = await prisma.$transaction(async (tx) => {
+    const course = await tx.course.findFirst({ where: { id, userId: user.id }, select: { id: true } });
+    if (!course) throw new Error("Modul tidak ditemukan.");
+    const related = await tx.document.findMany({
+      where: { userId: user.id, courseId: id },
+      select: { id: true, storageKey: true, fileUrl: true },
+    });
+    await tx.course.delete({ where: { id, userId: user.id } });
+    return related;
   });
 
+  const cleanup = await cleanupStoredDocuments(user.id, documents);
   revalidatePath("/app/courses");
+  revalidatePath("/app/files");
+  return { success: true, cleanupFailed: cleanup.failed };
+}
+
+export async function getCourseDeletionImpact(id: string) {
+  const user = await requireAuth();
+  const course = await prisma.course.findFirst({
+    where: { id, userId: user.id },
+    select: {
+      title: true,
+      _count: { select: { documents: true, flashcards: true, tasks: true, notes: true, events: true } },
+    },
+  });
+  if (!course) throw new Error("Modul tidak ditemukan.");
+  return { title: course.title, ...course._count };
 }
 
 
@@ -1952,34 +1975,49 @@ export async function setActiveSession(sessionId: string) {
 
 export async function deleteStudySession(sessionId: string) {
   const user = await requireAuth();
+  const documents = await prisma.$transaction(async (tx) => {
+    const session = await tx.studySession.findFirst({
+      where: { id: sessionId, userId: user.id },
+      select: { id: true },
+    });
+    if (!session) throw new Error("Sesi tidak ditemukan.");
 
-  // Verify session belongs to user
+    const related = await tx.document.findMany({
+      where: { userId: user.id, course: { is: { sessionId } } },
+      select: { id: true, storageKey: true, fileUrl: true },
+    });
+    const replacement = await tx.studySession.findFirst({
+      where: { userId: user.id, id: { not: sessionId } },
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+    });
+    await tx.user.updateMany({
+      where: { id: user.id, activeSessionId: sessionId },
+      data: { activeSessionId: replacement?.id ?? null },
+    });
+    await tx.studySession.delete({ where: { id: sessionId, userId: user.id } });
+    return related;
+  });
+
+  const cleanup = await cleanupStoredDocuments(user.id, documents);
+  revalidatePath("/app");
+  revalidatePath("/app/courses");
+  revalidatePath("/app/files");
+  revalidatePath("/app/tasks");
+  revalidatePath("/app/schedule");
+  return { success: true, cleanupFailed: cleanup.failed };
+}
+
+export async function getSessionDeletionImpact(sessionId: string) {
+  const user = await requireAuth();
   const session = await prisma.studySession.findFirst({
     where: { id: sessionId, userId: user.id },
+    select: { name: true, _count: { select: { tasks: true, notes: true, events: true, courses: true } } },
   });
-
-  if (!session) {
-    throw new Error("Sesi tidak ditemukan.");
-  }
-
-  // Get current user to check activeSessionId
-  const currentUser = await prisma.user.findUnique({
-    where: { id: user.id },
-    select: { activeSessionId: true },
-  });
-
-  // If this is the active session, clear it
-  if (currentUser?.activeSessionId === sessionId) {
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { activeSessionId: null },
-    });
-  }
-
-  await prisma.studySession.delete({
-    where: { id: sessionId },
-  });
-
-  revalidatePath("/app");
-  return { success: true };
+  if (!session) throw new Error("Sesi tidak ditemukan.");
+  const [documents, flashcards] = await Promise.all([
+    prisma.document.count({ where: { userId: user.id, course: { is: { sessionId } } } }),
+    prisma.flashcard.count({ where: { userId: user.id, course: { is: { sessionId } } } }),
+  ]);
+  return { name: session.name, ...session._count, documents, flashcards };
 }

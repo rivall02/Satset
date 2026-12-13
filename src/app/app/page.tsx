@@ -16,6 +16,7 @@ import {
   createStudySession,
   setActiveSession,
   deleteStudySession,
+  getSessionDeletionImpact,
   getDashboardInsight,
 } from "@/lib/actions";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -69,6 +70,9 @@ export default function DashboardPage() {
   const [activeSession, setActiveSessionState] = useState<any>(null);
   const [showSessionModal, setShowSessionModal] = useState(false);
   const [showNewSession, setShowNewSession] = useState(false);
+  const [sessionToDelete, setSessionToDelete] = useState<{ id: string; name: string } | null>(null);
+  const [sessionImpact, setSessionImpact] = useState<Awaited<ReturnType<typeof getSessionDeletionImpact>> | null>(null);
+  const [deletingSession, setDeletingSession] = useState(false);
   const [newSessionName, setNewSessionName] = useState("");
   const [newSessionStart, setNewSessionStart] = useState("");
   const [newSessionEnd, setNewSessionEnd] = useState("");
@@ -168,17 +172,35 @@ export default function DashboardPage() {
     }
   };
 
-  const handleDeleteSession = async (sessionId: string) => {
+  const openSessionDelete = async (session: { id: string; name: string }) => {
+    setShowSessionModal(false);
+    setSessionToDelete(session);
+    setSessionImpact(null);
     try {
-      await deleteStudySession(sessionId);
-      setSessions((prev) => prev.filter((s) => s.id !== sessionId));
-      if (activeSession?.id === sessionId) {
-        setActiveSessionState(sessions.find((s) => s.id !== sessionId) || null);
+      setSessionImpact(await getSessionDeletionImpact(session.id));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal memuat dampak penghapusan sesi.");
+      setSessionToDelete(null);
+      setShowSessionModal(true);
+    }
+  };
+
+  const handleDeleteSession = async () => {
+    if (!sessionToDelete || !sessionImpact) return;
+    setDeletingSession(true);
+    try {
+      const result = await deleteStudySession(sessionToDelete.id);
+      setSessionToDelete(null);
+      if (result.cleanupFailed) {
+        toast.warning(`Sesi dihapus, tetapi ${result.cleanupFailed} file belum terhapus dari penyimpanan. Hubungi dukungan.`);
+      } else {
+        toast.success("Sesi dan file terkait berhasil dihapus.");
       }
-      toast.success("Sesi berhasil dihapus.");
-      setTimeout(() => window.location.reload(), 500);
+      setTimeout(() => window.location.reload(), 1200);
     } catch (e: any) {
       toast.error(e.message || "Gagal menghapus sesi.");
+    } finally {
+      setDeletingSession(false);
     }
   };
 
@@ -515,7 +537,7 @@ export default function DashboardPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDeleteSession(session.id)}
+                  onClick={() => openSessionDelete(session)}
                   aria-label={"Hapus sesi " + session.name}
                   className="flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text)] hover:bg-[var(--color-surface-hover)]"
                 >
@@ -553,6 +575,23 @@ export default function DashboardPage() {
             <Button onClick={() => setShowNewSession(true)}>Buat Sesi Baru</Button>
           </div>
         )}
+      </Modal>
+      <Modal open={Boolean(sessionToDelete)} onClose={() => { if (!deletingSession) setSessionToDelete(null); }} title="Hapus Sesi?">
+        {sessionImpact ? (
+          <div className="space-y-4">
+            <p className="t-body">Sesi <strong>{sessionImpact.name}</strong> akan dihapus bersama data di dalamnya:</p>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-text-secondary">
+              <li>{sessionImpact.courses} modul dan {sessionImpact.flashcards} kartu belajar</li>
+              <li>{sessionImpact.tasks} tugas, {sessionImpact.notes} catatan, dan {sessionImpact.events} jadwal</li>
+              <li>{sessionImpact.documents} dokumen; file yang tersimpan ikut dihapus</li>
+            </ul>
+            <p className="text-sm text-text-secondary">Tindakan ini tidak dapat dibatalkan.</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" disabled={deletingSession} onClick={() => setSessionToDelete(null)}>Batal</Button>
+              <Button variant="danger" loading={deletingSession} onClick={handleDeleteSession}>Hapus Sesi</Button>
+            </div>
+          </div>
+        ) : <p role="status" className="t-body">Menghitung data yang akan dihapus...</p>}
       </Modal>
     </div>
   );

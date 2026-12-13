@@ -160,7 +160,8 @@ export async function deleteFromUserDrive(userId: string, fileId: string): Promi
     await drive.files.delete({ fileId });
     logger.info("File deleted from user GDrive", { userId, fileId });
   } catch (error: any) {
+    if (error?.code === 404 || error?.response?.status === 404) return;
     logger.error("Failed to delete from GDrive", error);
-    // Even if it fails (e.g. user already deleted it manually), we don't block the app.
+    throw new Error("Gagal menghapus file dari Google Drive.");
   }
 }
