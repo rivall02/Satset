@@ -89,6 +89,8 @@ export default function ScheduleClient({
   const [isExtracting, setIsExtracting] = useState(false);
   const [importedFilename, setImportedFilename] = useState("");
   const [extractedEvents, setExtractedEvents] = useState<any[]>([]);
+  const [selectedImportRows, setSelectedImportRows] = useState<number[]>([]);
+  const [isSavingImport, setIsSavingImport] = useState(false);
   const [uploadType, setUploadType] = useState<"schedule" | "calendar">("schedule");
   const [uploadAttempt, setUploadAttempt] = useState(0);
   const [showUploadTypeMenu, setShowUploadTypeMenu] = useState(false);
@@ -281,71 +283,46 @@ export default function ScheduleClient({
     }
   };
 
-  // Handle file upload for PDF/foto import with retry logic
   const handleFileSelect = async (file: File) => {
-    if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
-      toast.error(
-        "Format file tidak didukung. Gunakan PDF atau gambar (PNG/JPG)."
-      );
+    const allowedTypes = ["application/pdf", "text/plain", "image/png", "image/jpeg", "image/jpg", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Format file tidak didukung. Gunakan PDF, TXT, PNG, JPG, atau WebP.");
       return;
     }
-
     if (file.size > 10 * 1024 * 1024) {
       toast.error("File terlalu besar. Maksimal 10MB.");
       return;
     }
-
     setIsExtracting(true);
-    setUploadAttempt(1);
-
-    let lastError = "";
-
-    // Retry logic - max 3 attempts
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      setUploadAttempt(attempt);
-      toast.info(`Mengupload dan menganalisis... (Attempt ${attempt}/3)`, { duration: 2 });
-
-      try {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("uploadType", uploadType); // "schedule" or "calendar"
-
-        const res = await fetch("/api/schedule/upload", {
-          method: "POST",
-          body: formData,
-        });
-
-        const result = await res.json();
-
-        if (result.success && result.extractedEvents && result.extractedEvents.length > 0) {
-          setExtractedEvents(result.extractedEvents);
-          setImportedFilename(file.name);
-          setShowUploadTypeMenu(false);
-          setShowImportModal(true);
-          setIsExtracting(false);
-          toast.success(`Berhasil menganalisis ${result.extractedEvents.length} jadwal!`);
+    try {
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        setUploadAttempt(attempt);
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("uploadType", uploadType);
+          const res = await fetch("/api/schedule/upload", { method: "POST", body: formData });
+          const result = await res.json();
+          if (res.ok && result.success && result.extractedEvents?.length > 0) {
+            setExtractedEvents(result.extractedEvents);
+            setSelectedImportRows(result.extractedEvents.map((_: unknown, index: number) => index));
+            setImportedFilename(file.name);
+            setShowUploadTypeMenu(false);
+            setShowImportModal(true);
+            toast.success(`${result.extractedEvents.length} jadwal siap ditinjau.`);
+            return;
+          }
+          if (attempt < 3 && (res.status === 429 || res.status >= 500)) continue;
+          toast.error(result.message || result.error || "Tidak ada jadwal yang dapat diekstrak.");
           return;
-        } else if (attempt < 3) {
-          lastError = result.message || "Gagal menganalisis dokumen.";
-          toast.warning(`Attempt ${attempt} gagal. Mencoba lagi...`);
-          continue;
-        } else {
-          toast.error(
-            result.message || "Gagal menganalisis dokumen setelah 3 percobaan. Pastikan teks terbaca jelas."
-          );
-        }
-      } catch (err: any) {
-        lastError = err.message || "Gagal mengupload file.";
-        if (attempt < 3) {
-          toast.warning(`Attempt ${attempt} gagal. Mencoba lagi...`);
-          continue;
-        } else {
-          toast.error(lastError);
+        } catch {
+          if (attempt === 3) toast.error("Koneksi gagal setelah 3 percobaan.");
         }
       }
+    } finally {
+      setIsExtracting(false);
+      setUploadAttempt(0);
     }
-
-    setIsExtracting(false);
   };
 
   // Accept extracted events and add to schedule
@@ -374,49 +351,19 @@ export default function ScheduleClient({
 
   const replaceImportedFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error("File terlalu besar. Maksimal 10MB.");
-      return;
-    }
-    setIsExtracting(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("/api/schedule/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const result = await res.json();
-
-      if (!res.ok) {
-        toast.error(result.error || "Gagal memproses file.");
-        return;
-      }
-
-      if (result.extractedEvents && result.extractedEvents.length > 0) {
-        setExtractedEvents(result.extractedEvents);
-        setImportedFilename(file.name);
-        if (result.needsReview) {
-          toast.warning(result.message || "Jadwal diekstrak, tetapi ada yang perlu direview.");
-        } else {
-          toast.success(`Berhasil mengekstrak ${result.extractedEvents.length} jadwal dari dokumen!`);
-        }
-      } else {
-        toast.error(result.message || "Gagal menganalisis dokumen. Pastikan teks terbaca jelas.");
-      }
-    } catch (err: any) {
-      toast.error(err.message || "Gagal mengupload file. Coba lagi.");
-    } finally {
-      setIsExtracting(false);
-      e.target.value = "";
-    }
+    e.target.value = "";
+    if (file) await handleFileSelect(file);
   };
 
   const saveReviewedEvents = async () => {
+    if (selectedImportRows.length === 0) return;
+    if (selectedImportRows.some((index) => extractedEvents[index]?.day) && (!dateRange.start || !dateRange.end)) {
+      toast.error("Isi tanggal awal dan akhir untuk jadwal berulang.");
+      return;
+    }
     let addedCount = 0;
+    let skippedCount = 0;
+    setIsSavingImport(true);
 
     // Helper: parse date string "YYYY-MM-DD" to local Date (avoid UTC timezone issues)
     const parseLocalDate = (dateStr: string): Date => {
@@ -454,12 +401,14 @@ export default function ScheduleClient({
       return results;
     };
 
-    for (const ev of extractedEvents) {
+    for (const [index, ev] of extractedEvents.entries()) {
+      if (!selectedImportRows.includes(index)) continue;
       try {
         const evDate = parseLocalDate(ev.date);
 
         if (!evDate || isNaN(evDate.getTime())) {
           toast.error(`Invalid date for "${ev.title}"`);
+          skippedCount++;
           continue;
         }
 
@@ -470,6 +419,9 @@ export default function ScheduleClient({
         const rangeEnd = dateRange.end ? parseLocalDate(dateRange.end) : null;
 
         if (hasDay && hasRangeEnd && rangeStart && rangeEnd) {
+          if (rangeEnd < rangeStart || (rangeEnd.getTime() - rangeStart.getTime()) > 366 * 24 * 60 * 60 * 1000) {
+            throw new Error("Rentang pengulangan harus 1 sampai 366 hari.");
+          }
           // Expand: get all dates for each day in the range
           const dates = expandDaysToDates(ev.day, rangeStart, rangeEnd);
           for (const d of dates) {
@@ -494,15 +446,20 @@ export default function ScheduleClient({
           addedCount++;
         }
       } catch (err: any) {
+        skippedCount++;
         toast.error(`Gagal menambahkan "${ev.title}": ${err.message}`);
       }
     }
     if (addedCount > 0) {
       toast.success(`${addedCount} jadwal berhasil ditambahkan!`);
+    }
+    if (skippedCount > 0) toast.warning(`${skippedCount} jadwal dilewati karena data tidak valid atau bentrok.`);
+    setIsSavingImport(false);
+    if (skippedCount === 0) {
+      setShowImportModal(false);
+      setExtractedEvents([]);
       window.location.reload();
     }
-    setShowImportModal(false);
-    setExtractedEvents([]);
   };
 
   if (showImportModal && extractedEvents.length > 0) {
@@ -515,9 +472,7 @@ export default function ScheduleClient({
           <ul className="flex flex-col gap-2.5">
             {extractedEvents.map((event, index) => (
               <li key={index} className="flex items-center gap-3 rounded-[18px] border border-line bg-surface px-3.5 py-3">
-                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-[8px] bg-accent text-on-accent">
-                  <IconCheck size={16} />
-                </span>
+                <input type="checkbox" aria-label={`Pilih ${event.title}`} checked={selectedImportRows.includes(index)} onChange={(e) => setSelectedImportRows((rows) => e.target.checked ? [...rows, index] : rows.filter((row) => row !== index))} className="size-5 shrink-0 accent-[var(--accent)]" />
                 <div className="min-w-0 space-y-0.5">
                   <p className="t-title">{event.title}</p>
                   <p className="t-label text-text-secondary">
@@ -531,14 +486,12 @@ export default function ScheduleClient({
           <h2 className="type-headline">Berlaku Selama</h2>
           <Input label="Dari" type="date" value={dateRange.start} onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })} />
           <Input label="Sampai" type="date" value={dateRange.end} onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })} />
-          <Checkbox label="Aktif selamanya (tanpa batas akhir)" checked={!dateRange.end} onChange={(e) => {
-            if (e.target.checked) setDateRange({ ...dateRange, end: "" });
-          }} />
-          <Button onClick={saveReviewedEvents}>Tambahkan {extractedEvents.length} Jadwal ke Kalender</Button>
+          <p className="t-label text-text-secondary">Untuk jadwal berulang, isi kedua tanggal. Maksimal 366 hari.</p>
+          <Button onClick={saveReviewedEvents} disabled={selectedImportRows.length === 0 || isSavingImport}>{isSavingImport ? "Menyimpan..." : `Tambahkan ${selectedImportRows.length} jadwal ke kalender`}</Button>
           <Button variant="secondary" onClick={() => { setShowImportModal(false); setExtractedEvents([]); }}>Batal</Button>
           <label className="t-label relative flex min-h-11 cursor-pointer items-center justify-center rounded-full text-link focus-within:outline-2 focus-within:outline-link">
             {isExtracting ? "Membaca file..." : "Ganti file"}
-            <input type="file" className="sr-only" accept=".pdf,.png,.jpg,.jpeg,.txt" disabled={isExtracting} onChange={replaceImportedFile} />
+            <input type="file" className="sr-only" accept=".pdf,.txt,image/png,image/jpeg,image/jpg,image/webp" disabled={isExtracting} onChange={replaceImportedFile} />
           </label>
         </div>
       </PageShell>
@@ -720,11 +673,11 @@ export default function ScheduleClient({
           <label className="relative flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-[22px] border-[1.5px] border-dashed border-text-secondary px-4 py-6 text-center focus-within:outline-2 focus-within:outline-link">
             {isExtracting ? <IconSpinner size={26} className="animate-spin" aria-hidden="true" /> : <IconUploadSimple size={26} aria-hidden="true" />}
             <span className="t-title">{isExtracting ? `Membaca file (${uploadAttempt}/3)` : "Pilih file"}</span>
-            <span className="t-label text-text-secondary">PDF atau gambar, maks. 10 MB</span>
+            <span className="t-label text-text-secondary">PDF, TXT, atau gambar, maks. 10 MB</span>
             <input
               type="file"
               className="sr-only"
-              accept=".pdf,image/png,image/jpeg,image/jpg,image/webp"
+              accept=".pdf,.txt,image/png,image/jpeg,image/jpg,image/webp"
               disabled={isExtracting}
               onChange={(e) => {
                 const file = e.target.files?.[0];

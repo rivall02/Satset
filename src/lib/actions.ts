@@ -456,6 +456,14 @@ export async function createEvent(data: {
       },
     });
 
+    if (existingEvents.some((event) =>
+      event.title === validated.title &&
+      event.startTime === validated.startTime &&
+      event.endTime === validated.endTime
+    )) {
+      throw new Error("Jadwal ini sudah ada pada tanggal tersebut.");
+    }
+
     const [newStartH, newStartM] = validated.startTime.split(":").map(Number);
     const [newEndH, newEndM] = validated.endTime.split(":").map(Number);
     const newStart = newStartH * 60 + newStartM;
