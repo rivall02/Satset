@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "test": "npx tsx tests/run-tests.ts",
+    "check:artifacts": "node scripts/check-tracked-artifacts.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {
