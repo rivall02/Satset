@@ -8,12 +8,14 @@ import {
   deleteNote as deleteNoteAction,
   summarizeContent,
   toggleNoteVisibility,
+  setNoteCourse,
 } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { ChipFilter } from "@/components/ui/filters";
 import { IconArrowLeft, IconCheckCircle, IconClock, IconGlobe, IconLock, IconMagnifyingGlass, IconNotebook, IconTrash, IconWarningCircle } from "@/components/ui/icons";
 import { PageShell } from "@/components/ui/page-shell";
+import { Select } from "@/components/ui/form";
 
 interface Note {
   id: string;
@@ -21,6 +23,7 @@ interface Note {
   content: string;
   preview: string;
   subject: string;
+  courseId?: string | null;
   visibility?: "public" | "private";
   updatedAt: string;
 }
@@ -32,7 +35,7 @@ const visibilityOptions = [
   { value: "public", label: "Publik" },
 ] as const;
 
-export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) {
+export default function NotesClient({ initialNotes, courses }: { initialNotes: Note[]; courses: { id: string; title: string }[] }) {
   const [notes, setNotes] = useState<Note[]>(initialNotes);
   const [search, setSearch] = useState("");
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
@@ -213,6 +216,20 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
     }
   }
 
+  async function handleCourseChange(note: Note, courseId: string | null) {
+    const subject = courses.find((course) => course.id === courseId)?.title ?? "Umum";
+    setNotes((current) => current.map((item) => item.id === note.id ? { ...item, courseId, subject } : item));
+    setSelectedNote((current) => current?.id === note.id ? { ...current, courseId, subject } : current);
+    try {
+      await setNoteCourse(note.id, courseId);
+      toast.success(courseId ? "Catatan ditautkan ke modul." : "Tautan modul dihapus.");
+    } catch (error) {
+      setNotes((current) => current.map((item) => item.id === note.id ? note : item));
+      setSelectedNote((current) => current?.id === note.id ? note : current);
+      toast.error(error instanceof Error ? error.message : "Gagal menautkan catatan.");
+    }
+  }
+
   async function handleSummarize() {
     if (!editorContent.trim()) {
       toast.error("Tulis konten catatan terlebih dahulu sebelum membuat ringkasan AI.");
@@ -346,6 +363,10 @@ export default function NotesClient({ initialNotes }: { initialNotes: Note[] }) 
                   className="t-title w-full rounded-sm bg-transparent"
                 />
                 <p className="t-label text-text-secondary">{selectedNote.subject} · Diubah {notes.find((note) => note.id === selectedNote.id)?.updatedAt ?? selectedNote.updatedAt}</p>
+                <Select label="Modul catatan" value={selectedNote.courseId ?? ""} disabled={selectedNote.id.startsWith("temp-")} onChange={(event) => handleCourseChange(selectedNote, event.target.value || null)}>
+                  <option value="">Tanpa modul</option>
+                  {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+                </Select>
                 <div className="rounded-[18px] border border-line bg-surface p-4">
                   <textarea
                     aria-label="Isi catatan"

@@ -15,6 +15,7 @@ export default function AIPage() {
   const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [models, setModels] = useState<AIModelOption[]>([]);
+  const [modelsLoaded, setModelsLoaded] = useState(false);
   const [selectedModel, setSelectedModel] = useState<AIModelId>("groq-gpt-oss-20b");
 
   useEffect(() => {
@@ -22,8 +23,12 @@ export default function AIPage() {
       try {
         const available = await getAIModelsList();
         setModels(available);
+        const firstAvailable = available.find((model) => model.isAvailable);
+        if (firstAvailable) setSelectedModel(firstAvailable.id);
       } catch {
-        // Fallback default models
+        setModels([]);
+      } finally {
+        setModelsLoaded(true);
       }
     }
     loadModels();
@@ -39,33 +44,16 @@ export default function AIPage() {
     if (messages.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, isTyping]);
 
-  const modelTabs = [
-    {
-      id: "groq-gpt-oss-20b" as AIModelId,
-      name: "GPT-OSS 20B",
-      badge: "Super Cepat",
-    },
-    {
-      id: "gemini-2.5-flash" as AIModelId,
-      name: "Gemini 2.5 Flash",
-      badge: "Multimodal",
-    },
-    {
-      id: "mimo-v2.5" as AIModelId,
-      name: "Mimo v2.5",
-      badge: "Deep Reasoning",
-    },
-  ];
-
-  const aiOff = models.length > 0 && models.every((m) => !m.isAvailable);
+  const aiOff = modelsLoaded && !models.some((model) => model.isAvailable);
 
   return (
     <PageShell title="Tanya Satset" desc="Tanya soal tugas dan catatanmu." narrow>
-      <Select label="Model" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value as AIModelId)}>
-        {modelTabs.map((m) => (
-          <option key={m.id} value={m.id}>{m.name} ({m.badge})</option>
+      <Select label="Model" value={selectedModel} disabled={!modelsLoaded || aiOff} onChange={(e) => setSelectedModel(e.target.value as AIModelId)}>
+        {models.map((m) => (
+          <option key={m.id} value={m.id} disabled={!m.isAvailable}>{m.name}{m.isAvailable ? "" : " (tidak tersedia)"}</option>
         ))}
       </Select>
+      {!aiOff && modelsLoaded && <p className="t-label text-text-secondary">Jika model pilihan gagal, Satset dapat memakai model cadangan.</p>}
 
       <div className="flex flex-col gap-3" aria-live="polite">
         {aiOff && (
@@ -112,7 +100,7 @@ export default function AIPage() {
         {isTyping && (
           <div className="flex w-fit items-center gap-2 rounded-[18px_18px_18px_4px] bg-surface px-4 py-3">
             {[0, 1, 2].map((d) => (
-              <span key={d} className="size-2 animate-bounce rounded-full bg-text-secondary" style={{ animationDelay: `${d * 150}ms` }} />
+              <span key={d} className="size-2 rounded-full bg-text-secondary motion-safe:animate-pulse" style={{ animationDelay: `${d * 150}ms` }} />
             ))}
             <span className="t-label text-text-secondary">Satset sedang mengetik...</span>
           </div>
@@ -138,7 +126,7 @@ export default function AIPage() {
         <button
           type="submit"
           aria-label="Kirim"
-          disabled={!query.trim() || isTyping}
+          disabled={!query.trim() || isTyping || !modelsLoaded || aiOff}
           className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition-transform active:scale-95 disabled:opacity-40"
         >
           <IconPaperPlaneRight size={22} />
@@ -148,7 +136,7 @@ export default function AIPage() {
   );
 
   async function handleSend(text: string) {
-    if (!text.trim() || isTyping) return;
+    if (!text.trim() || isTyping || !modelsLoaded || aiOff) return;
     if (text.trim().length < 2) {
       setMessages((prev) => [
         ...prev,
@@ -163,14 +151,8 @@ export default function AIPage() {
 
     try {
       const response = await askAI(text, selectedModel);
-      const activeModelLabel =
-        selectedModel === "groq-gpt-oss-20b"
-          ? "Groq / GPT-OSS 20B"
-          : selectedModel === "gemini-2.5-flash"
-          ? "Google Gemini 2.5 Flash"
-          : "Mimo v2.5";
-
-      setMessages((prev) => [...prev, { role: "ai", content: response, modelName: activeModelLabel }]);
+      const selectedName = models.find((model) => model.id === selectedModel)?.name;
+      setMessages((prev) => [...prev, { role: "ai", content: response, modelName: selectedName ? `Pilihan: ${selectedName}` : undefined }]);
     } catch (e: any) {
       const errorMsg = e?.message || "Terjadi kendala koneksi AI.";
       setMessages((prev) => [...prev, { role: "ai", content: `Pemberitahuan: ${errorMsg}` }]);
