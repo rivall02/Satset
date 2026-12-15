@@ -27,6 +27,7 @@ import { cleanupStoredDocuments } from "./document-cleanup";
 import { syncClassroomTask } from "./classroom-tasks";
 import { AUTO_STUDY_TITLE, chooseAutoStudySlot } from "./scheduling/auto-study";
 import { generateAIChatResponse, generateComplexTaskAI, extractScheduleWithAI, getAvailableAIModels, AIModelId } from "./ai";
+import { parseQuizQuestions } from "./quiz-questions";
 
 // Helper to require active user session
 async function requireAuth(): Promise<{ id: string; name?: string | null; email?: string | null }> {
@@ -303,6 +304,25 @@ export async function updateNote(
   revalidatePath("/app/notes");
   revalidatePath("/app");
   return note;
+}
+
+export async function setNoteCourse(id: string, courseId: string | null) {
+  const user = await requireAuth();
+  const activeSessionId = await getUserActiveSessionId(user.id);
+  if (courseId) {
+    const course = await prisma.course.findFirst({
+      where: { id: courseId, userId: user.id, ...(activeSessionId ? { sessionId: activeSessionId } : {}) },
+      select: { id: true },
+    });
+    if (!course) throw new Error("Modul tidak ditemukan pada sesi aktif.");
+  }
+  const result = await prisma.note.updateMany({
+    where: { id, userId: user.id, ...(activeSessionId ? { sessionId: activeSessionId } : {}) },
+    data: { courseId },
+  });
+  if (result.count !== 1) throw new Error("Catatan tidak ditemukan pada sesi aktif.");
+  revalidatePath("/app/notes");
+  revalidatePath("/app/courses");
 }
 
 export async function deleteNote(id: string) {
@@ -1510,9 +1530,10 @@ Materi:\n${sanitized}`
     );
     const jsonMatch = text.match(/\[[\s\S]*\]/);
     if (jsonMatch) {
-      return { success: true, questions: JSON.parse(jsonMatch[0]) };
+      const questions = parseQuizQuestions(JSON.parse(jsonMatch[0]));
+      if (questions.length > 0) return { success: true, questions };
     }
-    return { success: false, message: "Gagal menghasilkan soal kuis." };
+    return { success: false, message: "Soal yang dihasilkan belum valid. Coba lagi." };
   } catch (e) {
     logger.error("AI Quiz generation error", e);
     return { success: false, message: "Terjadi kesalahan saat menghasilkan kuis." };
@@ -1570,7 +1591,7 @@ export async function getDailyQuiz() {
       // Sejarah
       { q: "Tahun berapa Indonesia merdeka?", opts: ["A. 1945", "B. 1950", "C. 1943", "D. 1947"], a: "A", t: "sejarah" },
       { q: "Siapa proklamator kemerdekaan Indonesia?", opts: ["A. Soekarno & Hatta", "B. Soekarno & Sjahrir", "C. Hatta & Sjahrir", "D. Soekarno & Yamin"], a: "A", t: "sejarah" },
-      { q: "Apa nama perjanjian yang mengakhiri penjajahan Belanda?", opts: ["A. Perjanjian Renville", "B. Perjanjian Linggarjati", "C. Perjanjian Roem-Royen", "D. Perjanjian KMB"], a: "B", t: "sejarah" },
+      { q: "Konferensi yang menghasilkan pengakuan kedaulatan Indonesia oleh Belanda pada 1949 adalah...", opts: ["A. Konferensi Asia Afrika", "B. Perundingan Linggarjati", "C. Perundingan Renville", "D. Konferensi Meja Bundar"], a: "D", t: "sejarah" },
       // Sains
       { q: "Apa simbol kimia untuk air?", opts: ["A. H2O", "B. CO2", "C. NaCl", "D. O2"], a: "A", t: "sains" },
       { q: "Planet terbesar di tata surya adalah...", opts: ["A. Saturnus", "B. Jupiter", "C. Uranus", "D. Neptunus"], a: "B", t: "sains" },
@@ -1582,7 +1603,7 @@ export async function getDailyQuiz() {
       // Bahasa
       { q: "Antonim dari 'rajin' adalah...", opts: ["A. Malas", "B. Pintar", "C. Cepat", "D. Kuat"], a: "A", t: "bahasa" },
       { q: "Sinonim dari 'gembira' adalah...", opts: ["A. Sedih", "B. Senang", "C. Marah", "D. Takut"], a: "B", t: "bahasa" },
-      { q: "Kata 'MGMB' merupakan singkatan dari...", opts: ["A. Maka Gue莫 Begitu", "B. Maka Gue Mulai Belajar", "C. Makin Gue Mau Belajar", "D. Masa Gue Mau Buru"], a: "A", t: "bahasa" },
+      { q: "Kata baku dari 'aktifitas' adalah...", opts: ["A. Aktifitas", "B. Aktivitas", "C. Aktipitas", "D. Aktifvitas"], a: "B", t: "bahasa" },
     ];
 
     // Advanced questions (harder - for Monday)

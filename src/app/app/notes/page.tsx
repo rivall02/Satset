@@ -29,12 +29,19 @@ export default async function NotesPage() {
     orderBy: { updatedAt: "desc" },
   });
 
+  const courses = await prisma.course.findMany({
+    where: { userId: session.user.id, ...(activeSessionId ? { sessionId: activeSessionId } : {}) },
+    select: { id: true, title: true },
+    orderBy: { title: "asc" },
+  });
+
   const mappedNotes = notes.map((n) => ({
     id: n.id,
     title: n.title,
     content: n.content || "",
     preview: n.content ? n.content.slice(0, 100) : "",
-    subject: "Umum",
+    subject: courses.find((course) => course.id === n.courseId)?.title ?? "Umum",
+    courseId: n.courseId,
     visibility: n.visibility as "public" | "private",
     updatedAt: new Date(n.updatedAt).toLocaleDateString("id-ID", {
       day: "numeric",
@@ -44,5 +51,5 @@ export default async function NotesPage() {
     }),
   }));
 
-  return <NotesClient initialNotes={mappedNotes} />;
+  return <NotesClient initialNotes={mappedNotes} courses={courses} />;
 }

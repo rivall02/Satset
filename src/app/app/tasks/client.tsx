@@ -6,6 +6,7 @@ import { Archive, ArrowClockwise, Tag } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import {
   createTask,
+  updateTask,
   updateTaskStatus,
   deleteTask as deleteTaskAction,
   syncGoogleClassroom,
@@ -47,6 +48,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [activeTab, setActiveTab] = useState<CanonicalTaskStatus>("TODO");
   const [showCreate, setShowCreate] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   // Form State
   const [newTitle, setNewTitle] = useState("");
@@ -169,6 +171,56 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
     }
   }
 
+  function openEditTask(task: Task) {
+    setEditingTask(task);
+    setNewTitle(task.title);
+    setNewPriority(task.priority);
+    setNewSubject(task.subject ?? "");
+    if (task.due) {
+      const date = new Date(task.due);
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+      setNewDueDate(local.toISOString().slice(0, 16));
+    } else {
+      setNewDueDate("");
+    }
+  }
+
+  function openCreateTask() {
+    setNewTitle("");
+    setNewPriority("MEDIUM");
+    setNewSubject("");
+    setNewDueDate("");
+    setShowCreate(true);
+  }
+
+  async function handleSaveTask() {
+    if (!editingTask || !newTitle.trim()) return;
+    setIsSubmitting(true);
+    try {
+      const saved = await updateTask(editingTask.id, {
+        title: newTitle.trim(),
+        priority: newPriority,
+        status: editingTask.status,
+        dueDate: newDueDate ? new Date(newDueDate).toISOString() : undefined,
+        subject: newSubject,
+        description: editingTask.description ?? "",
+      });
+      setTasks((current) => current.map((task) => task.id === saved.id ? {
+        ...task,
+        title: saved.title,
+        priority: saved.priority as CanonicalTaskPriority,
+        due: saved.dueDate?.toISOString(),
+        subject: saved.subject ?? undefined,
+      } : task));
+      setEditingTask(null);
+      toast.success("Tugas berhasil diperbarui.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal memperbarui tugas.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   async function handleSyncClassroom() {
     // First, show course selection modal
     if (!showCourseSelect) {
@@ -249,7 +301,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
             {isSyncing && <IconSpinner size={20} className="animate-spin" />}
             {isSyncing ? "Menyinkronkan..." : "Sync Classroom"}
           </Button>
-          <Button onClick={() => setShowCreate(true)}>Tugas Baru</Button>
+          <Button onClick={openCreateTask}>Tugas Baru</Button>
         </div>
       </header>
 
@@ -333,13 +385,10 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                   </>
                 }
                 onToggle={() => toggleComplete(task.id)}
-                action={
-                  task.status === "TODO" ? (
-                    <Button variant="secondary" onClick={() => moveToInProgress(task.id)}>
-                      Kerjakan
-                    </Button>
-                  ) : null
-                }
+                action={<div className="flex flex-wrap gap-2">
+                  {task.status === "TODO" && <Button variant="secondary" onClick={() => moveToInProgress(task.id)}>Kerjakan</Button>}
+                  <Button variant="secondary" onClick={() => openEditTask(task)}>Edit</Button>
+                </div>}
                 onDelete={() => deleteTask(task.id)}
               />
             </motion.div>
@@ -359,7 +408,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
             }
             action={
               activeTab === "TODO" ? (
-                <Button variant="secondary" onClick={() => setShowCreate(true)}>Tugas Baru</Button>
+                <Button variant="secondary" onClick={openCreateTask}>Tugas Baru</Button>
               ) : (
                 <Button variant="secondary" onClick={() => setActiveTab("TODO")}>Buka Inbox</Button>
               )
@@ -397,6 +446,21 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
           <Button className="xl:w-full" onClick={handleAddTask} disabled={isSubmitting || !newTitle.trim()}>
             {isSubmitting ? "Menyimpan..." : <>Simpan<span className="hidden xl:inline">&nbsp;Tugas</span></>}
           </Button>
+        </div>
+      </Modal>
+
+      <Modal open={editingTask !== null} onClose={() => setEditingTask(null)} title="Edit Tugas" className="w-[calc(100%-3rem)]">
+        <div className="space-y-3">
+          <Input label="Judul tugas" value={newTitle} onChange={(event) => setNewTitle(event.target.value)} maxLength={200} />
+          <Select label="Prioritas" value={newPriority} onChange={(event) => setNewPriority(event.target.value as CanonicalTaskPriority)}>
+            <option value="LOW">Rendah</option><option value="MEDIUM">Sedang</option><option value="HIGH">Tinggi</option>
+          </Select>
+          <Input label="Mata kuliah" value={newSubject} onChange={(event) => setNewSubject(event.target.value)} />
+          <Input label="Tenggat" type="datetime-local" value={newDueDate} onChange={(event) => setNewDueDate(event.target.value)} />
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setEditingTask(null)}>Batal</Button>
+            <Button onClick={handleSaveTask} disabled={isSubmitting || !newTitle.trim()}>{isSubmitting ? "Menyimpan..." : "Simpan perubahan"}</Button>
+          </div>
         </div>
       </Modal>
 

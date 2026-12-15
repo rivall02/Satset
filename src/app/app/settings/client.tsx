@@ -215,7 +215,7 @@ export default function SettingsClient({
 
         <Section title="Tentang Satset">
           <p className="t-title">Satset v0.1.0</p>
-          <p className="t-label text-text-secondary">Study Assistant: Tasks, Schedule, Exams, Targets</p>
+          <p className="t-label text-text-secondary">Tugas dan Jadwal tersedia. Ujian dan Target dalam rencana pengembangan.</p>
           <div className="flex flex-wrap gap-2">
             <ButtonLink href="/privacy" variant="ghost">Kebijakan Privasi</ButtonLink>
             <ButtonLink href="/terms" variant="ghost">Ketentuan Layanan</ButtonLink>
