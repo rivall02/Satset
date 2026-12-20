@@ -20,6 +20,7 @@ import { Modal } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/feedback";
 import { Input, Select } from "@/components/ui/form";
 import { PriorityBadge, TaskRow } from "@/components/ui/rows";
+import { formatDateTime, type TimeFormat } from "@/lib/date-format";
 
 interface Task {
   id: string;
@@ -44,7 +45,7 @@ const priorityConfig: Record<CanonicalTaskPriority, { label: string; color: stri
   LOW: { label: "Rendah", color: "var(--color-text-muted)", bg: "var(--color-surface-hover)" },
 };
 
-export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) {
+export default function TasksClient({ initialTasks, timeFormat, timezone }: { initialTasks: Task[]; timeFormat: TimeFormat; timezone: string }) {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [activeTab, setActiveTab] = useState<CanonicalTaskStatus>("TODO");
   const [showCreate, setShowCreate] = useState(false);
@@ -368,7 +369,7 @@ export default function TasksClient({ initialTasks }: { initialTasks: Task[] }) 
                 meta={[
                   task.subject,
                   task.due
-                    ? new Date(task.due).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+                    ? formatDateTime(task.due, timeFormat, timezone)
                     : "Fleksibel",
                 ]
                   .filter(Boolean)

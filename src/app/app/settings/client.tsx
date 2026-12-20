@@ -3,7 +3,8 @@
 import { motion } from "motion/react";
 import { useTheme } from "next-themes";
 import { useEffect, useState, type ReactNode } from "react";
-import { logout, updateUserProfile, updateUserSettings } from "@/lib/actions";
+import { disconnectGoogleIntegration, disconnectStrava, logout, updateUserProfile, updateUserSettings } from "@/lib/actions";
+import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
@@ -50,19 +51,19 @@ export default function SettingsClient({
   const [displayName, setDisplayName] = useState(initialProfile?.name || "");
 
   // Settings state
-  const [language, setLanguage] = useState(initialProfile?.language || "id");
+  const [language, setLanguage] = useState("id");
   const [timeFormat, setTimeFormat] = useState(initialProfile?.timeFormat || "24h");
   const [timezone, setTimezone] = useState(initialProfile?.timezone || "Asia/Jakarta");
   const [privacyProfile, setPrivacyProfile] = useState(initialProfile?.privacyProfile || "private");
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [emailDigest, setEmailDigest] = useState("daily");
+  const [connectionStatus, setConnectionStatus] = useState(integrations);
+  const [busyIntegration, setBusyIntegration] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
     if (initialProfile?.notificationSettings) {
       const settings = initialProfile.notificationSettings as any;
-      setNotificationsEnabled(settings.push !== false);
-      setEmailDigest(settings.emailDigest || "daily");
+      setNotificationsEnabled(settings.inApp ?? settings.push ?? true);
     }
   }, [initialProfile]);
 
@@ -86,10 +87,7 @@ export default function SettingsClient({
         timeFormat,
         timezone,
         privacyProfile,
-        notificationSettings: {
-          push: notificationsEnabled,
-          emailDigest,
-        },
+        notificationSettings: { inApp: notificationsEnabled },
       });
       toast.success(`Pengaturan ${section} berhasil disimpan!`);
     } catch (e: any) {
@@ -103,11 +101,26 @@ export default function SettingsClient({
       <span className="t-title min-w-0 break-words text-right">{v}</span>
     </div>
   );
-  const links = [
-    { key: "googleClassroom" as const, name: "Google Classroom" },
-    { key: "googleDrive" as const, name: "Google Drive" },
-    { key: "strava" as const, name: "Strava" },
-  ];
+  const handleIntegration = async (provider: "google" | "strava", connected: boolean) => {
+    setBusyIntegration(provider);
+    try {
+      if (!connected) {
+        await signIn(provider, { callbackUrl: provider === "google" ? "/app/courses" : "/app/settings" });
+      } else if (provider === "google") {
+        await disconnectGoogleIntegration();
+        setConnectionStatus((current) => ({ ...current, googleClassroom: false, googleDrive: false }));
+        toast.success("Izin Classroom dan Drive di Satset diputuskan.");
+      } else {
+        await disconnectStrava();
+        setConnectionStatus((current) => ({ ...current, strava: false }));
+        toast.success("Strava diputuskan. Riwayat aktivitas tetap ada.");
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal mengubah integrasi.");
+    } finally {
+      setBusyIntegration(null);
+    }
+  };
 
   return (
     <PageShell title="Pengaturan" desc="Profil, integrasi, tampilan, dan akun.">
@@ -135,18 +148,22 @@ export default function SettingsClient({
         </Section>
 
         <Section title="Integrasi">
-          {links.map((item) => {
-            const connected = integrations[item.key];
+          {(["google", "strava"] as const).map((provider) => {
+            const connected = provider === "google" ? connectionStatus.googleClassroom || connectionStatus.googleDrive : connectionStatus.strava;
             return (
-              <div key={item.key} className="flex items-center gap-3 rounded-sm bg-bg p-3">
+              <div key={provider} className="flex items-center gap-3 rounded-sm bg-bg p-3">
                 <div className="min-w-0 flex-1">
-                  <p className="t-title">{item.name}</p>
-                  <p className={cn("t-label", connected ? "text-success-text" : "text-text-secondary")}>{connected ? "Terhubung" : "Belum terhubung"}</p>
+                  <p className="t-title">{provider === "google" ? "Google Classroom & Drive" : "Strava"}</p>
+                  <p className={cn("t-label", connected ? "text-success-text" : "text-text-secondary")}>{provider === "google" ? `Classroom: ${connectionStatus.googleClassroom ? "aktif" : "belum aktif"}; Drive: ${connectionStatus.googleDrive ? "aktif" : "belum aktif"}` : connected ? "Terhubung" : "Belum terhubung"}</p>
                 </div>
-                <Button variant={connected ? "ghost" : "secondary"}>{connected ? "Putuskan" : "Hubungkan"}</Button>
+                <Button variant={connected ? "ghost" : "secondary"} disabled={busyIntegration !== null} onClick={() => handleIntegration(provider, connected)}>{busyIntegration === provider ? "Memproses..." : connected ? "Putuskan" : "Hubungkan"}</Button>
               </div>
             );
           })}
+          {(connectionStatus.googleClassroom !== connectionStatus.googleDrive) && (
+            <Button variant="secondary" disabled={busyIntegration !== null} onClick={() => handleIntegration("google", false)}>Perbarui izin Google</Button>
+          )}
+          <p className="t-label text-text-secondary">Koneksi Google meminta izin Classroom dan Drive sekaligus, lalu membuka halaman Modul.</p>
         </Section>
 
         <Section title="Tampilan">
@@ -165,8 +182,8 @@ export default function SettingsClient({
         <Section title="Bahasa & Waktu">
           <Select label="Bahasa" value={language} onChange={(e) => setLanguage(e.target.value)}>
             <option value="id">Indonesia</option>
-            <option value="en">English</option>
           </Select>
+          <p className="t-label text-text-secondary">Bahasa Inggris belum tersedia. Format jam dan zona waktu berlaku pada Jadwal dan Tugas.</p>
           <Select label="Format jam" value={timeFormat} onChange={(e) => setTimeFormat(e.target.value)}>
             <option value="24h">24 jam</option>
             <option value="12h">12 jam</option>
@@ -181,14 +198,10 @@ export default function SettingsClient({
 
         <Section title="Notifikasi">
           <div className="flex items-center justify-between gap-3">
-            <span className="t-title">Notifikasi push</span>
-            <Toggle checked={notificationsEnabled} onChange={setNotificationsEnabled} label="Notifikasi push" />
+            <span className="t-title">Pengingat tugas di aplikasi</span>
+            <Toggle checked={notificationsEnabled} onChange={setNotificationsEnabled} label="Pengingat tugas di aplikasi" />
           </div>
-          <Select label="Email digest" value={emailDigest} onChange={(e) => setEmailDigest(e.target.value)}>
-            <option value="off">Mati</option>
-            <option value="daily">Harian</option>
-            <option value="weekly">Mingguan</option>
-          </Select>
+          <p className="t-label text-text-secondary">Saat dimatikan, pengingat baru tidak dibuat. Pengingat lama tetap dapat dibaca.</p>
           <Button variant="secondary" className="w-full" onClick={() => handleSaveSettings("Notifikasi")}>Simpan</Button>
         </Section>
 
@@ -197,6 +210,7 @@ export default function SettingsClient({
             <option value="private">Privat</option>
             <option value="public">Publik</option>
           </Select>
+          <p className="t-label text-text-secondary">Profil privat menyembunyikan nama Anda pada postingan Komunitas.</p>
           <Button variant="secondary" className="w-full" onClick={() => handleSaveSettings("Privasi")}>Simpan</Button>
         </Section>
 

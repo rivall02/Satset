@@ -16,7 +16,7 @@ export default async function SchedulePage() {
   // Get active session ID for filtering
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { activeSessionId: true },
+    select: { activeSessionId: true, timeFormat: true, timezone: true },
   });
   const activeSessionId = user?.activeSessionId ?? null;
 
@@ -65,5 +65,5 @@ export default async function SchedulePage() {
     priority: t.priority,
   }));
 
-  return <ScheduleClient initialEvents={mappedEvents} initialDeadlines={mappedTasks} />;
+  return <ScheduleClient initialEvents={mappedEvents} initialDeadlines={mappedTasks} timeFormat={user?.timeFormat === "12h" ? "12h" : "24h"} timezone={user?.timezone ?? "Asia/Jakarta"} />;
 }

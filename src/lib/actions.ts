@@ -395,15 +395,16 @@ export async function toggleNoteVisibility(id: string) {
 }
 
 export async function getPublicNotes() {
-  return await prisma.note.findMany({
+  const notes = await prisma.note.findMany({
     where: { visibility: "public" },
     orderBy: { updatedAt: "desc" },
     include: {
       user: {
-        select: { name: true, id: true },
+        select: { name: true, id: true, privacyProfile: true },
       },
     },
   });
+  return notes.map((note) => ({ ...note, user: { id: note.user.id, name: note.user.privacyProfile === "public" ? note.user.name : null } }));
 }
 
 // ----------------------------------------------------------------------
@@ -1326,13 +1327,13 @@ export async function createCommunityPost(title: string, content: string, catego
     },
     include: {
       user: {
-        select: { name: true, email: true },
+        select: { name: true, privacyProfile: true },
       },
     },
   });
 
   revalidatePath("/app/community");
-  return post;
+  return { ...post, user: { name: post.user.privacyProfile === "public" ? post.user.name : null, email: null } };
 }
 
 export async function deleteCommunityPost(id: string) {
@@ -1383,17 +1384,32 @@ export async function updateUserSettings(data: {
   timeFormat?: string;
   timezone?: string;
   privacyProfile?: string;
-  notificationSettings?: any;
+  notificationSettings?: { inApp: boolean };
   name?: string;
 }) {
   const user = await requireAuth();
 
   const updateData: any = {};
-  if (data.language) updateData.language = data.language;
-  if (data.timeFormat) updateData.timeFormat = data.timeFormat;
-  if (data.timezone) updateData.timezone = data.timezone;
-  if (data.privacyProfile) updateData.privacyProfile = data.privacyProfile;
-  if (data.notificationSettings) updateData.notificationSettings = data.notificationSettings;
+  if (data.language) {
+    if (data.language !== "id") throw new Error("Bahasa ini belum tersedia.");
+    updateData.language = data.language;
+  }
+  if (data.timeFormat) {
+    if (!["12h", "24h"].includes(data.timeFormat)) throw new Error("Format jam tidak valid.");
+    updateData.timeFormat = data.timeFormat;
+  }
+  if (data.timezone) {
+    if (!["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"].includes(data.timezone)) throw new Error("Zona waktu tidak valid.");
+    updateData.timezone = data.timezone;
+  }
+  if (data.privacyProfile) {
+    if (!["private", "public"].includes(data.privacyProfile)) throw new Error("Visibilitas profil tidak valid.");
+    updateData.privacyProfile = data.privacyProfile;
+  }
+  if (data.notificationSettings) {
+    if (typeof data.notificationSettings.inApp !== "boolean") throw new Error("Pengaturan pengingat tidak valid.");
+    updateData.notificationSettings = { inApp: data.notificationSettings.inApp };
+  }
   if (data.name) updateData.name = data.name.trim().slice(0, 100);
 
   await prisma.user.update({
@@ -1403,7 +1419,21 @@ export async function updateUserSettings(data: {
 
   revalidatePath("/app");
   revalidatePath("/app/settings");
+  revalidatePath("/app/tasks");
+  revalidatePath("/app/schedule");
+  revalidatePath("/app/community");
   return { success: true };
+}
+
+export async function disconnectGoogleIntegration() {
+  const user = await requireAuth();
+  await prisma.account.updateMany({
+    where: { userId: user.id, provider: "google" },
+    data: { access_token: null, refresh_token: null, expires_at: null, scope: null },
+  });
+  revalidatePath("/app/settings");
+  revalidatePath("/app/courses");
+  revalidatePath("/app/tasks");
 }
 
 export async function getIntegrationStatus() {
@@ -1411,18 +1441,18 @@ export async function getIntegrationStatus() {
 
   const googleAccount = await prisma.account.findFirst({
     where: { userId: user.id, provider: "google" },
-    select: { provider: true, access_token: true },
+    select: { provider: true, access_token: true, scope: true },
   });
 
   const stravaAccount = await prisma.account.findFirst({
     where: { userId: user.id, provider: "strava" },
-    select: { provider: true, access_token: true },
+    select: { provider: true, access_token: true, refresh_token: true },
   });
 
   return {
-    googleClassroom: !!googleAccount?.access_token,
-    googleDrive: !!googleAccount?.access_token,
-    strava: !!stravaAccount?.access_token,
+    googleClassroom: !!googleAccount?.access_token && !!googleAccount.scope?.includes("classroom."),
+    googleDrive: !!googleAccount?.access_token && !!googleAccount.scope?.includes("drive.file"),
+    strava: !!(stravaAccount?.access_token || stravaAccount?.refresh_token),
   };
 }
 
@@ -1495,6 +1525,9 @@ export async function markNotificationsRead() {
 
 export async function generateTaskReminders() {
   const user = await requireAuth();
+  const preferences = await prisma.user.findUnique({ where: { id: user.id }, select: { notificationSettings: true } });
+  const notifications = preferences?.notificationSettings as { inApp?: boolean; push?: boolean } | null;
+  if (notifications?.inApp === false || (notifications?.inApp === undefined && notifications?.push === false)) return;
   const activeSessionId = await getUserActiveSessionId(user.id);
 
   // Completed tasks must NOT receive reminders!
