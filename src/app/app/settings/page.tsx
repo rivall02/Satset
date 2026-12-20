@@ -36,18 +36,18 @@ export default async function SettingsPage() {
   const [googleAccount, stravaAccount] = await Promise.all([
     prisma.account.findFirst({
       where: { userId: session.user.id, provider: "google" },
-      select: { access_token: true },
+      select: { access_token: true, refresh_token: true, scope: true },
     }),
     prisma.account.findFirst({
       where: { userId: session.user.id, provider: "strava" },
-      select: { access_token: true },
+      select: { access_token: true, refresh_token: true },
     }),
   ]);
 
   const integrations = {
-    googleClassroom: !!googleAccount?.access_token,
-    googleDrive: !!googleAccount?.access_token,
-    strava: !!stravaAccount?.access_token,
+    googleClassroom: !!googleAccount?.access_token && !!googleAccount.scope?.includes("classroom."),
+    googleDrive: !!googleAccount?.access_token && !!googleAccount.scope?.includes("drive.file"),
+    strava: !!(stravaAccount?.access_token || stravaAccount?.refresh_token),
   };
 
   if (!profile) redirect("/login");

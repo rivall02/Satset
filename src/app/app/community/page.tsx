@@ -37,7 +37,7 @@ export default async function CommunityPage() {
       user: {
         select: {
           name: true,
-          email: true,
+          privacyProfile: true,
           university: true,
           major: true,
         }
@@ -45,5 +45,6 @@ export default async function CommunityPage() {
     }
   });
 
-  return <CommunityClient initialPosts={posts} currentUserId={session.user.id} university={currentUser?.university} major={currentUser?.major} />;
+  const visiblePosts = posts.map((post) => ({ ...post, user: { name: post.user.privacyProfile === "public" ? post.user.name : null, email: null } }));
+  return <CommunityClient initialPosts={visiblePosts} currentUserId={session.user.id} university={currentUser?.university} major={currentUser?.major} />;
 }

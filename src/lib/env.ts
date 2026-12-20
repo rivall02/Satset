@@ -26,7 +26,7 @@ export const env = {
   // Strava
   STRAVA_CLIENT_ID: process.env.STRAVA_CLIENT_ID || "",
   STRAVA_CLIENT_SECRET: process.env.STRAVA_CLIENT_SECRET || "",
-  STRAVA_VERIFY_TOKEN: process.env.STRAVA_VERIFY_TOKEN || "NELK_STRAVA_DEFAULT_TOKEN",
+  STRAVA_VERIFY_TOKEN: process.env.STRAVA_VERIFY_TOKEN || "",
 
   // Billing (Stripe / Payment Gateway)
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || "",

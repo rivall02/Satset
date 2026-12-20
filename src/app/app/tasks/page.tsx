@@ -17,7 +17,7 @@ export default async function TasksPage() {
   // Get active session ID for filtering
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { activeSessionId: true },
+    select: { activeSessionId: true, timeFormat: true, timezone: true },
   });
   const activeSessionId = user?.activeSessionId ?? null;
 
@@ -42,5 +42,5 @@ export default async function TasksPage() {
     sourceUrl: t.sourceUrl || undefined,
   }));
 
-  return <TasksClient initialTasks={mappedTasks} />;
+  return <TasksClient initialTasks={mappedTasks} timeFormat={user?.timeFormat === "12h" ? "12h" : "24h"} timezone={user?.timezone ?? "Asia/Jakarta"} />;
 }

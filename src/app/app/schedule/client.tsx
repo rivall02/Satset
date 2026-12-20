@@ -20,6 +20,7 @@ import { Checkbox, Input, Textarea } from "@/components/ui/form";
 import { IconCheck } from "@/components/ui/icons";
 import { PageShell } from "@/components/ui/page-shell";
 import { ScheduleRow } from "@/components/ui/rows";
+import { formatClock, formatDateTime, type TimeFormat } from "@/lib/date-format";
 
 interface ScheduleEvent {
   id: string;
@@ -64,9 +65,13 @@ const uploadOptions = [
 export default function ScheduleClient({
   initialEvents,
   initialDeadlines,
+  timeFormat,
+  timezone,
 }: {
   initialEvents: ScheduleEvent[];
   initialDeadlines: DeadlineTask[];
+  timeFormat: TimeFormat;
+  timezone: string;
 }) {
   const today = useMemo(() => new Date(), []);
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
@@ -476,7 +481,7 @@ export default function ScheduleClient({
                 <div className="min-w-0 space-y-0.5">
                   <p className="t-title">{event.title}</p>
                   <p className="t-label text-text-secondary">
-                    {event.day ? `Tiap ${event.day}` : event.date} · {event.startTime?.replace(":", ".")} sampai {event.endTime?.replace(":", ".")}
+                    {event.day ? `Tiap ${event.day}` : event.date} · {formatClock(event.startTime || "", timeFormat)} sampai {formatClock(event.endTime || "", timeFormat)}
                   </p>
                   {event.description && <p className="t-label text-text-secondary">{event.description}</p>}
                 </div>
@@ -583,7 +588,7 @@ export default function ScheduleClient({
                   {task.priority === "HIGH" ? <IconFlagFill size={18} className="shrink-0" /> : <IconFlag size={18} className="shrink-0" />}
                   <span className="t-title min-w-0 flex-1 truncate">{task.title}</span>
                   <span className="t-label shrink-0 text-text-secondary">
-                    {task.dueDate ? new Date(task.dueDate).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : "Fleksibel"}
+                    {task.dueDate ? formatDateTime(task.dueDate, timeFormat, timezone) : "Fleksibel"}
                   </span>
                 </div>
               ))
@@ -608,11 +613,11 @@ export default function ScheduleClient({
                 >
                   <ScheduleRow
                     className="min-w-0 flex-1"
-                    time={ev.startTime ? ev.startTime.replace(":", ".") : "--.--"}
+                    time={ev.startTime ? formatClock(ev.startTime, timeFormat) : "--.--"}
                     tone={(["blue", "green", "mint"] as const)[i % 3]}
                     title={ev.title}
                     detail={[
-                      ev.startTime && ev.endTime ? `${ev.startTime.replace(":", ".")} sampai ${ev.endTime.replace(":", ".")}` : "Sepanjang hari",
+                      ev.startTime && ev.endTime ? `${formatClock(ev.startTime, timeFormat)} sampai ${formatClock(ev.endTime, timeFormat)}` : "Sepanjang hari",
                       ev.location || ev.description,
                     ].filter(Boolean).join(" · ")}
                   />

@@ -28,6 +28,9 @@ import { syncClassroomTask } from "./classroom-tasks";
 import { AUTO_STUDY_TITLE, chooseAutoStudySlot } from "./scheduling/auto-study";
 import { generateAIChatResponse, generateComplexTaskAI, extractScheduleWithAI, getAvailableAIModels, AIModelId } from "./ai";
 import { parseQuizQuestions } from "./quiz-questions";
+import { getValidStravaToken, stravaActivityId } from "./strava";
+import { Prisma } from "@prisma/client";
+import { assertDocumentQuota, getDocumentQuota } from "./document-quota";
 
 // Helper to require active user session
 async function requireAuth(): Promise<{ id: string; name?: string | null; email?: string | null }> {
@@ -394,15 +397,16 @@ export async function toggleNoteVisibility(id: string) {
 }
 
 export async function getPublicNotes() {
-  return await prisma.note.findMany({
+  const notes = await prisma.note.findMany({
     where: { visibility: "public" },
     orderBy: { updatedAt: "desc" },
     include: {
       user: {
-        select: { name: true, id: true },
+        select: { name: true, id: true, privacyProfile: true },
       },
     },
   });
+  return notes.map((note) => ({ ...note, user: { id: note.user.id, name: note.user.privacyProfile === "public" ? note.user.name : null } }));
 }
 
 // ----------------------------------------------------------------------
@@ -634,6 +638,12 @@ export async function uploadDocument(formData: FormData) {
   validateDocumentSize(file.size);
   validateDocumentType(file.name, file.type);
 
+  const [planOwner, currentUsage] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { subscriptionPlan: true } }),
+    prisma.document.aggregate({ where: { userId: user.id, storageKey: { not: null } }, _sum: { fileSize: true } }),
+  ]);
+  assertDocumentQuota(currentUsage._sum.fileSize ?? 0, file.size, planOwner.subscriptionPlan);
+
   const courseId = formData.get("courseId") as string | null;
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
@@ -670,18 +680,31 @@ export async function uploadDocument(formData: FormData) {
     storedMimeType = stored.mimeType;
   }
 
-  const doc = await prisma.document.create({
-    data: {
-      title: file.name,
-      fileUrl: `/api/documents/download`, // placeholder, actual download route is dynamic
-      storageKey: storageKey,
-      fileSize: sizeBytes,
-      mimeType: storedMimeType,
-      content,
-      userId: user.id,
-      courseId: courseId || null,
-    },
-  });
+  let doc;
+  try {
+    doc = await prisma.$transaction(async (tx) => {
+      const [currentPlan, usage] = await Promise.all([
+        tx.user.findUniqueOrThrow({ where: { id: user.id }, select: { subscriptionPlan: true } }),
+        tx.document.aggregate({ where: { userId: user.id, storageKey: { not: null } }, _sum: { fileSize: true } }),
+      ]);
+      assertDocumentQuota(usage._sum.fileSize ?? 0, sizeBytes, currentPlan.subscriptionPlan);
+      return tx.document.create({
+        data: {
+          title: file.name,
+          fileUrl: "/api/documents/download",
+          storageKey,
+          fileSize: sizeBytes,
+          mimeType: storedMimeType,
+          content,
+          userId: user.id,
+          courseId: courseId || null,
+        },
+      });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  } catch (error) {
+    await cleanupStoredDocuments(user.id, [{ id: "failed-upload", storageKey, fileUrl: null }]);
+    throw error;
+  }
 
   revalidatePath("/app/files");
   revalidatePath("/app/courses");
@@ -1059,6 +1082,57 @@ export async function getUserProfile() {
   });
 }
 
+export async function getBillingStatus() {
+  const user = await requireAuth();
+  const [owner, usage] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { subscriptionPlan: true } }),
+    prisma.document.aggregate({ where: { userId: user.id, storageKey: { not: null } }, _sum: { fileSize: true } }),
+  ]);
+  return {
+    plan: owner.subscriptionPlan,
+    usedBytes: usage._sum.fileSize ?? 0,
+    quotaBytes: getDocumentQuota(owner.subscriptionPlan),
+  };
+}
+
+export async function requestProUpgrade() {
+  const user = await requireAuth();
+  const result = await prisma.user.updateMany({
+    where: { id: user.id, subscriptionPlan: "FREE" },
+    data: { subscriptionPlan: "PENDING_PRO" },
+  });
+  if (result.count !== 1) throw new Error("Permintaan Pro sudah diajukan atau paket Pro sudah aktif.");
+  revalidatePath("/app/settings/billing");
+  revalidatePath("/admin");
+  return { success: true };
+}
+
+export async function cancelProUpgrade() {
+  const user = await requireAuth();
+  const result = await prisma.user.updateMany({
+    where: { id: user.id, subscriptionPlan: "PENDING_PRO" },
+    data: { subscriptionPlan: "FREE" },
+  });
+  if (result.count !== 1) throw new Error("Tidak ada permintaan Pro yang menunggu.");
+  revalidatePath("/app/settings/billing");
+  revalidatePath("/admin");
+  return { success: true };
+}
+
+export async function decideProUpgrade(targetUserId: string, approve: boolean) {
+  const actor = await requireAuth();
+  const admin = await prisma.user.findUnique({ where: { id: actor.id }, select: { role: true } });
+  if (admin?.role !== "ADMIN") throw new Error("Hanya admin yang dapat memproses permintaan Pro.");
+  const result = await prisma.user.updateMany({
+    where: { id: targetUserId, subscriptionPlan: "PENDING_PRO" },
+    data: { subscriptionPlan: approve ? "PRO" : "FREE" },
+  });
+  if (result.count !== 1) throw new Error("Permintaan Pro tidak ditemukan atau sudah diproses.");
+  revalidatePath("/admin");
+  revalidatePath("/app/settings/billing");
+  return { success: true };
+}
+
 // ----------------------------------------------------------------------
 // INTEGRATION AUDIT: GOOGLE CLASSROOM & STRAVA (P1 #8)
 // ----------------------------------------------------------------------
@@ -1208,7 +1282,7 @@ export async function syncStrava() {
     where: { userId: user.id, provider: "strava" },
   });
 
-  if (!stravaAccount || !stravaAccount.access_token) {
+  if (!stravaAccount) {
     return {
       success: false,
       connected: false,
@@ -1218,9 +1292,11 @@ export async function syncStrava() {
   }
 
   try {
-    const res = await fetch("https://www.strava.com/api/v3/athlete/activities?per_page=20", {
+    const accessToken = await getValidStravaToken(stravaAccount);
+    if (!accessToken) return { success: false, connected: true, count: 0, message: "Izin Strava kedaluwarsa. Putuskan lalu hubungkan kembali akun." };
+    const res = await fetch("https://www.strava.com/api/v3/athlete/activities?per_page=100&page=1", {
       headers: {
-        Authorization: `Bearer ${stravaAccount.access_token}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     });
 
@@ -1234,30 +1310,34 @@ export async function syncStrava() {
     }
 
     const activities = await res.json();
+    if (!Array.isArray(activities)) throw new Error("Invalid Strava activities response");
     let newCount = 0;
 
     for (const act of activities) {
+      if (!Number.isSafeInteger(act.id) || typeof act.name !== "string") continue;
       const actDate = new Date(act.start_date);
+      if (Number.isNaN(actDate.getTime())) continue;
+      const activityId = stravaActivityId(user.id, act.id);
       const existing = await prisma.activity.findFirst({
         where: {
           userId: user.id,
-          title: act.name,
-          date: actDate,
+          OR: [{ id: activityId }, { title: act.name, date: actDate }],
         },
       });
 
       if (!existing) {
-        await prisma.activity.create({
-          data: {
+        const data = {
             title: act.name,
             type: act.type || "Workout",
             duration: Math.round((act.moving_time || 0) / 60),
             calories: act.kilojoules ? Math.round(act.kilojoules * 0.239) : 0,
             date: actDate,
             userId: user.id,
-          },
-        });
+        };
+        await prisma.activity.upsert({ where: { id: activityId }, create: { id: activityId, ...data }, update: data });
         newCount++;
+      } else if (existing.id === activityId) {
+        await prisma.activity.update({ where: { id: activityId }, data: { title: act.name, type: act.type || "Workout", duration: Math.round((act.moving_time || 0) / 60), calories: act.kilojoules ? Math.round(act.kilojoules * 0.239) : 0 } });
       }
     }
 
@@ -1269,7 +1349,7 @@ export async function syncStrava() {
       message: `Berhasil menyinkronkan ${newCount} aktivitas baru dari Strava.`,
     };
   } catch (error) {
-    logger.error("Strava sync error", error);
+    logger.error("Strava sync error", error instanceof Error ? { name: error.name } : {});
     return {
       success: false,
       connected: true,
@@ -1277,6 +1357,28 @@ export async function syncStrava() {
       message: "Gagal menghubungkan ke Strava API.",
     };
   }
+}
+
+export async function disconnectStrava() {
+  const user = await requireAuth();
+  const account = await prisma.account.findFirst({ where: { userId: user.id, provider: "strava" } });
+  if (!account) return;
+  const token = account.refresh_token || account.access_token;
+  const clientId = process.env.STRAVA_CLIENT_ID;
+  const clientSecret = process.env.STRAVA_CLIENT_SECRET;
+  if (!token || !clientId || !clientSecret) throw new Error("Strava belum dapat diputuskan. Coba lagi nanti.");
+  const response = await fetch("https://www.strava.com/oauth/revoke", {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({ token, token_type_hint: account.refresh_token ? "refresh_token" : "access_token" }),
+  });
+  if (!response.ok) throw new Error("Gagal mencabut izin Strava. Coba lagi nanti.");
+  await prisma.account.delete({ where: { provider_providerAccountId: { provider: "strava", providerAccountId: account.providerAccountId } } });
+  revalidatePath("/app/fitness");
+  revalidatePath("/app/settings");
 }
 
 // ----------------------------------------------------------------------
@@ -1297,13 +1399,13 @@ export async function createCommunityPost(title: string, content: string, catego
     },
     include: {
       user: {
-        select: { name: true, email: true },
+        select: { name: true, privacyProfile: true },
       },
     },
   });
 
   revalidatePath("/app/community");
-  return post;
+  return { ...post, user: { name: post.user.privacyProfile === "public" ? post.user.name : null, email: null } };
 }
 
 export async function deleteCommunityPost(id: string) {
@@ -1354,17 +1456,32 @@ export async function updateUserSettings(data: {
   timeFormat?: string;
   timezone?: string;
   privacyProfile?: string;
-  notificationSettings?: any;
+  notificationSettings?: { inApp: boolean };
   name?: string;
 }) {
   const user = await requireAuth();
 
   const updateData: any = {};
-  if (data.language) updateData.language = data.language;
-  if (data.timeFormat) updateData.timeFormat = data.timeFormat;
-  if (data.timezone) updateData.timezone = data.timezone;
-  if (data.privacyProfile) updateData.privacyProfile = data.privacyProfile;
-  if (data.notificationSettings) updateData.notificationSettings = data.notificationSettings;
+  if (data.language) {
+    if (data.language !== "id") throw new Error("Bahasa ini belum tersedia.");
+    updateData.language = data.language;
+  }
+  if (data.timeFormat) {
+    if (!["12h", "24h"].includes(data.timeFormat)) throw new Error("Format jam tidak valid.");
+    updateData.timeFormat = data.timeFormat;
+  }
+  if (data.timezone) {
+    if (!["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"].includes(data.timezone)) throw new Error("Zona waktu tidak valid.");
+    updateData.timezone = data.timezone;
+  }
+  if (data.privacyProfile) {
+    if (!["private", "public"].includes(data.privacyProfile)) throw new Error("Visibilitas profil tidak valid.");
+    updateData.privacyProfile = data.privacyProfile;
+  }
+  if (data.notificationSettings) {
+    if (typeof data.notificationSettings.inApp !== "boolean") throw new Error("Pengaturan pengingat tidak valid.");
+    updateData.notificationSettings = { inApp: data.notificationSettings.inApp };
+  }
   if (data.name) updateData.name = data.name.trim().slice(0, 100);
 
   await prisma.user.update({
@@ -1374,7 +1491,21 @@ export async function updateUserSettings(data: {
 
   revalidatePath("/app");
   revalidatePath("/app/settings");
+  revalidatePath("/app/tasks");
+  revalidatePath("/app/schedule");
+  revalidatePath("/app/community");
   return { success: true };
+}
+
+export async function disconnectGoogleIntegration() {
+  const user = await requireAuth();
+  await prisma.account.updateMany({
+    where: { userId: user.id, provider: "google" },
+    data: { access_token: null, refresh_token: null, expires_at: null, scope: null },
+  });
+  revalidatePath("/app/settings");
+  revalidatePath("/app/courses");
+  revalidatePath("/app/tasks");
 }
 
 export async function getIntegrationStatus() {
@@ -1382,18 +1513,18 @@ export async function getIntegrationStatus() {
 
   const googleAccount = await prisma.account.findFirst({
     where: { userId: user.id, provider: "google" },
-    select: { provider: true, access_token: true },
+    select: { provider: true, access_token: true, scope: true },
   });
 
   const stravaAccount = await prisma.account.findFirst({
     where: { userId: user.id, provider: "strava" },
-    select: { provider: true, access_token: true },
+    select: { provider: true, access_token: true, refresh_token: true },
   });
 
   return {
-    googleClassroom: !!googleAccount?.access_token,
-    googleDrive: !!googleAccount?.access_token,
-    strava: !!stravaAccount?.access_token,
+    googleClassroom: !!googleAccount?.access_token && !!googleAccount.scope?.includes("classroom."),
+    googleDrive: !!googleAccount?.access_token && !!googleAccount.scope?.includes("drive.file"),
+    strava: !!(stravaAccount?.access_token || stravaAccount?.refresh_token),
   };
 }
 
@@ -1466,6 +1597,9 @@ export async function markNotificationsRead() {
 
 export async function generateTaskReminders() {
   const user = await requireAuth();
+  const preferences = await prisma.user.findUnique({ where: { id: user.id }, select: { notificationSettings: true } });
+  const notifications = preferences?.notificationSettings as { inApp?: boolean; push?: boolean } | null;
+  if (notifications?.inApp === false || (notifications?.inApp === undefined && notifications?.push === false)) return;
   const activeSessionId = await getUserActiveSessionId(user.id);
 
   // Completed tasks must NOT receive reminders!
