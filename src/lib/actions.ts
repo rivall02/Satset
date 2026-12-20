@@ -29,6 +29,8 @@ import { AUTO_STUDY_TITLE, chooseAutoStudySlot } from "./scheduling/auto-study";
 import { generateAIChatResponse, generateComplexTaskAI, extractScheduleWithAI, getAvailableAIModels, AIModelId } from "./ai";
 import { parseQuizQuestions } from "./quiz-questions";
 import { getValidStravaToken, stravaActivityId } from "./strava";
+import { Prisma } from "@prisma/client";
+import { assertDocumentQuota, getDocumentQuota } from "./document-quota";
 
 // Helper to require active user session
 async function requireAuth(): Promise<{ id: string; name?: string | null; email?: string | null }> {
@@ -636,6 +638,12 @@ export async function uploadDocument(formData: FormData) {
   validateDocumentSize(file.size);
   validateDocumentType(file.name, file.type);
 
+  const [planOwner, currentUsage] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { subscriptionPlan: true } }),
+    prisma.document.aggregate({ where: { userId: user.id, storageKey: { not: null } }, _sum: { fileSize: true } }),
+  ]);
+  assertDocumentQuota(currentUsage._sum.fileSize ?? 0, file.size, planOwner.subscriptionPlan);
+
   const courseId = formData.get("courseId") as string | null;
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
@@ -672,18 +680,31 @@ export async function uploadDocument(formData: FormData) {
     storedMimeType = stored.mimeType;
   }
 
-  const doc = await prisma.document.create({
-    data: {
-      title: file.name,
-      fileUrl: `/api/documents/download`, // placeholder, actual download route is dynamic
-      storageKey: storageKey,
-      fileSize: sizeBytes,
-      mimeType: storedMimeType,
-      content,
-      userId: user.id,
-      courseId: courseId || null,
-    },
-  });
+  let doc;
+  try {
+    doc = await prisma.$transaction(async (tx) => {
+      const [currentPlan, usage] = await Promise.all([
+        tx.user.findUniqueOrThrow({ where: { id: user.id }, select: { subscriptionPlan: true } }),
+        tx.document.aggregate({ where: { userId: user.id, storageKey: { not: null } }, _sum: { fileSize: true } }),
+      ]);
+      assertDocumentQuota(usage._sum.fileSize ?? 0, sizeBytes, currentPlan.subscriptionPlan);
+      return tx.document.create({
+        data: {
+          title: file.name,
+          fileUrl: "/api/documents/download",
+          storageKey,
+          fileSize: sizeBytes,
+          mimeType: storedMimeType,
+          content,
+          userId: user.id,
+          courseId: courseId || null,
+        },
+      });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  } catch (error) {
+    await cleanupStoredDocuments(user.id, [{ id: "failed-upload", storageKey, fileUrl: null }]);
+    throw error;
+  }
 
   revalidatePath("/app/files");
   revalidatePath("/app/courses");
@@ -1059,6 +1080,57 @@ export async function getUserProfile() {
       activeSessionId: true,
     },
   });
+}
+
+export async function getBillingStatus() {
+  const user = await requireAuth();
+  const [owner, usage] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { subscriptionPlan: true } }),
+    prisma.document.aggregate({ where: { userId: user.id, storageKey: { not: null } }, _sum: { fileSize: true } }),
+  ]);
+  return {
+    plan: owner.subscriptionPlan,
+    usedBytes: usage._sum.fileSize ?? 0,
+    quotaBytes: getDocumentQuota(owner.subscriptionPlan),
+  };
+}
+
+export async function requestProUpgrade() {
+  const user = await requireAuth();
+  const result = await prisma.user.updateMany({
+    where: { id: user.id, subscriptionPlan: "FREE" },
+    data: { subscriptionPlan: "PENDING_PRO" },
+  });
+  if (result.count !== 1) throw new Error("Permintaan Pro sudah diajukan atau paket Pro sudah aktif.");
+  revalidatePath("/app/settings/billing");
+  revalidatePath("/admin");
+  return { success: true };
+}
+
+export async function cancelProUpgrade() {
+  const user = await requireAuth();
+  const result = await prisma.user.updateMany({
+    where: { id: user.id, subscriptionPlan: "PENDING_PRO" },
+    data: { subscriptionPlan: "FREE" },
+  });
+  if (result.count !== 1) throw new Error("Tidak ada permintaan Pro yang menunggu.");
+  revalidatePath("/app/settings/billing");
+  revalidatePath("/admin");
+  return { success: true };
+}
+
+export async function decideProUpgrade(targetUserId: string, approve: boolean) {
+  const actor = await requireAuth();
+  const admin = await prisma.user.findUnique({ where: { id: actor.id }, select: { role: true } });
+  if (admin?.role !== "ADMIN") throw new Error("Hanya admin yang dapat memproses permintaan Pro.");
+  const result = await prisma.user.updateMany({
+    where: { id: targetUserId, subscriptionPlan: "PENDING_PRO" },
+    data: { subscriptionPlan: approve ? "PRO" : "FREE" },
+  });
+  if (result.count !== 1) throw new Error("Permintaan Pro tidak ditemukan atau sudah diproses.");
+  revalidatePath("/admin");
+  revalidatePath("/app/settings/billing");
+  return { success: true };
 }
 
 // ----------------------------------------------------------------------

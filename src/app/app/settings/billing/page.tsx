@@ -1,71 +1,75 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion } from "motion/react";
-import { getUserProfile } from "@/lib/actions";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/components/ui/cn";
-import { IconCheck } from "@/components/ui/icons";
 import { PageShell } from "@/components/ui/page-shell";
+import { cancelProUpgrade, getBillingStatus, requestProUpgrade } from "@/lib/actions";
+import { toast } from "sonner";
+
+type BillingStatus = Awaited<ReturnType<typeof getBillingStatus>>;
 
 export default function BillingPage() {
-  const [profile, setProfile] = useState<{ subscriptionPlan: string } | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<BillingStatus | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    getUserProfile().then((data) => {
-      setProfile(data as any);
-      setLoading(false);
-    });
+    getBillingStatus().then(setStatus).catch(() => toast.error("Status paket gagal dimuat."));
   }, []);
 
-  const isPro = profile?.subscriptionPlan === "PRO";
+  async function changeRequest(cancel: boolean) {
+    setBusy(true);
+    try {
+      if (cancel) await cancelProUpgrade();
+      else await requestProUpgrade();
+      setStatus(await getBillingStatus());
+      toast.success(cancel ? "Permintaan Pro dibatalkan." : "Permintaan Pro dikirim ke admin.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Permintaan gagal diproses.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
-  const handleUpgradeClick = () => {
-    toast.info("Integrasi pembayaran online (Stripe/Midtrans) sedang dalam tahap konfigurasi. Hubungi administrator untuk akses awal.");
-  };
-
-  const plans = [
-    { id: "FREE", name: "Dasar", price: "Rp0", features: ["Catatan dan tugas", "Kalender dan jadwal kuliah", "Strava dan XP"] },
-    { id: "PRO", name: "Pro", price: "Rp49.000", features: ["Semua fitur Dasar", "Asisten AI", "Penjadwalan otomatis", "Penyimpanan dokumen hingga 500 MB"] },
-  ];
+  const pending = status?.plan === "PENDING_PRO";
+  const isPro = status?.plan === "PRO";
+  const usedMb = (status?.usedBytes ?? 0) / 1024 / 1024;
+  const quotaMb = (status?.quotaBytes ?? 50 * 1024 * 1024) / 1024 / 1024;
 
   return (
-    <PageShell title="Paket" desc="Pilih paket yang pas untuk semestermu.">
-      <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
-        {plans.map((plan) => {
-          const active = (plan.id === "PRO") === isPro;
-          return (
-            <section key={plan.id} className={cn("flex flex-col gap-3 rounded-lg bg-surface p-5", active ? "border-2 border-accent" : "border border-line")}>
-              <div className="flex items-center gap-2">
-                <h2 className="t-headline flex-1">Paket {plan.name}</h2>
-                {active && !loading && (
-                  <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-semibold text-on-accent">
-                    <IconCheck size={14} />
-                    Paket aktif
-                  </span>
-                )}
-              </div>
-              <p className="flex items-baseline gap-1">
-                <span className="t-display !text-[3rem] !normal-case">{plan.price}</span>
-                <span className="t-label text-text-secondary">/bulan</span>
-              </p>
-              {plan.features.map((f) => (
-                <p key={f} className="t-body flex items-center gap-2">
-                  <IconCheck size={16} />
-                  {f}
+    <PageShell title="Paket" desc="Lihat paket dan penggunaan penyimpanan dokumenmu.">
+      <div className="space-y-5">
+        <section className="rounded-lg border border-line bg-surface p-5">
+          <p className="t-label text-text-secondary">Paket saat ini</p>
+          <h2 className="t-headline mt-1">{status ? (isPro ? "Pro" : "Dasar") : "Memuat…"}</h2>
+          <p className="t-body mt-2">Dokumen tersimpan: {usedMb.toFixed(1)} MB dari {quotaMb} MB</p>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Penggunaan penyimpanan dokumen" aria-valuenow={Math.min(100, Math.round(usedMb / quotaMb * 100))} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, usedMb / quotaMb * 100)}%` }} />
+          </div>
+        </section>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="rounded-lg border border-line bg-surface p-5">
+            <h2 className="t-headline">Dasar</h2>
+            <p className="t-body mt-3">Catatan, tugas, kalender, Strava, XP, asisten AI, dan penjadwalan otomatis.</p>
+            <p className="t-body mt-2 font-semibold">50 MB penyimpanan dokumen</p>
+          </section>
+          <section className="rounded-lg border border-accent bg-surface p-5">
+            <h2 className="t-headline">Pro</h2>
+            <p className="t-body mt-3">Semua fitur Dasar dengan ruang dokumen lebih besar.</p>
+            <p className="t-body mt-2 font-semibold">500 MB penyimpanan dokumen</p>
+            {status && !isPro && (
+              <div className="mt-5 space-y-2">
+                <Button disabled={busy} onClick={() => changeRequest(Boolean(pending))}>
+                  {pending ? "Batalkan permintaan" : "Ajukan Pro ke admin"}
+                </Button>
+                <p className="t-label text-text-secondary">
+                  {pending ? "Permintaanmu menunggu keputusan admin. Paket Dasar tetap aktif sementara." : "Admin akan meninjau permintaanmu. Pembayaran otomatis belum tersedia."}
                 </p>
-              ))}
-              {plan.id === "PRO" && !isPro && (
-                <>
-                  <Button className="w-full" onClick={handleUpgradeClick}>Upgrade ke Pro (Hubungi Admin)</Button>
-                  <p className="t-label text-text-secondary">Pembayaran otomatis segera hadir.</p>
-                </>
-              )}
-            </section>
-          );
-        })}
+              </div>
+            )}
+            {isPro && <p className="t-label mt-4 text-text-secondary">Paket Pro aktif.</p>}
+          </section>
+        </div>
       </div>
     </PageShell>
   );

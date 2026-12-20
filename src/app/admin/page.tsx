@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { UpgradeActions } from "./upgrade-actions";
 
 export default async function AdminDashboardPage() {
   const session = await auth();
@@ -20,6 +21,11 @@ export default async function AdminDashboardPage() {
   const userCount = await prisma.user.count();
   const taskCount = await prisma.task.count();
   const noteCount = await prisma.note.count();
+  const pendingUpgrades = await prisma.user.findMany({
+    where: { subscriptionPlan: "PENDING_PRO" },
+    select: { id: true, name: true, email: true },
+    orderBy: { id: "asc" },
+  });
 
   return (
     <div className="bg-grid min-h-screen bg-[var(--color-bg)] p-6 md:p-8">
@@ -40,6 +46,17 @@ export default async function AdminDashboardPage() {
             <p className="text-4xl font-bold text-[var(--color-primary-text)] mt-2">{noteCount}</p>
           </div>
         </div>
+        <section className="rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+          <h2 className="text-xl font-semibold">Permintaan paket Pro</h2>
+          {pendingUpgrades.length === 0 ? <p className="mt-3">Belum ada permintaan.</p> : (
+            <div className="mt-4 space-y-4">
+              {pendingUpgrades.map((requester) => <div key={requester.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
+                <p>{requester.name ?? requester.email ?? requester.id} {requester.name && requester.email ? `(${requester.email})` : ""}</p>
+                <UpgradeActions userId={requester.id} />
+              </div>)}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );
