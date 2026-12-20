@@ -18,6 +18,7 @@ import { LocalSecureStorageProvider } from "../src/lib/storage";
 import "./auto-study.test";
 import "./classroom-tasks.test";
 import "./quiz-questions.test";
+import "./strava-sync.test";
 import { testDocumentCleanup } from "./document-cleanup.test";
 
 let passedCount = 0;

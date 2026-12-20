@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { useState } from "react";
-import { syncStrava } from "@/lib/actions";
+import { disconnectStrava, syncStrava } from "@/lib/actions";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ export default function FitnessClient({
 }) {
   const [activities, setActivities] = useState(initialActivities);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isDisconnecting, setIsDisconnecting] = useState(false);
 
   const handleSync = async () => {
     if (!hasStrava) {
@@ -41,6 +42,7 @@ export default function FitnessClient({
       const result = await syncStrava();
       if (result.success) {
         toast.success(result.message || `Berhasil menyinkronkan ${result.count} aktivitas.`, { id: toastId });
+        window.location.reload();
       } else {
         toast.info(result.message || "Tidak ada aktivitas baru.", { id: toastId });
       }
@@ -48,6 +50,19 @@ export default function FitnessClient({
       toast.error(e.message || "Gagal menyinkronkan Strava.", { id: toastId });
     } finally {
       setIsSyncing(false);
+    }
+  };
+
+  const handleDisconnect = async () => {
+    setIsDisconnecting(true);
+    try {
+      await disconnectStrava();
+      toast.success("Strava diputuskan. Riwayat aktivitas di Satset tetap tersimpan.");
+      window.location.reload();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal memutuskan Strava.");
+    } finally {
+      setIsDisconnecting(false);
     }
   };
 
@@ -65,9 +80,12 @@ export default function FitnessClient({
         <span className="size-4 rounded-[4px] bg-strava" />
         {hasStrava ? "Strava terhubung" : "Strava belum terhubung"}
       </p>
-      <Button variant="secondary" loading={isSyncing} onClick={handleSync} className="lg:w-fit">
-        {isSyncing ? "Menyinkronkan..." : hasStrava ? "Sync Strava" : "Hubungkan Strava"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" loading={isSyncing} disabled={isDisconnecting} onClick={handleSync} className="lg:w-fit">
+          {isSyncing ? "Menyinkronkan..." : hasStrava ? "Sync Strava" : "Hubungkan Strava"}
+        </Button>
+        {hasStrava && <Button variant="ghost" disabled={isSyncing || isDisconnecting} onClick={handleDisconnect}>{isDisconnecting ? "Memutuskan..." : "Putuskan Strava"}</Button>}
+      </div>
 
       {activities.length === 0 ? (
         <EmptyState

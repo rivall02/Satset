@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
 
@@ -13,7 +12,7 @@ export async function GET(request: Request) {
 
   const expectedToken = env.STRAVA_VERIFY_TOKEN;
 
-  if (mode === "subscribe" && token === expectedToken) {
+  if (expectedToken && mode === "subscribe" && token === expectedToken && challenge) {
     logger.info("Strava webhook verified successfully");
     return NextResponse.json({ "hub.challenge": challenge }, { status: 200 });
   } else {
@@ -22,36 +21,17 @@ export async function GET(request: Request) {
   }
 }
 
-// Webhook event endpoint (POST)
+// Strava does not sign webhook POST bodies. A notification cannot authorize a data or XP write.
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    logger.info("Strava webhook event received", {
-      object_type: body.object_type,
-      aspect_type: body.aspect_type,
-    });
-
-    // Handle new activity creation
-    if (body.object_type === "activity" && body.aspect_type === "create") {
-      const ownerId = String(body.owner_id);
-
-      const account = await prisma.account.findFirst({
-        where: { provider: "strava", providerAccountId: ownerId },
-      });
-
-      if (account) {
-        // Award XP for logging a real fitness activity
-        await prisma.user.update({
-          where: { id: account.userId },
-          data: { xp: { increment: 30 } },
-        });
-        logger.info("Awarded fitness XP to user", { userId: account.userId });
-      }
+    if (body?.object_type !== "activity" || !["create", "update", "delete"].includes(body.aspect_type)) {
+      return NextResponse.json({ error: "Invalid event" }, { status: 400 });
     }
-
+    logger.info("Strava activity notification received", { aspectType: body.aspect_type });
     return NextResponse.json({ message: "EVENT_RECEIVED" }, { status: 200 });
   } catch (e) {
-    logger.error("Error processing Strava webhook", e);
-    return NextResponse.json({ error: "Internal Error" }, { status: 500 });
+    logger.warn("Invalid Strava webhook payload");
+    return NextResponse.json({ error: "Invalid event" }, { status: 400 });
   }
 }

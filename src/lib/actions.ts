@@ -28,6 +28,7 @@ import { syncClassroomTask } from "./classroom-tasks";
 import { AUTO_STUDY_TITLE, chooseAutoStudySlot } from "./scheduling/auto-study";
 import { generateAIChatResponse, generateComplexTaskAI, extractScheduleWithAI, getAvailableAIModels, AIModelId } from "./ai";
 import { parseQuizQuestions } from "./quiz-questions";
+import { getValidStravaToken, stravaActivityId } from "./strava";
 
 // Helper to require active user session
 async function requireAuth(): Promise<{ id: string; name?: string | null; email?: string | null }> {
@@ -1208,7 +1209,7 @@ export async function syncStrava() {
     where: { userId: user.id, provider: "strava" },
   });
 
-  if (!stravaAccount || !stravaAccount.access_token) {
+  if (!stravaAccount) {
     return {
       success: false,
       connected: false,
@@ -1218,9 +1219,11 @@ export async function syncStrava() {
   }
 
   try {
-    const res = await fetch("https://www.strava.com/api/v3/athlete/activities?per_page=20", {
+    const accessToken = await getValidStravaToken(stravaAccount);
+    if (!accessToken) return { success: false, connected: true, count: 0, message: "Izin Strava kedaluwarsa. Putuskan lalu hubungkan kembali akun." };
+    const res = await fetch("https://www.strava.com/api/v3/athlete/activities?per_page=100&page=1", {
       headers: {
-        Authorization: `Bearer ${stravaAccount.access_token}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     });
 
@@ -1234,30 +1237,34 @@ export async function syncStrava() {
     }
 
     const activities = await res.json();
+    if (!Array.isArray(activities)) throw new Error("Invalid Strava activities response");
     let newCount = 0;
 
     for (const act of activities) {
+      if (!Number.isSafeInteger(act.id) || typeof act.name !== "string") continue;
       const actDate = new Date(act.start_date);
+      if (Number.isNaN(actDate.getTime())) continue;
+      const activityId = stravaActivityId(user.id, act.id);
       const existing = await prisma.activity.findFirst({
         where: {
           userId: user.id,
-          title: act.name,
-          date: actDate,
+          OR: [{ id: activityId }, { title: act.name, date: actDate }],
         },
       });
 
       if (!existing) {
-        await prisma.activity.create({
-          data: {
+        const data = {
             title: act.name,
             type: act.type || "Workout",
             duration: Math.round((act.moving_time || 0) / 60),
             calories: act.kilojoules ? Math.round(act.kilojoules * 0.239) : 0,
             date: actDate,
             userId: user.id,
-          },
-        });
+        };
+        await prisma.activity.upsert({ where: { id: activityId }, create: { id: activityId, ...data }, update: data });
         newCount++;
+      } else if (existing.id === activityId) {
+        await prisma.activity.update({ where: { id: activityId }, data: { title: act.name, type: act.type || "Workout", duration: Math.round((act.moving_time || 0) / 60), calories: act.kilojoules ? Math.round(act.kilojoules * 0.239) : 0 } });
       }
     }
 
@@ -1269,7 +1276,7 @@ export async function syncStrava() {
       message: `Berhasil menyinkronkan ${newCount} aktivitas baru dari Strava.`,
     };
   } catch (error) {
-    logger.error("Strava sync error", error);
+    logger.error("Strava sync error", error instanceof Error ? { name: error.name } : {});
     return {
       success: false,
       connected: true,
@@ -1277,6 +1284,28 @@ export async function syncStrava() {
       message: "Gagal menghubungkan ke Strava API.",
     };
   }
+}
+
+export async function disconnectStrava() {
+  const user = await requireAuth();
+  const account = await prisma.account.findFirst({ where: { userId: user.id, provider: "strava" } });
+  if (!account) return;
+  const token = account.refresh_token || account.access_token;
+  const clientId = process.env.STRAVA_CLIENT_ID;
+  const clientSecret = process.env.STRAVA_CLIENT_SECRET;
+  if (!token || !clientId || !clientSecret) throw new Error("Strava belum dapat diputuskan. Coba lagi nanti.");
+  const response = await fetch("https://www.strava.com/oauth/revoke", {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({ token, token_type_hint: account.refresh_token ? "refresh_token" : "access_token" }),
+  });
+  if (!response.ok) throw new Error("Gagal mencabut izin Strava. Coba lagi nanti.");
+  await prisma.account.delete({ where: { provider_providerAccountId: { provider: "strava", providerAccountId: account.providerAccountId } } });
+  revalidatePath("/app/fitness");
+  revalidatePath("/app/settings");
 }
 
 // ----------------------------------------------------------------------
